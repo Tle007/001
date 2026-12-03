@@ -23,7 +23,44 @@
             }
         }
     </script>
+    <script>
+        try {
+            var th = localStorage.getItem('theme');
+            if (th === 'dark' || (!th && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))
+                document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
     <style>
+        /* ===== โหมดมืด ===== */
+        html.dark { color-scheme: dark; }
+        html.dark body { background: #0b1220; color: #e2e8f0; }
+        html.dark .bg-white { background-color: #1e293b; }
+        html.dark .bg-white\/95 { background-color: rgba(30, 41, 59, .95); }
+        html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #172033; }
+        html.dark .bg-slate-100 { background-color: #273449; }
+        html.dark .bg-slate-200, html.dark .bg-slate-200\/80 { background-color: #334155; }
+        html.dark .focus\:bg-white:focus { background-color: #1e293b; }
+        html.dark .text-slate-900 { color: #f1f5f9; }
+        html.dark .text-slate-800 { color: #e2e8f0; }
+        html.dark .text-slate-700 { color: #cbd5e1; }
+        html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8; }
+        html.dark .text-slate-400 { color: #64748b; }
+        html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #334155; }
+        html.dark .border-slate-300 { border-color: #475569; }
+        html.dark .bg-emerald-50, html.dark .bg-emerald-50\/90 { background-color: rgba(6, 78, 59, .45); }
+        html.dark .bg-emerald-100\/80, html.dark .bg-emerald-200\/80 { background-color: #065f46; }
+        html.dark .bg-emerald-100\/30 { background-color: rgba(6, 95, 70, .25); }
+        html.dark .border-emerald-200, html.dark .border-emerald-200\/70 { border-color: #065f46; }
+        html.dark .text-emerald-950, html.dark .text-emerald-900 { color: #d1fae5; }
+        html.dark .text-emerald-800 { color: #a7f3d0; }
+        html.dark .text-emerald-700 { color: #6ee7b7; }
+        html.dark .text-emerald-600 { color: #34d399; }
+        html.dark .bg-blue-50 { background-color: rgba(30, 64, 175, .3); }
+        html.dark .border-blue-200 { border-color: #1e40af; }
+        html.dark .text-blue-700 { color: #93c5fd; }
+        html.dark .text-blue-900 { color: #bfdbfe; }
+        html.dark .bg-rose-100, html.dark .hover\:bg-rose-50:hover { background-color: rgba(159, 18, 57, .35); }
+        html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-xl { box-shadow: none; }
         /* ปรับแต่งการสัมผัสและป้องกันการไฮไลต์ข้อความเวลาแตะรัวๆ หน้างาน */
         * {
             -webkit-tap-highlight-color: transparent;
@@ -63,6 +100,7 @@
 
                 <!-- ป้ายแสดงจำนวนที่เช็คแล้ว -->
                 <div class="flex items-center gap-2">
+                    <button id="theme-btn" type="button" aria-label="สลับโหมดมืด" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl active:scale-95 transition-transform"></button>
                     <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-right">
                         <span class="text-xs text-emerald-700 font-medium block leading-none mb-0.5">เช็คแล้ว</span>
                         <span id="checked-counter" class="text-base font-extrabold text-emerald-600 font-num leading-none">0 / 10</span>
@@ -163,15 +201,25 @@
             <div>
                 <label class="text-sm font-semibold text-slate-600">เวลาใส่สาร</label>
                 <div class="mt-1 flex gap-2">
-                    <input id="t-start" type="time" class="flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-2xl font-bold font-num outline-none">
+                    <input id="t-start" type="hidden">
+                    <button id="t-start-btn" type="button" data-target="t-start" data-title="เวลาใส่สาร" class="time-btn flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent active:border-blue-500 rounded-xl text-3xl font-extrabold font-num text-slate-900 text-left">--:--</button>
                     <button type="button" data-now="t-start" class="now-btn px-4 rounded-xl bg-blue-50 text-blue-700 font-semibold text-sm active:bg-blue-100">ตอนนี้</button>
                 </div>
             </div>
             <div>
                 <label class="text-sm font-semibold text-slate-600">เวลาเอาออก</label>
                 <div class="mt-1 flex gap-2">
-                    <input id="t-end" type="time" class="flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-2xl font-bold font-num outline-none">
+                    <input id="t-end" type="hidden">
+                    <button id="t-end-btn" type="button" data-target="t-end" data-title="เวลาเอาออก" class="time-btn flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent active:border-blue-500 rounded-xl text-3xl font-extrabold font-num text-slate-900 text-left">--:--</button>
                     <button type="button" data-now="t-end" class="now-btn px-4 rounded-xl bg-blue-50 text-blue-700 font-semibold text-sm active:bg-blue-100">ตอนนี้</button>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    <span class="text-xs text-slate-500 self-center mr-1">นับจากเวลาใส่สาร:</span>
+                    <button type="button" data-add="60" class="add-btn px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold active:bg-slate-200">+1 ชม.</button>
+                    <button type="button" data-add="120" class="add-btn px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold active:bg-slate-200">+2 ชม.</button>
+                    <button type="button" data-add="180" class="add-btn px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold active:bg-slate-200">+3 ชม.</button>
+                    <button type="button" data-add="240" class="add-btn px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold active:bg-slate-200">+4 ชม.</button>
+                    <button type="button" data-add="360" class="add-btn px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-bold active:bg-slate-200">+6 ชม.</button>
                 </div>
             </div>
             <div id="t-result" class="rounded-2xl bg-slate-100 text-slate-500 p-4 text-center">
@@ -227,6 +275,55 @@
         </div>
     </div>
 
+    <!-- ตัวเลือกเวลา (แตะเลือกชั่วโมง/นาที) -->
+    <div id="time-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl p-5 pb-7 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="tp-title" class="text-lg font-bold text-slate-900">เลือกเวลา</h3>
+                <button id="tp-now" type="button" class="px-4 py-2 rounded-xl bg-blue-50 text-blue-700 font-semibold text-sm">ตอนนี้</button>
+            </div>
+            <div class="flex items-center justify-center gap-3 my-3">
+                <button id="tp-minus" type="button" class="w-12 h-12 rounded-full bg-slate-100 text-slate-700 text-2xl font-bold">−</button>
+                <div id="tp-display" class="text-5xl font-extrabold font-num text-slate-900 w-40 text-center">--:--</div>
+                <button id="tp-plus" type="button" class="w-12 h-12 rounded-full bg-slate-100 text-slate-700 text-2xl font-bold">+</button>
+            </div>
+            <div class="text-sm font-semibold text-slate-500 mb-1.5">ชั่วโมง</div>
+            <div id="tp-hours" class="grid grid-cols-6 gap-1.5"></div>
+            <div class="text-sm font-semibold text-slate-500 mt-3 mb-1.5">นาที <span class="font-normal">(ปุ่ม − + ปรับทีละ 1 นาที)</span></div>
+            <div id="tp-mins" class="grid grid-cols-6 gap-1.5"></div>
+            <div class="grid grid-cols-2 gap-3 mt-5">
+                <button id="tp-cancel" type="button" class="py-3.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">ยกเลิก</button>
+                <button id="tp-ok" type="button" class="py-3.5 rounded-xl bg-blue-600 text-white font-bold">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เพิ่ม/ลบเลขถัง พร้อมยืนยัน -->
+    <div id="tank-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl">
+            <!-- ขั้นที่ 1: พิมพ์เลขถัง -->
+            <div id="tank-step-input">
+                <h3 class="text-lg font-bold text-slate-900">เพิ่มเลขถังให้ <span id="tank-owner-name1" class="text-blue-600"></span></h3>
+                <input id="tank-input" type="text" inputmode="numeric" placeholder="พิมพ์เลขถัง" class="mt-4 w-full px-4 py-3 bg-slate-100 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-2xl font-bold font-num text-slate-900 outline-none">
+                <p id="tank-error" class="hidden text-sm text-rose-600 mt-2"></p>
+                <div class="grid grid-cols-2 gap-3 mt-5">
+                    <button type="button" class="tank-cancel py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">ยกเลิก</button>
+                    <button id="tank-next" type="button" class="py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">ถัดไป</button>
+                </div>
+            </div>
+            <!-- ขั้นที่ 2: ยืนยัน -->
+            <div id="tank-step-confirm" class="hidden">
+                <div id="tank-confirm-icon" class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 text-2xl font-bold">?</div>
+                <h3 id="tank-confirm-title" class="text-lg font-bold text-slate-900"></h3>
+                <p id="tank-confirm-text" class="text-sm text-slate-600 mt-1.5"></p>
+                <div class="grid grid-cols-2 gap-3 mt-6">
+                    <button type="button" class="tank-cancel py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">ยกเลิก</button>
+                    <button id="tank-confirm-btn" type="button" class="py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">ยืนยัน</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- แถบแจ้งเตือนสั้นๆ ด้านล่าง (Toast Notification) -->
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200">
         <div id="toast-content" class="bg-slate-900/90 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm flex items-center gap-2 whitespace-nowrap">
@@ -236,7 +333,7 @@
 
     <script>
         // ข้อมูลเจ้าของถังทั้ง 10 คน (อัปเดตล่าสุดครบถ้วน)
-        const TANK_OWNERS = [
+        const DEFAULT_OWNERS = [
             { id: 1, name: "ตาเขียว", tanks: ["1831", "2082"] },
             { id: 2, name: "หมอ", tanks: ["8064", "8089"] },
             { id: 3, name: "ตาเสริฐ", tanks: ["282", "482", "605", "613", "767", "771", "1628", "2081", "2310", "7002"] },
@@ -248,6 +345,26 @@
             { id: 9, name: "พี่โหน่ง", tanks: ["014", "623", "1459", "1592", "1595", "1597", "1754", "1759", "1778", "1882", "2144", "2288", "2289", "2297", "2316"] },
             { id: 10, name: "ตามิตร", tanks: ["47", "295", "848", "1007", "1166", "1247", "1335", "1650", "1767", "1898", "8081", "8088"] }
         ];
+
+        // รายชื่อที่ใช้งานจริง (เก็บเลขถังที่เพิ่ม/ลบไว้ในเครื่อง)
+        const OWNERS_KEY = 'tank_owners_v1';
+        let TANK_OWNERS = loadOwners();
+
+        function loadOwners() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(OWNERS_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length && saved.every(o => o && Array.isArray(o.tanks))) return saved;
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_OWNERS));
+        }
+
+        function saveOwners() {
+            try { localStorage.setItem(OWNERS_KEY, JSON.stringify(TANK_OWNERS)); } catch (e) {}
+        }
+
+        function sortTanks(tanks) {
+            tanks.sort((a, b) => (parseInt(a, 10) - parseInt(b, 10)) || a.localeCompare(b));
+        }
 
         // สถานะแอปพลิเคชัน
         let checkedIds = new Set();
@@ -506,7 +623,7 @@
                                     ${owner.tanks.map(tank => {
                                         const isHighlighted = cleanQuery && tank.includes(cleanQuery);
                                         return `
-                                            <span class="px-2.5 py-1 rounded-lg text-sm font-bold font-num ${
+                                            <button type="button" onclick="askRemoveTank(${owner.id}, '${tank}', event)" class="px-2.5 py-1 rounded-lg text-sm font-bold font-num ${
                                                 isHighlighted 
                                                 ? 'bg-blue-600 text-white ring-2 ring-blue-300 shadow-xs' 
                                                 : isChecked 
@@ -514,15 +631,154 @@
                                                     : 'bg-white text-slate-700 border border-slate-200'
                                             }">
                                                 ${tank}
-                                            </span>
+                                            </button>
                                         `;
                                     }).join('')}
+                                    <button type="button" onclick="openAddTank(${owner.id}, event)" class="px-3 py-1 rounded-lg text-sm font-bold bg-blue-600 text-white active:bg-blue-700">＋ เพิ่มเลขถัง</button>
                                 </div>
+                                <p class="text-xs text-slate-400 mt-2">แตะที่เลขถังเพื่อลบ</p>
                             </div>
                         ` : ''}
                     </div>
                 `;
             }).join('');
+        }
+
+        // ===== เพิ่ม/ลบเลขถัง =====
+        let tankAction = null; // { type: 'add'|'remove', ownerId, tank, fromId }
+
+        function showTankModal(step) {
+            document.getElementById('tank-modal').classList.remove('hidden');
+            document.getElementById('tank-step-input').classList.toggle('hidden', step !== 'input');
+            document.getElementById('tank-step-confirm').classList.toggle('hidden', step !== 'confirm');
+        }
+
+        function closeTankModal() {
+            document.getElementById('tank-modal').classList.add('hidden');
+            tankAction = null;
+        }
+
+        function openAddTank(ownerId, event) {
+            if (event) event.stopPropagation();
+            const owner = TANK_OWNERS.find(o => o.id === ownerId);
+            if (!owner) return;
+            tankAction = { type: 'add', ownerId };
+            document.getElementById('tank-owner-name1').textContent = owner.name;
+            const input = document.getElementById('tank-input');
+            input.value = '';
+            document.getElementById('tank-error').classList.add('hidden');
+            showTankModal('input');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function tankNext() {
+            const input = document.getElementById('tank-input');
+            const err = document.getElementById('tank-error');
+            const tank = input.value.trim();
+            const owner = TANK_OWNERS.find(o => o.id === tankAction.ownerId);
+            const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); };
+            if (!/^\d+$/.test(tank)) return fail('ใส่ได้เฉพาะตัวเลข');
+            if (owner.tanks.includes(tank)) return fail(`${owner.name} มีเลขถัง ${tank} อยู่แล้ว`);
+            const other = TANK_OWNERS.find(o => o.id !== owner.id && o.tanks.includes(tank));
+            tankAction.tank = tank;
+            tankAction.fromId = other ? other.id : null;
+            document.getElementById('tank-confirm-icon').textContent = '＋';
+            document.getElementById('tank-confirm-icon').className = 'w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 text-2xl font-bold';
+            document.getElementById('tank-confirm-title').textContent = `เพิ่มเลขถัง ${tank} ให้ ${owner.name}?`;
+            document.getElementById('tank-confirm-text').textContent = other
+                ? `⚠️ เลขถังนี้เป็นของ "${other.name}" อยู่ ถ้ายืนยันจะย้ายมาเป็นของ "${owner.name}"`
+                : 'ตรวจเลขให้ถูกต้องก่อนกดยืนยัน';
+            const btn = document.getElementById('tank-confirm-btn');
+            btn.textContent = other ? 'ยืนยันย้าย' : 'ยืนยันเพิ่ม';
+            btn.className = 'py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm';
+            showTankModal('confirm');
+        }
+
+        function askRemoveTank(ownerId, tank, event) {
+            if (event) event.stopPropagation();
+            const owner = TANK_OWNERS.find(o => o.id === ownerId);
+            if (!owner) return;
+            tankAction = { type: 'remove', ownerId, tank };
+            document.getElementById('tank-confirm-icon').textContent = '−';
+            document.getElementById('tank-confirm-icon').className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4 text-2xl font-bold';
+            document.getElementById('tank-confirm-title').textContent = `ลบเลขถัง ${tank} ออกจาก ${owner.name}?`;
+            document.getElementById('tank-confirm-text').textContent = 'เลขถังนี้จะหายจากรายชื่อของคนนี้';
+            const btn = document.getElementById('tank-confirm-btn');
+            btn.textContent = 'ยืนยันลบ';
+            btn.className = 'py-3 rounded-xl bg-rose-600 text-white font-semibold text-sm';
+            showTankModal('confirm');
+        }
+
+        function confirmTankAction() {
+            const a = tankAction;
+            if (!a) return;
+            const owner = TANK_OWNERS.find(o => o.id === a.ownerId);
+            if (a.type === 'add') {
+                if (a.fromId !== null) {
+                    const from = TANK_OWNERS.find(o => o.id === a.fromId);
+                    from.tanks = from.tanks.filter(t => t !== a.tank);
+                }
+                owner.tanks.push(a.tank);
+                sortTanks(owner.tanks);
+                expandedIds.add(owner.id);
+                showToast(`เพิ่มเลขถัง ${a.tank} ให้ ${owner.name} แล้ว`, true);
+            } else {
+                owner.tanks = owner.tanks.filter(t => t !== a.tank);
+                showToast(`ลบเลขถัง ${a.tank} แล้ว`, false);
+            }
+            saveOwners();
+            closeTankModal();
+            render();
+        }
+
+        // ===== โหมดมืด =====
+        function updateThemeButton() {
+            const dark = document.documentElement.classList.contains('dark');
+            document.getElementById('theme-btn').textContent = dark ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            const dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeButton();
+        }
+
+        // ===== ตัวเลือกเวลา =====
+        let tpTarget = null, tpH = 0, tpM = 0;
+        const pad2 = n => String(n).padStart(2, '0');
+
+        function renderTimePicker() {
+            document.getElementById('tp-display').textContent = `${pad2(tpH)}:${pad2(tpM)}`;
+            const on = 'bg-blue-600 text-white', off = 'bg-slate-100 text-slate-700';
+            document.getElementById('tp-hours').innerHTML = Array.from({ length: 24 }, (_, h) =>
+                `<button type="button" onclick="tpSetHour(${h})" class="py-2.5 rounded-lg text-base font-bold font-num ${h === tpH ? on : off}">${pad2(h)}</button>`).join('');
+            document.getElementById('tp-mins').innerHTML = Array.from({ length: 12 }, (_, i) => i * 5).map(m =>
+                `<button type="button" onclick="tpSetMin(${m})" class="py-2.5 rounded-lg text-base font-bold font-num ${m === tpM ? on : off}">${pad2(m)}</button>`).join('');
+        }
+
+        function tpSetHour(h) { tpH = h; renderTimePicker(); }
+        function tpSetMin(m) { tpM = m; renderTimePicker(); }
+        function tpShift(d) {
+            let t = (tpH * 60 + tpM + d + 1440) % 1440;
+            tpH = Math.floor(t / 60); tpM = t % 60; renderTimePicker();
+        }
+
+        function openTimePicker(target, title) {
+            tpTarget = target;
+            const v = document.getElementById(target).value || nowHHMM();
+            [tpH, tpM] = v.split(':').map(Number);
+            document.getElementById('tp-title').textContent = title;
+            renderTimePicker();
+            document.getElementById('time-modal').classList.remove('hidden');
+        }
+
+        function closeTimePicker(save) {
+            if (save && tpTarget) {
+                document.getElementById(tpTarget).value = `${pad2(tpH)}:${pad2(tpM)}`;
+                renderTimerResult();
+            }
+            document.getElementById('time-modal').classList.add('hidden');
+            tpTarget = null;
         }
 
         // ===== นับเวลาสาร =====
@@ -564,7 +820,17 @@
             const start = document.getElementById('t-start').value;
             const end = document.getElementById('t-end').value;
             const el = document.getElementById('t-result');
+            document.getElementById('t-start-btn').textContent = start || '--:--';
+            document.getElementById('t-end-btn').textContent = end || '--:--';
             const mins = diffMinutes(start, end);
+            if (start && !end) {
+                const passed = diffMinutes(start, nowHHMM());
+                el.className = 'rounded-2xl bg-blue-50 text-blue-900 border border-blue-200 p-4 text-center';
+                el.innerHTML = `<div class="text-sm">ใส่สารไปแล้ว</div>
+                    <div class="text-3xl font-extrabold mt-1">${formatDuration(passed)}</div>
+                    <div class="text-xs mt-1">กด "ตอนนี้" ที่เวลาเอาออกเมื่อเอาออก</div>`;
+                return;
+            }
             if (mins === null) {
                 el.className = 'rounded-2xl bg-slate-100 text-slate-500 p-4 text-center';
                 el.innerHTML = 'ใส่เวลาให้ครบทั้ง 2 ช่อง';
@@ -638,7 +904,33 @@
             loadHistory();
             renderHistory();
             document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.page)));
-            ['t-start', 't-end'].forEach(id => document.getElementById(id).addEventListener('input', renderTimerResult));
+            document.querySelectorAll('.time-btn').forEach(b => b.addEventListener('click', () => openTimePicker(b.dataset.target, b.dataset.title)));
+            document.querySelectorAll('.add-btn').forEach(b => b.addEventListener('click', () => {
+                const start = document.getElementById('t-start').value;
+                if (!start) { showToast('เลือกเวลาใส่สารก่อน', false); return; }
+                const t = (toMinutes(start) + Number(b.dataset.add)) % 1440;
+                document.getElementById('t-end').value = `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`;
+                renderTimerResult();
+            }));
+            document.getElementById('tp-now').addEventListener('click', () => { [tpH, tpM] = nowHHMM().split(':').map(Number); renderTimePicker(); });
+            document.getElementById('tp-minus').addEventListener('click', () => tpShift(-1));
+            document.getElementById('tp-plus').addEventListener('click', () => tpShift(1));
+            document.getElementById('tp-cancel').addEventListener('click', () => closeTimePicker(false));
+            document.getElementById('tp-ok').addEventListener('click', () => closeTimePicker(true));
+            document.getElementById('time-modal').addEventListener('click', e => { if (e.target.id === 'time-modal') closeTimePicker(false); });
+            setInterval(() => { if (!document.getElementById('page-timer').classList.contains('hidden')) renderTimerResult(); }, 30000);
+            renderTimerResult();
+
+            // เลขถัง
+            document.getElementById('tank-next').addEventListener('click', tankNext);
+            document.getElementById('tank-input').addEventListener('keydown', e => { if (e.key === 'Enter') tankNext(); });
+            document.getElementById('tank-confirm-btn').addEventListener('click', confirmTankAction);
+            document.querySelectorAll('.tank-cancel').forEach(b => b.addEventListener('click', closeTankModal));
+            document.getElementById('tank-modal').addEventListener('click', e => { if (e.target.id === 'tank-modal') closeTankModal(); });
+
+            // โหมดมืด
+            updateThemeButton();
+            document.getElementById('theme-btn').addEventListener('click', toggleTheme);
             document.querySelectorAll('.now-btn').forEach(b => b.addEventListener('click', () => {
                 document.getElementById(b.dataset.now).value = nowHHMM();
                 renderTimerResult();
