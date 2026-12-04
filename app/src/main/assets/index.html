@@ -1199,6 +1199,14 @@
         }
         function saveSamples() { try { localStorage.setItem(SAMPLES_KEY, JSON.stringify(samples)); } catch (e) {} }
 
+        const OWNER_COLORS = ['#2563eb', '#059669', '#d97706', '#db2777', '#7c3aed', '#0891b2', '#dc2626', '#65a30d', '#ea580c', '#4f46e5'];
+        function ownerColor(o) { return o ? OWNER_COLORS[(o.id - 1 + OWNER_COLORS.length) % OWNER_COLORS.length] : '#f59e0b'; }
+        function avatar(o, size) {
+            const base = o ? (o.name.replace(/^(พี่|น้อง|ตา|ยาย|ป้า|ลุง|น้า|อา)/, '') || o.name) : '';
+            const letter = o ? escapeHtml([...base.replace(/^[เแโใไ]/, '') || base][0]) : '?';
+            return `<span class="shrink-0 rounded-full text-white font-bold flex items-center justify-center" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .48)}px;background:${ownerColor(o)}">${letter}</span>`;
+        }
+
         function ownerOfTank(tank) { return TANK_OWNERS.find(o => o.tanks.includes(tank)) || null; }
 
         function parseTankInput(v) { return [...new Set(v.split(/[\s,]+/).map(t => t.trim()).filter(Boolean))]; }
@@ -1207,14 +1215,20 @@
             const el = document.getElementById('s-preview');
             const tanks = parseTankInput(document.getElementById('s-input').value);
             if (!tanks.length) { el.className = 'mt-2 min-h-[1.5rem] text-sm text-slate-500'; el.textContent = 'ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค · แตะช่องสี่เหลี่ยมเพื่อติ๊กว่าเก็บแล้ว'; return; }
-            el.className = 'mt-2 min-h-[1.5rem] text-sm';
+            el.className = 'mt-3 space-y-2';
             el.innerHTML = tanks.map(t => {
-                if (!/^\d+$/.test(t)) return `<span class="text-rose-600">${escapeHtml(t)}: ใส่ได้เฉพาะตัวเลข</span>`;
+                if (!/^\d+$/.test(t)) return `<div class="text-sm text-rose-600">${escapeHtml(t)}: ใส่ได้เฉพาะตัวเลข</div>`;
                 const o = ownerOfTank(t);
-                const dup = samples.some(s => s.tank === t) ? ' <span class="text-amber-600">(เก็บไปแล้ว)</span>' : '';
-                return o ? `<span class="text-slate-700"><b class="font-num">${t}</b> → <b class="text-emerald-600">${escapeHtml(o.name)}</b>${dup}</span>`
-                         : `<span class="text-slate-700"><b class="font-num">${t}</b> → <b class="text-amber-600">ไม่รู้ว่าเป็นของใคร</b>${dup}</span>`;
-            }).join('<br>');
+                const dup = samples.some(s => s.tank === t) ? '<span class="text-xs font-semibold text-amber-600 ml-1">(เก็บไปแล้ว)</span>' : '';
+                const big = tanks.length === 1;
+                return `<div class="flex items-center gap-3 rounded-2xl px-3 ${big ? 'py-3' : 'py-2'}" style="background:${ownerColor(o)}1a">
+                    ${avatar(o, big ? 48 : 36)}
+                    <div class="min-w-0">
+                        <div class="text-xs text-slate-500">ถัง <b class="font-num text-slate-700">${t}</b> ${o ? 'เป็นของ' : ''}${dup}</div>
+                        <div class="${big ? 'text-3xl' : 'text-xl'} font-extrabold truncate" style="color:${ownerColor(o)}">${o ? escapeHtml(o.name) : 'ไม่รู้ว่าเป็นของใคร'}</div>
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function addSamples() {
@@ -1285,9 +1299,12 @@
             el.innerHTML = sampleGroups().map(g => {
                 const unknown = !g.owner;
                 return `
-                <div class="rounded-2xl border-2 p-4 ${unknown ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-lg font-bold ${unknown ? 'text-amber-800' : 'text-slate-900'}">${unknown ? '❓ ไม่รู้ว่าเป็นของใคร' : escapeHtml(g.owner.name)}</span>
+                <div class="rounded-2xl border-2 p-4 ${unknown ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}" style="border-left:8px solid ${ownerColor(g.owner)}">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${avatar(g.owner, 40)}
+                            <span class="text-2xl font-extrabold truncate ${unknown ? 'text-amber-800' : 'text-slate-900'}">${unknown ? 'ไม่รู้ว่าเป็นของใคร' : escapeHtml(g.owner.name)}</span>
+                        </div>
                         ${(() => { const done = g.tanks.filter(t => isSampleDone(t)).length; const all = done === g.tanks.length;
                             return `<span class="text-sm font-bold font-num px-2.5 py-0.5 rounded-lg ${all ? 'bg-emerald-500 text-white' : unknown ? 'bg-amber-200 text-amber-900' : 'bg-blue-50 text-blue-700'}">${all ? '✓ ' : ''}${done}/${g.tanks.length} ถัง</span>`; })()}
                     </div>
