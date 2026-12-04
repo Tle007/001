@@ -262,11 +262,11 @@
                 <input id="s-input" type="text" inputmode="numeric" placeholder="เช่น 1759" class="flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-2xl font-bold font-num text-slate-900 outline-none">
                 <button id="s-add" type="button" class="px-5 rounded-xl bg-blue-600 text-white font-bold text-base">เพิ่ม</button>
             </div>
-            <div id="s-preview" class="mt-2 min-h-[1.5rem] text-sm text-slate-500">ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค</div>
+            <div id="s-preview" class="mt-2 min-h-[1.5rem] text-sm text-slate-500">ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค · แตะช่องสี่เหลี่ยมเพื่อติ๊กว่าเก็บแล้ว</div>
         </div>
 
         <div class="flex items-center justify-between px-1">
-            <h2 class="text-base font-bold text-slate-800">ตัวอย่างที่เก็บแล้ว <span id="s-count" class="text-blue-600 font-num">0</span> ถัง</h2>
+            <h2 class="text-base font-bold text-slate-800">เก็บแล้ว <span id="s-count" class="text-emerald-600 font-num">0 / 0</span> ถัง</h2>
             <div class="flex gap-2">
                 <button id="s-copy" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold">คัดลอกสรุป</button>
                 <button id="s-clear" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-rose-600 text-xs font-semibold">ล้างทั้งหมด</button>
@@ -1189,6 +1189,7 @@
         const SAMPLES_KEY = 'samples_v1';
         let samples = []; // [{ tank, time }]
         let lastAddedTanks = [];
+        let lastToggledSample = null;
 
         function loadSamples() {
             try {
@@ -1205,7 +1206,7 @@
         function updateSamplePreview() {
             const el = document.getElementById('s-preview');
             const tanks = parseTankInput(document.getElementById('s-input').value);
-            if (!tanks.length) { el.className = 'mt-2 min-h-[1.5rem] text-sm text-slate-500'; el.textContent = 'ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค'; return; }
+            if (!tanks.length) { el.className = 'mt-2 min-h-[1.5rem] text-sm text-slate-500'; el.textContent = 'ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค · แตะช่องสี่เหลี่ยมเพื่อติ๊กว่าเก็บแล้ว'; return; }
             el.className = 'mt-2 min-h-[1.5rem] text-sm';
             el.innerHTML = tanks.map(t => {
                 if (!/^\d+$/.test(t)) return `<span class="text-rose-600">${escapeHtml(t)}: ใส่ได้เฉพาะตัวเลข</span>`;
@@ -1238,6 +1239,18 @@
             input.focus();
         }
 
+        function toggleSampleDone(tank) {
+            const item = samples.find(s => s.tank === tank);
+            if (!item) return;
+            item.done = !item.done;
+            saveSamples();
+            lastToggledSample = item.done ? tank : null;
+            renderSamples();
+            lastToggledSample = null;
+            const o = ownerOfTank(tank);
+            showToast(item.done ? `เก็บแล้ว: ${tank}${o ? ' (' + o.name + ')' : ''}` : `ยกเลิก: ${tank}`, item.done);
+        }
+
         function removeSample(tank) {
             const snap = takeSnapshot(['samples']);
             samples = samples.filter(s => s.tank !== tank);
@@ -1245,6 +1258,8 @@
             renderSamples();
             showUndo(`ลบถัง ${tank} ออกจากตัวอย่างแล้ว`, snap);
         }
+
+        function isSampleDone(tank) { const x = samples.find(s => s.tank === tank); return !!(x && x.done); }
 
         function sampleGroups() {
             const groups = new Map(); // ownerId|'unknown' -> {name, tanks[]}
@@ -1262,7 +1277,7 @@
         function renderSamples() {
             const el = document.getElementById('s-groups');
             if (!el) return;
-            document.getElementById('s-count').textContent = samples.length;
+            document.getElementById('s-count').textContent = `${samples.filter(x => x.done).length} / ${samples.length}`;
             if (!samples.length) {
                 el.innerHTML = `<div class="text-center text-sm text-slate-400 py-10 bg-white rounded-2xl border border-slate-200">ยังไม่มีตัวอย่าง<br>พิมพ์เลขถังด้านบนแล้วกด "เพิ่ม"</div>`;
                 return;
@@ -1273,16 +1288,21 @@
                 <div class="rounded-2xl border-2 p-4 ${unknown ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-lg font-bold ${unknown ? 'text-amber-800' : 'text-slate-900'}">${unknown ? '❓ ไม่รู้ว่าเป็นของใคร' : escapeHtml(g.owner.name)}</span>
-                        <span class="text-sm font-bold font-num px-2.5 py-0.5 rounded-lg ${unknown ? 'bg-amber-200 text-amber-900' : 'bg-blue-50 text-blue-700'}">${g.tanks.length} ถัง</span>
+                        ${(() => { const done = g.tanks.filter(t => isSampleDone(t)).length; const all = done === g.tanks.length;
+                            return `<span class="text-sm font-bold font-num px-2.5 py-0.5 rounded-lg ${all ? 'bg-emerald-500 text-white' : unknown ? 'bg-amber-200 text-amber-900' : 'bg-blue-50 text-blue-700'}">${all ? '✓ ' : ''}${done}/${g.tanks.length} ถัง</span>`; })()}
                     </div>
                     <div class="flex flex-wrap gap-1.5">
-                        ${g.tanks.map(t => `
-                            <span class="${lastAddedTanks.includes(t) ? 'check-pop' : ''} inline-flex items-center rounded-lg border ${unknown ? 'bg-white border-amber-300' : 'bg-slate-50 border-slate-200'}">
-                                ${unknown
-                                    ? `<button type="button" onclick="openAssign('${t}')" class="pl-2.5 pr-1 py-1 text-sm font-bold font-num text-amber-900">${t} <span class="text-xs font-semibold text-blue-600">ระบุเจ้าของ</span></button>`
-                                    : `<span class="pl-2.5 pr-1 py-1 text-sm font-bold font-num text-slate-800">${t}</span>`}
+                        ${g.tanks.map(t => { const done = isSampleDone(t); return `
+                            <span class="${lastAddedTanks.includes(t) ? 'check-pop' : ''} inline-flex items-center rounded-xl border-2 transition-colors ${done ? 'bg-emerald-50 border-emerald-400' : unknown ? 'bg-white border-amber-300' : 'bg-slate-50 border-slate-200'}">
+                                <button type="button" onclick="toggleSampleDone('${t}')" aria-pressed="${done}" class="flex items-center gap-1.5 pl-1.5 pr-1 py-1.5">
+                                    <span class="${lastToggledSample === t ? 'check-pop' : ''} w-6 h-6 rounded-md border-2 flex items-center justify-center ${done ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300 text-transparent'}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M5 13l4 4L19 7"/></svg>
+                                    </span>
+                                    <span class="text-base font-bold font-num ${done ? 'text-emerald-800 line-through decoration-2 decoration-emerald-500/60' : unknown ? 'text-amber-900' : 'text-slate-800'}">${t}</span>
+                                </button>
+                                ${unknown ? `<button type="button" onclick="openAssign('${t}')" class="px-1.5 py-1 text-xs font-semibold text-blue-600">ระบุเจ้าของ</button>` : ''}
                                 <button type="button" onclick="removeSample('${t}')" aria-label="ลบ" class="px-2 py-1 text-slate-400 text-sm">✕</button>
-                            </span>`).join('')}
+                            </span>`; }).join('')}
                     </div>
                 </div>`;
             }).join('');
@@ -1315,8 +1335,9 @@
         function sampleSummaryText() {
             const d = new Date();
             const date = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543}`;
-            const lines = [`เก็บตัวอย่าง ${date} รวม ${samples.length} ถัง`];
-            sampleGroups().forEach(g => lines.push(`${g.owner ? g.owner.name : 'ไม่รู้ว่าเป็นของใคร'} (${g.tanks.length}): ${g.tanks.join(', ')}`));
+            const done = samples.filter(x => x.done).length;
+            const lines = [`เก็บตัวอย่าง ${date} เก็บแล้ว ${done}/${samples.length} ถัง`];
+            sampleGroups().forEach(g => lines.push(`${g.owner ? g.owner.name : 'ไม่รู้ว่าเป็นของใคร'} (${g.tanks.length}): ${g.tanks.map(t => (isSampleDone(t) ? '✅' : '⬜') + t).join(', ')}`));
             return lines.join('\n');
         }
 
