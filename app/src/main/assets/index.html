@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบเช็คชื่อเจ้าของถัง</title>
+    <title>Tank Check</title>
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- โหลดฟอนต์ Prompt และ Inter สำหรับภาษาไทยและตัวเลขที่อ่านง่าย -->
@@ -31,6 +31,48 @@
         } catch (e) {}
     </script>
     <style>
+        /* ===== แอนิเมชัน ===== */
+        @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes popIn { from { opacity: 0; transform: scale(.9) translateY(10px) } to { opacity: 1; transform: none } }
+        @keyframes slideUp { from { transform: translateY(100%) } to { transform: none } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+        @keyframes drawerIn { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+        @keyframes checkPop { 0% { transform: scale(.6) } 55% { transform: scale(1.25) } 100% { transform: scale(1.05) } }
+        @keyframes cardFlash { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55) } 100% { box-shadow: 0 0 0 14px rgba(16,185,129,0) } }
+        @keyframes resultPop { 0% { transform: scale(.94); opacity: .4 } 100% { transform: none; opacity: 1 } }
+        @keyframes shake { 0%,100% { transform: none } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+
+        /* หน้าต่างเด้งขึ้น */
+        #reset-modal:not(.hidden), #tank-modal:not(.hidden), #member-modal:not(.hidden), #time-modal:not(.hidden) { animation: fadeIn .2s ease-out; }
+        #reset-modal:not(.hidden) > div, #tank-modal:not(.hidden) > div, #member-modal:not(.hidden) > div { animation: popIn .28s cubic-bezier(.2,.9,.3,1.25); }
+        #time-modal:not(.hidden) > div { animation: slideUp .3s cubic-bezier(.2,.9,.3,1); }
+        #tank-step-confirm:not(.hidden), #member-step-confirm:not(.hidden) { animation: fadeUp .25s ease-out; }
+        #tank-error:not(.hidden), #member-error:not(.hidden) { animation: shake .3s; }
+
+        /* เปลี่ยนหน้า / การ์ด */
+        #page-check:not(.hidden), #page-timer:not(.hidden) { animation: fadeUp .3s ease-out; }
+        .card-in { animation: fadeUp .35s ease-out both; }
+        .drawer-in { animation: drawerIn .25s ease-out; }
+        .check-pop { animation: checkPop .35s cubic-bezier(.2,.9,.3,1.4); }
+        .card-flash { animation: cardFlash .6s ease-out; }
+        .result-pop { animation: resultPop .3s ease-out; }
+        #quick-result-banner:not(.hidden) { animation: fadeUp .25s ease-out; }
+
+        /* ปุ่มยุบตัวเมื่อกด */
+        button { transition: transform .12s ease, background-color .2s, color .2s; }
+        button:active { transform: scale(.96); }
+
+        /* แถบแจ้งเตือนเลื่อนขึ้น */
+        #toast { transition: opacity .25s ease, transform .25s cubic-bezier(.2,.9,.3,1.2); transform: translate(-50%, 16px); }
+        #toast.opacity-100 { transform: translate(-50%, 0); }
+
+        /* สลับโหมดมืดแบบนุ่มๆ */
+        html.theme-anim, html.theme-anim * { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
         /* ===== โหมดมืด ===== */
         html.dark { color-scheme: dark; }
         html.dark body { background: #0b1220; color: #e2e8f0; }
@@ -93,8 +135,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-lg font-bold text-slate-900 leading-tight">เช็คชื่อเจ้าของถัง</h1>
-                        <p class="text-xs text-slate-500">แตะที่ชื่อเพื่อเช็คสถานะหน้างาน</p>
+                        <h1 class="text-lg font-extrabold text-slate-900 leading-tight tracking-tight">Tank Check</h1>
+                        <p class="text-xs text-slate-500">เช็คชื่อเจ้าของถัง · นับเวลาสาร</p>
                     </div>
                 </div>
 
@@ -357,7 +399,7 @@
     </div>
 
     <!-- แถบแจ้งเตือนสั้นๆ ด้านล่าง (Toast Notification) -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast" class="fixed bottom-24 left-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200">
         <div id="toast-content" class="bg-slate-900/90 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm flex items-center gap-2 whitespace-nowrap">
             <!-- ข้อความแจ้งเตือน -->
         </div>
@@ -404,6 +446,9 @@
         let currentFilter = 'all'; // 'all' | 'unchecked' | 'checked'
         let searchQuery = '';
         let toastTimeout = null;
+        let animateCards = true;      // ให้การ์ดค่อยๆ โผล่ (ตอนเปิดแอป/เปลี่ยนตัวกรอง)
+        let lastToggledId = null;     // การ์ดที่เพิ่งกดเช็ค
+        let lastExpandedId = null;    // การ์ดที่เพิ่งเปิดลิ้นชัก
 
         // โหลดสถานะการเช็คชื่อจาก LocalStorage (ป้องกันข้อมูลหายเมื่อรีเฟรชหน้าเว็บ)
         function loadState() {
@@ -462,7 +507,9 @@
             }
             
             saveState();
+            lastToggledId = id;
             render();
+            lastToggledId = null;
         }
 
         // เปิด/ปิด ดูเลขถังของแต่ละคน
@@ -472,8 +519,10 @@
                 expandedIds.delete(id);
             } else {
                 expandedIds.add(id);
+                lastExpandedId = id;
             }
             render();
+            lastExpandedId = null;
         }
 
         // อัปเดตตัวนับจำนวนด้านบน
@@ -582,7 +631,9 @@
 
             emptyEl.classList.add('hidden');
 
-            listEl.innerHTML = filteredOwners.map(owner => {
+            const doAnim = animateCards;
+            animateCards = false;
+            listEl.innerHTML = filteredOwners.map((owner, idx) => {
                 const isChecked = checkedIds.has(owner.id);
                 // ถ้าค้นหาเลขถังเจอในคนนี้ ให้เปิดโชว์เลขถังอัตโนมัติเพื่อความชัดเจน
                 const matchedTanks = cleanQuery && /^\d+$/.test(cleanQuery) 
@@ -604,7 +655,7 @@
                     : 'text-slate-900';
 
                 return `
-                    <div class="owner-card rounded-2xl border-2 overflow-hidden ${cardClasses}">
+                    <div class="owner-card rounded-2xl border-2 overflow-hidden ${cardClasses} ${doAnim ? 'card-in' : ''} ${lastToggledId === owner.id && isChecked ? 'card-flash' : ''}" style="${doAnim ? `animation-delay:${Math.min(idx, 12) * 40}ms` : ''}">
                         <!-- พื้นที่หลักสำหรับแตะเช็คชื่อ (ปุ่มกดขนาดใหญ่) -->
                         <div 
                             onclick="toggleCheck(${owner.id})"
@@ -615,7 +666,7 @@
                         >
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <!-- กล่องติ๊กถูกขนาดใหญ่ -->
-                                <div class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ${checkboxClasses}">
+                                <div class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ${checkboxClasses} ${lastToggledId === owner.id && isChecked ? 'check-pop' : ''}">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                                     </svg>
@@ -653,7 +704,7 @@
 
                         <!-- ลิ้นชักแสดงรายการเลขถัง (ซ่อนไว้เป็นค่าเริ่มต้นเพื่อให้หน้าหลักมีแต่ชื่อสะอาดตา) -->
                         ${isExpanded ? `
-                            <div class="px-4 pb-4 pt-2 border-t ${isChecked ? 'border-emerald-200/70 bg-emerald-100/30' : 'border-slate-100 bg-slate-50/70'}">
+                            <div class="${lastExpandedId === owner.id ? 'drawer-in' : ''} px-4 pb-4 pt-2 border-t ${isChecked ? 'border-emerald-200/70 bg-emerald-100/30' : 'border-slate-100 bg-slate-50/70'}">
                                 <div class="flex flex-wrap gap-1.5">
                                     ${owner.tanks.map(tank => {
                                         const isHighlighted = cleanQuery && tank.includes(cleanQuery);
@@ -867,7 +918,10 @@
         }
 
         function toggleTheme() {
-            const dark = document.documentElement.classList.toggle('dark');
+            const root = document.documentElement;
+            root.classList.add('theme-anim');
+            setTimeout(() => root.classList.remove('theme-anim'), 400);
+            const dark = root.classList.toggle('dark');
             try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
             updateThemeButton();
         }
@@ -945,6 +999,7 @@
             return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         }
 
+        let lastResultKey = '';
         function renderTimerResult() {
             const start = document.getElementById('t-start').value;
             const end = document.getElementById('t-end').value;
@@ -952,6 +1007,12 @@
             document.getElementById('t-start-btn').textContent = start || '--:--';
             document.getElementById('t-end-btn').textContent = end || '--:--';
             const mins = diffMinutes(start, end);
+            const key = start + '|' + end;
+            if (key !== lastResultKey) {
+                lastResultKey = key;
+                el.classList.remove('result-pop'); void el.offsetWidth;
+                setTimeout(() => el.classList.add('result-pop'), 0);
+            }
             if (start && !end) {
                 const passed = diffMinutes(start, nowHHMM());
                 el.className = 'rounded-2xl bg-blue-50 text-blue-900 border border-blue-200 p-4 text-center';
@@ -1012,6 +1073,7 @@
         }
 
         function switchPage(page) {
+            if (page === 'check') { animateCards = true; render(); }
             const isCheck = page === 'check';
             document.getElementById('page-check').classList.toggle('hidden', !isCheck);
             document.getElementById('page-timer').classList.toggle('hidden', isCheck);
@@ -1149,6 +1211,7 @@
                     btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
                     btn.classList.remove('text-slate-600');
 
+                    animateCards = true;
                     render();
                 });
             });
