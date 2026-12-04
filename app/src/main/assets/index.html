@@ -43,6 +43,9 @@
         @keyframes shake { 0%,100% { transform: none } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
 
         /* หน้าต่างเด้งขึ้น */
+        #page-sample:not(.hidden) { animation: fadeUp .3s ease-out; }
+        #assign-modal:not(.hidden) { animation: fadeIn .2s ease-out; }
+        #assign-modal:not(.hidden) > div { animation: slideUp .3s cubic-bezier(.2,.9,.3,1); }
         #reset-modal:not(.hidden), #tank-modal:not(.hidden), #member-modal:not(.hidden), #time-modal:not(.hidden) { animation: fadeIn .2s ease-out; }
         #reset-modal:not(.hidden) > div, #tank-modal:not(.hidden) > div, #member-modal:not(.hidden) > div { animation: popIn .28s cubic-bezier(.2,.9,.3,1.25); }
         #time-modal:not(.hidden) > div { animation: slideUp .3s cubic-bezier(.2,.9,.3,1); }
@@ -110,6 +113,11 @@
         html.dark .text-blue-700 { color: #93c5fd; }
         html.dark .text-blue-900 { color: #bfdbfe; }
         html.dark .bg-rose-100, html.dark .hover\:bg-rose-50:hover { background-color: rgba(159, 18, 57, .35); }
+        html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, .3); }
+        html.dark .bg-amber-200 { background-color: #78350f; }
+        html.dark .border-amber-300 { border-color: #92400e; }
+        html.dark .text-amber-800, html.dark .text-amber-900 { color: #fde68a; }
+        html.dark .text-amber-600 { color: #fbbf24; }
         html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-xl { box-shadow: none; }
         /* ปรับแต่งการสัมผัสและป้องกันการไฮไลต์ข้อความเวลาแตะรัวๆ หน้างาน */
         * {
@@ -246,6 +254,27 @@
 
     </main>
 
+    <!-- หน้าเก็บตัวอย่าง -->
+    <main id="page-sample" class="hidden max-w-xl mx-auto px-4 pt-4 space-y-3">
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-4">
+            <label class="text-sm font-semibold text-slate-600">พิมพ์เลขถังที่เก็บตัวอย่าง</label>
+            <div class="mt-1 flex gap-2">
+                <input id="s-input" type="text" inputmode="numeric" placeholder="เช่น 1759" class="flex-1 min-w-0 px-4 py-3 bg-slate-100 border-2 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-2xl font-bold font-num text-slate-900 outline-none">
+                <button id="s-add" type="button" class="px-5 rounded-xl bg-blue-600 text-white font-bold text-base">เพิ่ม</button>
+            </div>
+            <div id="s-preview" class="mt-2 min-h-[1.5rem] text-sm text-slate-500">ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค</div>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+            <h2 class="text-base font-bold text-slate-800">ตัวอย่างที่เก็บแล้ว <span id="s-count" class="text-blue-600 font-num">0</span> ถัง</h2>
+            <div class="flex gap-2">
+                <button id="s-copy" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold">คัดลอกสรุป</button>
+                <button id="s-clear" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-rose-600 text-xs font-semibold">ล้างทั้งหมด</button>
+            </div>
+        </div>
+        <div id="s-groups" class="space-y-2.5"></div>
+    </main>
+
     <!-- หน้านับเวลาสาร -->
     <main id="page-timer" class="hidden max-w-xl mx-auto px-4 pt-4 space-y-3">
         <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 space-y-4">
@@ -297,10 +326,14 @@
 
     <!-- แถบเมนูด้านล่าง -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200">
-        <div class="max-w-xl mx-auto grid grid-cols-2">
+        <div class="max-w-xl mx-auto grid grid-cols-3">
             <button type="button" data-page="check" class="tab-btn py-3 flex flex-col items-center gap-0.5 text-blue-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 <span class="text-xs font-semibold">เช็คชื่อ</span>
+            </button>
+            <button type="button" data-page="sample" class="tab-btn py-3 flex flex-col items-center gap-0.5 text-slate-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6.5L4.6 18.2A2 2 0 006.3 21h11.4a2 2 0 001.7-2.8L14 9.5V3M7.5 15h9"/></svg>
+                <span class="text-xs font-semibold">เก็บตัวอย่าง</span>
             </button>
             <button type="button" data-page="timer" class="tab-btn py-3 flex flex-col items-center gap-0.5 text-slate-400">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -377,6 +410,16 @@
                     <button id="member-confirm-btn" type="button" class="py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">ยืนยัน</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- เลือกเจ้าของให้เลขถังที่ไม่รู้ว่าเป็นของใคร -->
+    <div id="assign-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl p-5 pb-7 shadow-xl max-h-[80vh] flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900">ถัง <span id="assign-tank" class="text-blue-600 font-num"></span> เป็นของใคร?</h3>
+            <p class="text-sm text-slate-500 mt-0.5 mb-3">เลือกชื่อ แล้วจะมีหน้าให้ยืนยันอีกครั้ง</p>
+            <div id="assign-list" class="grid grid-cols-2 gap-2 overflow-y-auto"></div>
+            <button id="assign-cancel" type="button" class="mt-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold">ยกเลิก</button>
         </div>
     </div>
 
@@ -614,6 +657,7 @@
         // เรนเดอร์รายการเจ้าของถังทั้งหมด
         function render() {
             updateCounter();
+            renderSamples();
             renderQuickBanner(searchQuery);
 
             const listEl = document.getElementById('owners-list');
@@ -759,6 +803,7 @@
             if (parts.includes('owners')) snap.owners = JSON.stringify(TANK_OWNERS);
             if (parts.includes('checked')) snap.checked = JSON.stringify([...checkedIds]);
             if (parts.includes('history')) snap.history = JSON.stringify(timerHistory);
+            if (parts.includes('samples')) snap.samples = JSON.stringify(samples);
             return snap;
         }
 
@@ -786,11 +831,12 @@
             if (snap.owners) TANK_OWNERS = JSON.parse(snap.owners);
             if (snap.checked) checkedIds = new Set(JSON.parse(snap.checked));
             if (snap.history) timerHistory = JSON.parse(snap.history);
+            if (snap.samples) { samples = JSON.parse(snap.samples); saveSamples(); }
             if (snap.recheckId != null) checkedIds.add(snap.recheckId);
             saveOwners(); saveState(); saveHistory();
             clearTimeout(undoTimer);
             hideUndo();
-            render(); renderHistory();
+            render(); renderHistory(); renderSamples();
             showToast('ย้อนกลับเรียบร้อย', true);
         }
 
@@ -880,6 +926,7 @@
             saveOwners();
             closeTankModal();
             render();
+            renderSamples();
         }
 
         // ===== เพิ่ม/ลบสมาชิก =====
@@ -1138,12 +1185,177 @@
             renderHistory();
         }
 
+        // ===== เก็บตัวอย่าง =====
+        const SAMPLES_KEY = 'samples_v1';
+        let samples = []; // [{ tank, time }]
+        let lastAddedTanks = [];
+
+        function loadSamples() {
+            try {
+                const v = JSON.parse(localStorage.getItem(SAMPLES_KEY) || '[]');
+                if (Array.isArray(v)) samples = v.filter(x => x && typeof x.tank === 'string');
+            } catch (e) { samples = []; }
+        }
+        function saveSamples() { try { localStorage.setItem(SAMPLES_KEY, JSON.stringify(samples)); } catch (e) {} }
+
+        function ownerOfTank(tank) { return TANK_OWNERS.find(o => o.tanks.includes(tank)) || null; }
+
+        function parseTankInput(v) { return [...new Set(v.split(/[\s,]+/).map(t => t.trim()).filter(Boolean))]; }
+
+        function updateSamplePreview() {
+            const el = document.getElementById('s-preview');
+            const tanks = parseTankInput(document.getElementById('s-input').value);
+            if (!tanks.length) { el.className = 'mt-2 min-h-[1.5rem] text-sm text-slate-500'; el.textContent = 'ใส่หลายเลขพร้อมกันได้ คั่นด้วยเว้นวรรค'; return; }
+            el.className = 'mt-2 min-h-[1.5rem] text-sm';
+            el.innerHTML = tanks.map(t => {
+                if (!/^\d+$/.test(t)) return `<span class="text-rose-600">${escapeHtml(t)}: ใส่ได้เฉพาะตัวเลข</span>`;
+                const o = ownerOfTank(t);
+                const dup = samples.some(s => s.tank === t) ? ' <span class="text-amber-600">(เก็บไปแล้ว)</span>' : '';
+                return o ? `<span class="text-slate-700"><b class="font-num">${t}</b> → <b class="text-emerald-600">${escapeHtml(o.name)}</b>${dup}</span>`
+                         : `<span class="text-slate-700"><b class="font-num">${t}</b> → <b class="text-amber-600">ไม่รู้ว่าเป็นของใคร</b>${dup}</span>`;
+            }).join('<br>');
+        }
+
+        function addSamples() {
+            const input = document.getElementById('s-input');
+            const tanks = parseTankInput(input.value);
+            if (!tanks.length) { input.focus(); return; }
+            if (tanks.some(t => !/^\d+$/.test(t))) { showToast('เลขถังใส่ได้เฉพาะตัวเลข', false); return; }
+            const fresh = tanks.filter(t => !samples.some(s => s.tank === t));
+            const now = Date.now();
+            fresh.forEach(t => samples.unshift({ tank: t, time: now }));
+            saveSamples();
+            input.value = '';
+            updateSamplePreview();
+            lastAddedTanks = fresh;
+            renderSamples();
+            lastAddedTanks = [];
+            if (fresh.length === 1) {
+                const o = ownerOfTank(fresh[0]);
+                showToast(`${fresh[0]} → ${o ? o.name : 'ไม่รู้ว่าเป็นของใคร'}`, !!o);
+            } else if (fresh.length > 1) showToast(`เพิ่ม ${fresh.length} ถังแล้ว`, true);
+            else showToast('เลขนี้เก็บไปแล้ว', false);
+            input.focus();
+        }
+
+        function removeSample(tank) {
+            const snap = takeSnapshot(['samples']);
+            samples = samples.filter(s => s.tank !== tank);
+            saveSamples();
+            renderSamples();
+            showUndo(`ลบถัง ${tank} ออกจากตัวอย่างแล้ว`, snap);
+        }
+
+        function sampleGroups() {
+            const groups = new Map(); // ownerId|'unknown' -> {name, tanks[]}
+            samples.slice().reverse().forEach(s => {
+                const o = ownerOfTank(s.tank);
+                const key = o ? o.id : 'unknown';
+                if (!groups.has(key)) groups.set(key, { owner: o, tanks: [] });
+                groups.get(key).tanks.push(s.tank);
+            });
+            const list = [...groups.values()];
+            list.sort((a, b) => (a.owner ? 0 : 1) - (b.owner ? 0 : 1) || b.tanks.length - a.tanks.length);
+            return list;
+        }
+
+        function renderSamples() {
+            const el = document.getElementById('s-groups');
+            if (!el) return;
+            document.getElementById('s-count').textContent = samples.length;
+            if (!samples.length) {
+                el.innerHTML = `<div class="text-center text-sm text-slate-400 py-10 bg-white rounded-2xl border border-slate-200">ยังไม่มีตัวอย่าง<br>พิมพ์เลขถังด้านบนแล้วกด "เพิ่ม"</div>`;
+                return;
+            }
+            el.innerHTML = sampleGroups().map(g => {
+                const unknown = !g.owner;
+                return `
+                <div class="rounded-2xl border-2 p-4 ${unknown ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-lg font-bold ${unknown ? 'text-amber-800' : 'text-slate-900'}">${unknown ? '❓ ไม่รู้ว่าเป็นของใคร' : escapeHtml(g.owner.name)}</span>
+                        <span class="text-sm font-bold font-num px-2.5 py-0.5 rounded-lg ${unknown ? 'bg-amber-200 text-amber-900' : 'bg-blue-50 text-blue-700'}">${g.tanks.length} ถัง</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${g.tanks.map(t => `
+                            <span class="${lastAddedTanks.includes(t) ? 'check-pop' : ''} inline-flex items-center rounded-lg border ${unknown ? 'bg-white border-amber-300' : 'bg-slate-50 border-slate-200'}">
+                                ${unknown
+                                    ? `<button type="button" onclick="openAssign('${t}')" class="pl-2.5 pr-1 py-1 text-sm font-bold font-num text-amber-900">${t} <span class="text-xs font-semibold text-blue-600">ระบุเจ้าของ</span></button>`
+                                    : `<span class="pl-2.5 pr-1 py-1 text-sm font-bold font-num text-slate-800">${t}</span>`}
+                                <button type="button" onclick="removeSample('${t}')" aria-label="ลบ" class="px-2 py-1 text-slate-400 text-sm">✕</button>
+                            </span>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // เลือกเจ้าของให้ถังที่ไม่รู้ว่าเป็นของใคร → ใช้หน้ายืนยันเพิ่มเลขถังเดิม
+        let assignTank = null;
+        function openAssign(tank) {
+            assignTank = tank;
+            document.getElementById('assign-tank').textContent = tank;
+            document.getElementById('assign-list').innerHTML = TANK_OWNERS.map(o =>
+                `<button type="button" onclick="chooseAssign(${o.id})" class="py-3 px-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-base text-left truncate">${escapeHtml(o.name)}</button>`).join('');
+            document.getElementById('assign-modal').classList.remove('hidden');
+        }
+        function closeAssign() { document.getElementById('assign-modal').classList.add('hidden'); }
+        function chooseAssign(ownerId) {
+            closeAssign();
+            const owner = TANK_OWNERS.find(o => o.id === ownerId);
+            tankAction = { type: 'add', ownerId, tank: assignTank, fromId: null };
+            document.getElementById('tank-confirm-icon').textContent = '＋';
+            document.getElementById('tank-confirm-icon').className = 'w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 text-2xl font-bold';
+            document.getElementById('tank-confirm-title').textContent = `ถัง ${assignTank} เป็นของ ${owner.name}?`;
+            document.getElementById('tank-confirm-text').textContent = `ยืนยันแล้ว เลขถังนี้จะถูกเพิ่มเข้าไปในรายชื่อของ ${owner.name} ด้วย`;
+            const btn = document.getElementById('tank-confirm-btn');
+            btn.textContent = 'ยืนยัน';
+            btn.className = 'py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm';
+            showTankModal('confirm');
+        }
+
+        function sampleSummaryText() {
+            const d = new Date();
+            const date = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543}`;
+            const lines = [`เก็บตัวอย่าง ${date} รวม ${samples.length} ถัง`];
+            sampleGroups().forEach(g => lines.push(`${g.owner ? g.owner.name : 'ไม่รู้ว่าเป็นของใคร'} (${g.tanks.length}): ${g.tanks.join(', ')}`));
+            return lines.join('\n');
+        }
+
+        function copySummary() {
+            if (!samples.length) { showToast('ยังไม่มีตัวอย่าง', false); return; }
+            const text = sampleSummaryText();
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).then(() => showToast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย', true)).catch(() => showToast('คัดลอกไม่ได้', false)); return; }
+            showToast(ok ? 'คัดลอกแล้ว นำไปวางใน LINE ได้เลย' : 'คัดลอกไม่ได้', ok);
+        }
+
+        let confirmClearSamples = null;
+        function clearSamples(btn) {
+            if (!samples.length) return;
+            if (!confirmClearSamples) {
+                btn.textContent = 'แตะอีกครั้งเพื่อยืนยัน';
+                confirmClearSamples = setTimeout(() => { btn.textContent = 'ล้างทั้งหมด'; confirmClearSamples = null; }, 3000);
+                return;
+            }
+            clearTimeout(confirmClearSamples); confirmClearSamples = null;
+            btn.textContent = 'ล้างทั้งหมด';
+            const snap = takeSnapshot(['samples']);
+            samples = [];
+            saveSamples();
+            renderSamples();
+            showUndo('ล้างตัวอย่างทั้งหมดแล้ว', snap);
+        }
+
         function switchPage(page) {
             if (page === 'check') { animateCards = true; render(); }
             const isCheck = page === 'check';
-            document.getElementById('page-check').classList.toggle('hidden', !isCheck);
-            document.getElementById('page-timer').classList.toggle('hidden', isCheck);
+            ['check', 'sample', 'timer'].forEach(pg => document.getElementById('page-' + pg).classList.toggle('hidden', pg !== page));
             document.getElementById('search-wrap').classList.toggle('hidden', !isCheck);
+            if (page === 'sample') renderSamples();
             document.querySelectorAll('.tab-btn').forEach(b => {
                 const active = b.dataset.page === page;
                 b.classList.toggle('text-blue-600', active);
@@ -1191,6 +1403,17 @@
             document.getElementById('member-confirm-btn').addEventListener('click', confirmMemberAction);
             document.querySelectorAll('.member-cancel').forEach(b => b.addEventListener('click', closeMemberModal));
             document.getElementById('member-modal').addEventListener('click', e => { if (e.target.id === 'member-modal') closeMemberModal(); });
+
+            // เก็บตัวอย่าง
+            loadSamples();
+            renderSamples();
+            document.getElementById('s-input').addEventListener('input', updateSamplePreview);
+            document.getElementById('s-input').addEventListener('keydown', e => { if (e.key === 'Enter') addSamples(); });
+            document.getElementById('s-add').addEventListener('click', addSamples);
+            document.getElementById('s-copy').addEventListener('click', copySummary);
+            document.getElementById('s-clear').addEventListener('click', e => clearSamples(e.currentTarget));
+            document.getElementById('assign-cancel').addEventListener('click', closeAssign);
+            document.getElementById('assign-modal').addEventListener('click', e => { if (e.target.id === 'assign-modal') closeAssign(); });
 
             // ย้อนกลับ
             document.getElementById('undo-btn').addEventListener('click', doUndo);
