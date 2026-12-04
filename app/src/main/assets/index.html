@@ -58,6 +58,14 @@
         .result-pop { animation: resultPop .3s ease-out; }
         #quick-result-banner:not(.hidden) { animation: fadeUp .25s ease-out; }
 
+        /* แถบย้อนกลับ */
+        #undo-bar { transform: translateX(-50%); }
+        #undo-bar:not(.hidden) { animation: undoIn .3s cubic-bezier(.2,.9,.3,1.2); }
+        @keyframes undoIn { from { opacity: 0; transform: translate(-50%, 20px) } to { opacity: 1; transform: translate(-50%, 0) } }
+        @keyframes undoCount { from { width: 100% } to { width: 0 } }
+        #undo-bar:not(.hidden) ~ #toast { bottom: 11rem; }
+        #undo-progress.run { animation: undoCount 8s linear forwards; }
+
         /* ปุ่มยุบตัวเมื่อกด */
         button { transition: transform .12s ease, background-color .2s, color .2s; }
         button:active { transform: scale(.96); }
@@ -398,6 +406,15 @@
         </div>
     </div>
 
+    <!-- แถบย้อนกลับ (หลังลบ/แก้ไข) -->
+    <div id="undo-bar" class="hidden fixed bottom-24 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md">
+        <div class="bg-slate-900 text-white rounded-2xl pl-4 pr-2 py-2 shadow-lg flex items-center justify-between gap-3">
+            <span id="undo-text" class="text-sm font-medium truncate"></span>
+            <button id="undo-btn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm">↩ ย้อนกลับ</button>
+        </div>
+        <div class="h-1 mx-3 mt-1 rounded-full bg-slate-300/40 overflow-hidden"><div id="undo-progress" class="h-full bg-amber-400"></div></div>
+    </div>
+
     <!-- แถบแจ้งเตือนสั้นๆ ด้านล่าง (Toast Notification) -->
     <div id="toast" class="fixed bottom-24 left-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200">
         <div id="toast-content" class="bg-slate-900/90 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm flex items-center gap-2 whitespace-nowrap">
@@ -733,6 +750,50 @@
             }).join('');
         }
 
+        // ===== ย้อนกลับ (Undo) =====
+        let undoSnapshot = null, undoTimer = null;
+
+        // เก็บเฉพาะส่วนที่จะถูกแก้ ย้อนกลับแล้วจะไม่ไปทับสิ่งที่ทำหลังจากนั้น
+        function takeSnapshot(parts) {
+            const snap = {};
+            if (parts.includes('owners')) snap.owners = JSON.stringify(TANK_OWNERS);
+            if (parts.includes('checked')) snap.checked = JSON.stringify([...checkedIds]);
+            if (parts.includes('history')) snap.history = JSON.stringify(timerHistory);
+            return snap;
+        }
+
+        function showUndo(message, snap) {
+            undoSnapshot = snap;
+            document.getElementById('toast').classList.replace('opacity-100', 'opacity-0');
+            document.getElementById('undo-text').textContent = message;
+            const bar = document.getElementById('undo-bar');
+            const prog = document.getElementById('undo-progress');
+            bar.classList.add('hidden'); void bar.offsetWidth;
+            bar.classList.remove('hidden');
+            prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run');
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(hideUndo, 8000);
+        }
+
+        function hideUndo() {
+            document.getElementById('undo-bar').classList.add('hidden');
+            undoSnapshot = null;
+        }
+
+        function doUndo() {
+            const snap = undoSnapshot;
+            if (!snap) return;
+            if (snap.owners) TANK_OWNERS = JSON.parse(snap.owners);
+            if (snap.checked) checkedIds = new Set(JSON.parse(snap.checked));
+            if (snap.history) timerHistory = JSON.parse(snap.history);
+            if (snap.recheckId != null) checkedIds.add(snap.recheckId);
+            saveOwners(); saveState(); saveHistory();
+            clearTimeout(undoTimer);
+            hideUndo();
+            render(); renderHistory();
+            showToast('ย้อนกลับเรียบร้อย', true);
+        }
+
         // ===== เพิ่ม/ลบเลขถัง =====
         let tankAction = null; // { type: 'add'|'remove', ownerId, tank, fromId }
 
@@ -801,6 +862,7 @@
         function confirmTankAction() {
             const a = tankAction;
             if (!a) return;
+            const snap = takeSnapshot(['owners']);
             const owner = TANK_OWNERS.find(o => o.id === a.ownerId);
             if (a.type === 'add') {
                 if (a.fromId !== null) {
@@ -810,10 +872,10 @@
                 owner.tanks.push(a.tank);
                 sortTanks(owner.tanks);
                 expandedIds.add(owner.id);
-                showToast(`เพิ่มเลขถัง ${a.tank} ให้ ${owner.name} แล้ว`, true);
+                showUndo(`เพิ่มเลขถัง ${a.tank} ให้ ${owner.name} แล้ว`, snap);
             } else {
                 owner.tanks = owner.tanks.filter(t => t !== a.tank);
-                showToast(`ลบเลขถัง ${a.tank} แล้ว`, false);
+                showUndo(`ลบเลขถัง ${a.tank} ของ ${owner.name} แล้ว`, snap);
             }
             saveOwners();
             closeTankModal();
@@ -887,13 +949,15 @@
         function confirmMemberAction() {
             const a = memberAction;
             if (!a) return;
+            const snap = takeSnapshot(['owners']);
+            if (a.type === 'remove' && checkedIds.has(a.id)) snap.recheckId = a.id;
             if (a.type === 'add') {
                 a.moves.forEach(m => { m.from.tanks = m.from.tanks.filter(t => t !== m.t); });
                 const id = TANK_OWNERS.reduce((mx, o) => Math.max(mx, o.id), 0) + 1;
                 const tanks = a.tanks.slice();
                 sortTanks(tanks);
                 TANK_OWNERS.push({ id, name: a.name, tanks });
-                showToast(`เพิ่มสมาชิก ${a.name} แล้ว`, true);
+                showUndo(`เพิ่มสมาชิก ${a.name} แล้ว`, snap);
                 saveOwners();
                 closeMemberModal();
                 render();
@@ -906,7 +970,7 @@
             expandedIds.delete(a.id);
             saveState();
             saveOwners();
-            showToast(`ลบสมาชิก ${owner ? owner.name : ''} แล้ว`, false);
+            showUndo(`ลบสมาชิก ${owner ? owner.name : ''} แล้ว`, snap);
             closeMemberModal();
             render();
         }
@@ -1067,7 +1131,9 @@
         }
 
         function deleteHistory(i) {
+            const snap = takeSnapshot(['history']);
             timerHistory.splice(i, 1);
+            showUndo('ลบประวัติ 1 รายการแล้ว', snap);
             saveHistory();
             renderHistory();
         }
@@ -1126,6 +1192,9 @@
             document.querySelectorAll('.member-cancel').forEach(b => b.addEventListener('click', closeMemberModal));
             document.getElementById('member-modal').addEventListener('click', e => { if (e.target.id === 'member-modal') closeMemberModal(); });
 
+            // ย้อนกลับ
+            document.getElementById('undo-btn').addEventListener('click', doUndo);
+
             // โหมดมืด
             updateThemeButton();
             document.getElementById('theme-btn').addEventListener('click', toggleTheme);
@@ -1164,10 +1233,11 @@
                 }
                 clearTimeout(confirmClearTimer); confirmClearTimer = null;
                 clearHistBtn.textContent = 'ลบทั้งหมด';
+                const snap = takeSnapshot(['history']);
                 timerHistory = [];
                 saveHistory();
                 renderHistory();
-                showToast('ลบประวัติทั้งหมดแล้ว', false);
+                showUndo('ลบประวัติทั้งหมดแล้ว', snap);
             });
 
             const searchInput = document.getElementById('search-input');
@@ -1232,10 +1302,11 @@
 
             // ยืนยันรีเซ็ตทั้งหมด
             confirmResetBtn.addEventListener('click', () => {
+                const snap = takeSnapshot(['checked']);
                 checkedIds.clear();
                 saveState();
                 resetModal.classList.add('hidden');
-                showToast('รีเซ็ตสถานะทั้งหมดเรียบร้อย', false);
+                showUndo('รีเซ็ตการเช็คชื่อทั้งหมดแล้ว', snap);
                 render();
             });
 
