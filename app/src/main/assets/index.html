@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hunter Quest</title>
+<style>
+:root {
+    --bg: #05070f;
+    --panel: rgba(8, 20, 42, .82);
+    --panel2: rgba(14, 32, 64, .7);
+    --line: #2b7fff;
+    --glow: #3ea6ff;
+    --cyan: #7dd3fc;
+    --text: #e6f1ff;
+    --dim: #8aa4c8;
+    --gold: #fbbf24;
+    --red: #ff4d6d;
+    --green: #34d399;
+    --purple: #a78bfa;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; }
+input, textarea { user-select: text; }
+html, body { background: var(--bg); color: var(--text); font-family: system-ui, "Noto Sans Thai", "Sarabun", sans-serif; }
+body { min-height: 100vh; padding-bottom: 92px; overflow-x: hidden; }
+button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; transition: transform .12s ease, filter .2s, background .2s; }
+button:active { transform: scale(.95); }
+.num { font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+
+/* พื้นหลังแบบตารางเรืองแสง */
+.bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(43, 127, 255, .28), transparent 60%),
+        radial-gradient(ellipse at 100% 100%, rgba(124, 58, 237, .14), transparent 55%),
+        linear-gradient(rgba(62, 166, 255, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(62, 166, 255, .05) 1px, transparent 1px);
+    background-size: auto, auto, 28px 28px, 28px 28px; }
+.particle { position: fixed; width: 3px; height: 3px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--glow);
+    opacity: 0; pointer-events: none; z-index: -1; animation: floatUp linear infinite; }
+@keyframes floatUp { 0% { opacity: 0; transform: translateY(0) } 15% { opacity: .8 } 100% { opacity: 0; transform: translateY(-70vh) } }
+
+/* หน้าต่างระบบ */
+.panel { position: relative; background: var(--panel); border: 1px solid rgba(62, 166, 255, .55); border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(62, 166, 255, .08) inset, 0 0 18px rgba(43, 127, 255, .25), 0 0 2px rgba(125, 211, 252, .6) inset;
+    padding: 16px; backdrop-filter: blur(6px); }
+.panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--cyan); pointer-events: none; }
+.panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+.sys-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 12px; padding: 6px 10px;
+    border: 1px solid rgba(125, 211, 252, .6); border-radius: 4px; background: rgba(43, 127, 255, .12);
+    font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 0 8px var(--glow); font-size: 16px; }
+.sys-title .ic { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; letter-spacing: 0; box-shadow: 0 0 8px var(--glow); }
+.glow-text { color: #fff; text-shadow: 0 0 10px var(--glow), 0 0 22px rgba(62, 166, 255, .5); }
+.dim { color: var(--dim); }
+.wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 0; }
+.stack > * + * { margin-top: 12px; }
+
+/* แถบสถานะด้านบน */
+.hud { position: sticky; top: 0; z-index: 20; padding: 10px 14px 12px; background: linear-gradient(var(--bg) 70%, rgba(5, 7, 15, 0));
+}
+.hud-inner { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.lv-badge { width: 64px; height: 64px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1.5px solid var(--glow); border-radius: 6px; background: rgba(43, 127, 255, .14); box-shadow: 0 0 14px rgba(62, 166, 255, .45); }
+.lv-badge small { font-size: 10px; letter-spacing: 2px; color: var(--cyan); font-weight: 700; }
+.lv-badge b { font-size: 26px; line-height: 1; }
+.hud-mid { flex: 1; min-width: 0; }
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rank { font-weight: 900; font-size: 13px; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; letter-spacing: 1px; }
+.title-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { height: 8px; border-radius: 99px; background: rgba(125, 211, 252, .12); overflow: hidden; border: 1px solid rgba(62, 166, 255, .3); margin-top: 6px; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #1d4ed8, var(--glow), #bae6fd);
+    box-shadow: 0 0 10px var(--glow); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+.xp-text { font-size: 11px; margin-top: 3px; }
+.streak { font-weight: 800; font-size: 13px; color: var(--gold); text-shadow: 0 0 8px rgba(251, 191, 36, .6); white-space: nowrap; }
+
+/* เควสประจำวัน */
+.q-goal { text-align: center; font-size: 13px; margin-bottom: 12px; color: var(--cyan); }
+.q-item { padding: 10px 0; border-top: 1px dashed rgba(62, 166, 255, .25); }
+.q-item:first-of-type { border-top: none; }
+.q-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.q-name { font-weight: 700; font-size: 17px; }
+.q-count { font-weight: 800; font-size: 18px; }
+.q-count.done { color: var(--green); text-shadow: 0 0 8px rgba(52, 211, 153, .6); }
+.q-btns { display: flex; gap: 6px; margin-top: 8px; }
+.q-btns button { flex: 1; padding: 10px 0; border-radius: 4px; font-weight: 800; font-size: 15px; border: 1px solid rgba(62, 166, 255, .5);
+    background: rgba(43, 127, 255, .12); color: #fff; }
+.q-btns button.minus { flex: .6; color: var(--dim); }
+.q-btns button.full { flex: .9; background: rgba(52, 211, 153, .14); border-color: rgba(52, 211, 153, .55); color: var(--green); }
+.q-check { width: 22px; height: 22px; border-radius: 3px; border: 1.5px solid var(--dim); display: inline-flex; align-items: center; justify-content: center;
+    margin-right: 8px; vertical-align: -4px; color: transparent; font-size: 14px; font-weight: 900; }
+.q-check.on { border-color: var(--green); background: var(--green); color: #052e1f; box-shadow: 0 0 10px rgba(52, 211, 153, .7); }
+.warn { margin-top: 14px; padding: 10px 12px; border: 1px solid rgba(255, 77, 109, .5); background: rgba(255, 77, 109, .08); border-radius: 4px;
+    color: #ffb3c1; font-size: 13px; line-height: 1.5; }
+.warn b { color: var(--red); letter-spacing: 1px; }
+.reward { margin-top: 10px; font-size: 13px; color: var(--dim); text-align: center; }
+.reward b { color: var(--gold); }
+.q-complete { text-align: center; padding: 8px 0 2px; }
+.q-complete .big { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: var(--green); text-shadow: 0 0 14px rgba(52, 211, 153, .8); }
+
+/* ภารกิจ */
+.btn-main { width: 100%; padding: 14px; border-radius: 6px; font-weight: 800; font-size: 16px; letter-spacing: 1px; color: #fff;
+    background: linear-gradient(180deg, rgba(62, 166, 255, .35), rgba(29, 78, 216, .35)); border: 1px solid var(--glow);
+    box-shadow: 0 0 16px rgba(62, 166, 255, .35); text-shadow: 0 0 8px var(--glow); }
+.btn-ghost { padding: 9px 12px; border-radius: 4px; font-weight: 700; font-size: 13px; color: var(--cyan); border: 1px solid rgba(62, 166, 255, .45); background: rgba(43, 127, 255, .08); }
+.sec-label { font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--cyan); margin: 18px 2px 8px; }
+.task { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; border: 1px solid rgba(62, 166, 255, .3);
+    background: var(--panel2); margin-bottom: 8px; }
+.task.overdue { border-color: rgba(255, 77, 109, .6); box-shadow: 0 0 10px rgba(255, 77, 109, .2); }
+.task.done { opacity: .55; }
+.task.done .t-title { text-decoration: line-through; }
+.t-check { width: 30px; height: 30px; flex-shrink: 0; border-radius: 4px; border: 1.5px solid var(--glow); display: flex; align-items: center; justify-content: center;
+    color: transparent; font-weight: 900; font-size: 18px; }
+.task.done .t-check { background: var(--green); border-color: var(--green); color: #052e1f; }
+.t-body { flex: 1; min-width: 0; }
+.t-title { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.t-meta { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.t-meta .late { color: var(--red); font-weight: 700; }
+.t-del { width: 32px; height: 32px; flex-shrink: 0; color: var(--dim); font-size: 16px; }
+.empty { text-align: center; color: var(--dim); font-size: 14px; padding: 26px 0; }
+
+/* สถานะ */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.stat { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid rgba(62, 166, 255, .25); border-radius: 4px; background: rgba(43, 127, 255, .06); }
+.stat .lbl { display: flex; flex-direction: column; line-height: 1.25; }
+.stat .lbl em { font-style: normal; font-weight: 800; font-size: 14px; color: var(--cyan); letter-spacing: 1px; }
+.stat .lbl span { font-size: 12px; color: var(--dim); }
+.stat b { font-size: 18px; }
+.stat .plus { width: 28px; height: 28px; margin-left: 6px; border-radius: 4px; border: 1px solid var(--gold); color: var(--gold); font-weight: 900; display: none; }
+.has-points .stat .plus { display: inline-flex; align-items: center; justify-content: center; }
+.points { text-align: center; margin-bottom: 10px; font-size: 14px; }
+.points b { color: var(--gold); font-size: 18px; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }
+.info-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed rgba(62, 166, 255, .2); font-size: 14px; }
+.info-row:last-child { border-bottom: none; }
+.week { display: flex; justify-content: space-between; gap: 4px; margin-top: 6px; }
+.week div { flex: 1; text-align: center; font-size: 11px; color: var(--dim); }
+.week i { display: block; height: 30px; margin-top: 4px; border-radius: 3px; border: 1px solid rgba(62, 166, 255, .3); font-style: normal; line-height: 28px; font-size: 14px; }
+.week i.ok { background: rgba(52, 211, 153, .2); border-color: var(--green); color: var(--green); }
+.week i.fail { background: rgba(255, 77, 109, .12); border-color: rgba(255, 77, 109, .5); color: var(--red); }
+.week i.today { border-color: var(--glow); box-shadow: 0 0 8px rgba(62, 166, 255, .5); }
+
+/* เมนูด้านล่าง */
+.nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(5, 9, 20, .96); border-top: 1px solid rgba(62, 166, 255, .35);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, .5); padding-bottom: env(safe-area-inset-bottom); }
+.nav-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+.nav button { padding: 10px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--dim); font-size: 12px; font-weight: 700; }
+.nav button svg { width: 24px; height: 24px; }
+.nav button.on { color: #fff; text-shadow: 0 0 8px var(--glow); }
+.nav button.on svg { filter: drop-shadow(0 0 6px var(--glow)); color: var(--glow); }
+.page { display: none; }
+.page.on { display: block; animation: pageIn .35s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* หน้าต่างเด้ง (ระบบ) */
+.overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 4, 14, .72); }
+.overlay.on { display: flex; animation: fadeIn .2s ease-out; }
+.overlay.sheet { align-items: flex-end; padding: 0; }
+.overlay .panel { width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; }
+.overlay.on .panel { animation: sysOpen .38s cubic-bezier(.2, .9, .3, 1.15); }
+.overlay.sheet .panel { max-width: 560px; border-radius: 10px 10px 0 0; padding-bottom: 26px; }
+.overlay.sheet.on .panel { animation: sheetUp .32s cubic-bezier(.2, .9, .3, 1); }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sysOpen { 0% { opacity: 0; transform: scaleY(.04) scaleX(.6) } 45% { opacity: 1; transform: scaleY(.04) scaleX(1) } 100% { transform: none } }
+@keyframes sheetUp { from { transform: translateY(100%) } to { transform: none } }
+.sys-msg { text-align: center; font-size: 16px; line-height: 1.6; }
+.sys-msg .em { color: var(--cyan); font-weight: 800; }
+.sys-btns { display: flex; gap: 10px; margin-top: 18px; }
+.sys-btns button { flex: 1; padding: 12px; border-radius: 4px; font-weight: 800; border: 1px solid rgba(62, 166, 255, .5); background: rgba(43, 127, 255, .1); }
+.sys-btns button.pri { background: rgba(62, 166, 255, .3); border-color: var(--glow); color: #fff; box-shadow: 0 0 12px rgba(62, 166, 255, .35); }
+.sys-btns button.danger { background: rgba(255, 77, 109, .2); border-color: var(--red); color: #ffd1da; }
+
+/* ฟอร์ม */
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 13px; color: var(--cyan); font-weight: 700; margin-bottom: 5px; letter-spacing: .5px; }
+.inp { width: 100%; padding: 12px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .45); background: rgba(2, 8, 20, .8); color: #fff;
+    font: inherit; font-size: 16px; outline: none; color-scheme: dark; }
+.inp:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(62, 166, 255, .4); }
+.row2 { display: flex; gap: 10px; }
+.row2 > * { flex: 1; min-width: 0; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; padding: 10px 4px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .35); color: var(--dim); font-weight: 700; font-size: 14px; }
+.seg button.on { border-color: var(--glow); background: rgba(62, 166, 255, .22); color: #fff; box-shadow: 0 0 10px rgba(62, 166, 255, .35); }
+.quick-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quick-times button { padding: 7px 10px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .35); font-size: 13px; color: var(--cyan); font-weight: 700; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+.sw { width: 48px; height: 28px; border-radius: 99px; background: rgba(138, 164, 200, .25); position: relative; flex-shrink: 0; transition: background .2s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #cbd5e1; transition: transform .2s; }
+.sw.on { background: var(--glow); box-shadow: 0 0 10px rgba(62, 166, 255, .6); }
+.sw.on::after { transform: translateX(20px); background: #fff; }
+.edit-item { display: grid; grid-template-columns: 1fr 74px 64px 30px; gap: 6px; margin-top: 6px; align-items: center; }
+.edit-item .inp { padding: 9px 8px; font-size: 14px; }
+
+/* เลเวลอัป */
+.lvup { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; pointer-events: none; }
+.lvup.on { display: flex; }
+.lvup .ring { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 3px solid var(--glow); box-shadow: 0 0 30px var(--glow), inset 0 0 30px var(--glow);
+    animation: ring 1.2s ease-out forwards; }
+.lvup .txt { font-size: 44px; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 0 14px var(--glow), 0 0 40px var(--glow); animation: lvText 1.8s ease-out forwards; text-align: center; }
+.lvup .txt small { display: block; font-size: 18px; letter-spacing: 3px; color: var(--cyan); margin-top: 6px; }
+@keyframes ring { from { transform: scale(.2); opacity: 1 } to { transform: scale(4.5); opacity: 0 } }
+@keyframes lvText { 0% { transform: scale(.4); opacity: 0 } 20% { transform: scale(1.12); opacity: 1 } 35% { transform: scale(1) } 80% { opacity: 1 } 100% { opacity: 0; transform: translateY(-30px) } }
+.pop { animation: pop .35s cubic-bezier(.2, .9, .3, 1.5); }
+@keyframes pop { 0% { transform: scale(.7) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
+.flash { animation: flash .5s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(125, 211, 252, .8) } 100% { box-shadow: 0 0 0 16px rgba(125, 211, 252, 0) } }
+.toast { position: fixed; left: 50%; bottom: 104px; transform: translate(-50%, 20px); z-index: 70; opacity: 0; pointer-events: none;
+    padding: 10px 16px; border-radius: 4px; background: rgba(8, 20, 42, .96); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(62, 166, 255, .45);
+    font-weight: 700; font-size: 14px; white-space: nowrap; transition: opacity .25s, transform .25s cubic-bezier(.2, .9, .3, 1.2); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+
+<!-- แถบสถานะ -->
+<div class="hud">
+    <div class="hud-inner">
+        <div class="lv-badge" id="lv-badge"><small>LEVEL</small><b class="glow-text num" id="lv">1</b></div>
+        <div class="hud-mid">
+            <div class="hud-row">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <span class="rank" id="rank">E</span>
+                    <span class="title-name" id="title-name">ผู้ตื่นรู้</span>
+                </div>
+                <span class="streak" id="streak">🔥 0 วัน</span>
+            </div>
+            <div class="bar"><i id="xp-bar"></i></div>
+            <div class="xp-text dim num" id="xp-text">EXP 0 / 100</div>
+        </div>
+    </div>
+</div>
+
+<!-- หน้าเควสประจำวัน -->
+<div class="page on" id="page-quest">
+    <div class="wrap stack">
+        <div class="panel" id="quest-panel">
+            <div class="sys-title"><span class="ic">!</span>เควสประจำวัน</div>
+            <div class="q-goal">การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง</div>
+            <div id="quest-list"></div>
+            <div id="quest-footer"></div>
+        </div>
+        <button class="btn-ghost" style="width:100%" id="quest-settings-btn">⚙ ตั้งค่าเควส · ระดับความยาก · เวลาแจ้งเตือน</button>
+    </div>
+</div>
+
+<!-- หน้าภารกิจ -->
+<div class="page" id="page-tasks">
+    <div class="wrap">
+        <button class="btn-main" id="add-task-btn">＋ เพิ่มภารกิจใหม่</button>
+        <div id="task-list"></div>
+    </div>
+</div>
+
+<!-- หน้าสถานะ -->
+<div class="page" id="page-status">
+    <div class="wrap stack">
+        <div class="panel" id="stat-panel">
+            <div class="sys-title">สถานะ</div>
+            <div class="points" id="points"></div>
+            <div class="stat-grid" id="stat-grid"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">บันทึก 7 วันล่าสุด</div>
+            <div class="week" id="week"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">ข้อมูลฮันเตอร์</div>
+            <div id="info"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">การแจ้งเตือน</div>
+            <div id="notif-status"></div>
+        </div>
+    </div>
+</div>
+
+<!-- เมนูด้านล่าง -->
+<nav class="nav"><div class="nav-in">
+    <button data-page="quest" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6.5 6.5v11M17.5 6.5v11"/></svg>
+        เควสประจำวัน</button>
+    <button data-page="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        ภารกิจ</button>
+    <button data-page="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+        สถานะ</button>
+</div></nav>
+
+<!-- หน้าต่างระบบทั่วไป -->
+<div class="overlay" id="sys">
+    <div class="panel">
+        <div class="sys-title" id="sys-title"><span class="ic">!</span>แจ้งเตือน</div>
+        <div class="sys-msg" id="sys-msg"></div>
+        <div class="sys-btns" id="sys-btns"></div>
+    </div>
+</div>
+
+<!-- เพิ่ม/แก้ภารกิจ -->
+<div class="overlay sheet" id="task-sheet">
+    <div class="panel">
+        <div class="sys-title" id="task-sheet-title">ภารกิจใหม่</div>
+        <div class="field"><label>ชื่อภารกิจ</label><input class="inp" id="t-title" type="text" maxlength="80" placeholder="เช่น ส่งงาน, กินยา, อ่านหนังสือ"></div>
+        <div class="field row2">
+            <div><label>วันที่</label><input class="inp" id="t-date" type="date"></div>
+            <div><label>เวลาแจ้งเตือน</label><input class="inp" id="t-time" type="time"></div>
+        </div>
+        <div class="quick-times" id="quick-times">
+            <button data-min="15">อีก 15 นาที</button><button data-min="30">อีก 30 นาที</button><button data-min="60">อีก 1 ชม.</button>
+            <button data-min="180">อีก 3 ชม.</button><button data-tomorrow="8">พรุ่งนี้ 08:00</button>
+        </div>
+        <div class="field"><label>ทำซ้ำ</label>
+            <div class="seg" id="t-repeat"><button data-v="0" class="on">ครั้งเดียว</button><button data-v="1">ทุกวัน</button></div>
+        </div>
+        <div class="sys-btns"><button id="t-cancel">ยกเลิก</button><button class="pri" id="t-save">บันทึกภารกิจ</button></div>
+    </div>
+</div>
+
+<!-- ตั้งค่าเควส -->
+<div class="overlay sheet" id="quest-sheet">
+    <div class="panel">
+        <div class="sys-title">ตั้งค่าเควสประจำวัน</div>
+        <div class="field"><label>ระดับความยาก (ตั้งค่าตัวเลขเริ่มต้น)</label>
+            <div class="seg" id="q-diff"><button data-v="easy">มือใหม่</button><button data-v="normal">ฮันเตอร์</button><button data-v="hard">ระดับ S</button></div>
+        </div>
+        <div class="field"><label>รายการฝึก (ชื่อ / เป้าหมาย / หน่วย)</label><div id="q-edit"></div>
+            <button class="btn-ghost" style="margin-top:8px" id="q-add-item">＋ เพิ่มท่าฝึก</button></div>
+        <div class="field">
+            <div class="toggle"><div><b>แจ้งเตือนเควสทุกวัน</b><div class="dim" style="font-size:12px">ระบบจะส่งเควสมาให้ตามเวลานี้</div></div><div class="sw" id="rem-sw"></div></div>
+            <input class="inp" id="rem-time" type="time">
+            <div class="toggle"><div><b>เตือนก่อนหมดเวลา</b><div class="dim" style="font-size:12px">ถ้ายังทำเควสไม่เสร็จ จะเตือนอีกครั้ง</div></div><div class="sw" id="warn-sw"></div></div>
+            <input class="inp" id="warn-time" type="time">
+        </div>
+        <div class="sys-btns"><button id="qs-cancel">ยกเลิก</button><button class="pri" id="qs-save">บันทึก</button></div>
+    </div>
+</div>
+
+<div class="lvup" id="lvup"><div class="ring"></div><div class="txt">LEVEL UP!<small id="lvup-sub">LV 2</small></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== ข้อมูล =====================
+const KEY = 'hq_state_v1';
+const PRESETS = {
+    easy:   [['วิดพื้น', 20, 'ครั้ง'], ['ซิทอัพ', 20, 'ครั้ง'], ['สควอท', 20, 'ครั้ง'], ['วิ่ง', 2, 'กม.']],
+    normal: [['วิดพื้น', 50, 'ครั้ง'], ['ซิทอัพ', 50, 'ครั้ง'], ['สควอท', 50, 'ครั้ง'], ['วิ่ง', 5, 'กม.']],
+    hard:   [['วิดพื้น', 100, 'ครั้ง'], ['ซิทอัพ', 100, 'ครั้ง'], ['สควอท', 100, 'ครั้ง'], ['วิ่ง', 10, 'กม.']]
+};
+const STATS = [['str', 'ความแข็งแรง', 'STR'], ['agi', 'ความว่องไว', 'AGI'], ['vit', 'ความอึด', 'VIT'], ['int', 'สติปัญญา', 'INT'], ['per', 'การรับรู้', 'PER']];
+const RANKS = [[70, 'S', '#fbbf24', 'ผู้ปกครองแห่งเงา'], [50, 'A', '#f472b6', 'ฮันเตอร์ระดับชาติ'], [35, 'B', '#a78bfa', 'นักล่าดันเจี้ยน'],
+               [20, 'C', '#34d399', 'ผู้ฝ่าฟัน'], [10, 'D', '#7dd3fc', 'ผู้ฝึกตน'], [1, 'E', '#94a3b8', 'ผู้ตื่นรู้']];
+const XP_QUEST = 100, XP_TASK = 20;
+const ID_QUEST = 1, ID_WARN = 2;
+const hasAndroid = typeof window.Android !== 'undefined';
+
+function makeItems(diff) { return PRESETS[diff].map((p, i) => ({ id: 'i' + i + Date.now(), name: p[0], target: p[1], unit: p[2] })); }
+
+function defaultState() {
+    return {
+        level: 1, xp: 0, points: 0, stats: { str: 10, agi: 10, vit: 10, int: 10, per: 10 },
+        streak: 0, bestStreak: 0, lastQuestDone: null, totalQuests: 0, totalTasks: 0,
+        difficulty: 'easy', items: makeItems('easy'),
+        quest: { date: todayStr(), progress: {}, done: false },
+        history: {},
+        reminder: { on: true, time: '07:00' }, warning: { on: true, time: '21:00' },
+        tasks: [], nextTaskId: 1000, askedPermission: false
+    };
+}
+
+let S;
+function load() {
+    try { S = Object.assign(defaultState(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = defaultState(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// ===================== เครื่องมือ =====================
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+function dateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function todayStr() { return dateStr(new Date()); }
+function addDays(ds, n) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d + n); return dateStr(x); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmtNum(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+function needXp(lv) { return 100 + (lv - 1) * 40; }
+function rankOf(lv) { return RANKS.find(r => lv >= r[0]); }
+function vibrate(ms) { if (hasAndroid) try { Android.vibrate(ms); } catch (e) {} else if (navigator.vibrate) navigator.vibrate(ms); }
+function atMillis(dateS, timeS) { const [y, m, d] = dateS.split('-').map(Number); const [h, mi] = timeS.split(':').map(Number); return new Date(y, m - 1, d, h, mi, 0, 0).getTime(); }
+function thaiDate(ds) {
+    const t = todayStr();
+    if (ds === t) return 'วันนี้';
+    if (ds === addDays(t, 1)) return 'พรุ่งนี้';
+    if (ds === addDays(t, -1)) return 'เมื่อวาน';
+    const [y, m, d] = ds.split('-').map(Number);
+    return `${d}/${m}/${y + 543}`;
+}
+
+let toastT;
+function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2000);
+}
+
+// ===================== หน้าต่างระบบ =====================
+let sysQueue = [], sysOpen = false;
+function system(title, html, buttons, icon) {
+    sysQueue.push({ title, html, buttons: buttons || [{ text: 'ตกลง', pri: true }], icon: icon || '!' });
+    if (!sysOpen) nextSystem();
+}
+function nextSystem() {
+    const m = sysQueue.shift();
+    if (!m) { sysOpen = false; $('sys').classList.remove('on'); return; }
+    sysOpen = true;
+    $('sys-title').innerHTML = `<span class="ic">${m.icon}</span>${esc(m.title)}`;
+    $('sys-msg').innerHTML = m.html;
+    const box = $('sys-btns'); box.innerHTML = '';
+    m.buttons.forEach(b => {
+        const el = document.createElement('button');
+        el.textContent = b.text;
+        if (b.pri) el.className = 'pri';
+        if (b.danger) el.className = 'danger';
+        el.onclick = () => { $('sys').classList.remove('on'); setTimeout(() => { if (b.fn) b.fn(); nextSystem(); }, 120); };
+        box.appendChild(el);
+    });
+    const o = $('sys'); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
+    vibrate(40);
+}
+
+// ===================== EXP / เลเวล =====================
+function gainXp(n, reason) {
+    S.xp += n;
+    let ups = 0;
+    while (S.xp >= needXp(S.level)) { S.xp -= needXp(S.level); S.level++; S.points += 3; ups++; }
+    save(); renderHud();
+    toast(`+${n} EXP · ${reason}`);
+    if (ups) setTimeout(() => levelUp(ups), 500);
+}
+function levelUp(ups) {
+    $('lvup-sub').textContent = `LV ${S.level}  ·  แต้มสถานะ +${ups * 3}`;
+    const l = $('lvup'); l.classList.remove('on'); void l.offsetWidth; l.classList.add('on');
+    vibrate(300);
+    setTimeout(() => l.classList.remove('on'), 1900);
+    const r = rankOf(S.level), prev = rankOf(S.level - ups);
+    if (r[1] !== prev[1]) setTimeout(() => system('เลื่อนระดับ', `ระดับของคุณเปลี่ยนเป็น <span class="em" style="color:${r[2]}">${r[1]}-RANK</span><br>ฉายาใหม่: <span class="em">${r[3]}</span>`, null, '★'), 2000);
+}
+
+function renderHud() {
+    const r = rankOf(S.level);
+    $('lv').textContent = S.level;
+    $('rank').textContent = r[1] + '-RANK'; $('rank').style.color = r[2];
+    $('title-name').textContent = r[3];
+    const need = needXp(S.level);
+    $('xp-bar').style.width = Math.min(100, S.xp / need * 100) + '%';
+    $('xp-text').textContent = `EXP ${S.xp} / ${need}`;
+    $('streak').textContent = `🔥 ${S.streak} วัน`;
+}
+
+// ===================== เควสประจำวัน =====================
+function rolloverQuest() {
+    const today = todayStr();
+    if (S.quest.date === today) return;
+    const prev = S.quest.date;
+    const started = Object.keys(S.history).length > 0 || Object.keys(S.quest.progress).length > 0 || S.lastQuestDone;
+    if (!S.quest.done && prev < today) {
+        S.history[prev] = false;
+        if (started) {
+            const lost = S.streak;
+            S.streak = 0;
+            setTimeout(() => system('บทลงโทษ', `เควสประจำวันของ <span class="em">${thaiDate(prev)}</span> ไม่สำเร็จ<br>สตรีค ${lost} วันถูกรีเซ็ตเป็น 0<br><br><span class="dim" style="font-size:14px">วันนี้เริ่มใหม่ได้เสมอ ฮันเตอร์</span>`, [{ text: 'รับทราบ', danger: true }], '✕'), 400);
+        }
+    }
+    // วันที่ข้ามไปโดยไม่ได้เปิดแอป
+    if (S.lastQuestDone && S.lastQuestDone < addDays(today, -1) && S.streak) S.streak = 0;
+    S.quest = { date: today, progress: {}, done: false };
+    save();
+    setTimeout(() => system('เควสประจำวันมาถึงแล้ว', 'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง<br><span class="em">' + S.items.map(i => `${esc(i.name)} ${fmtNum(i.target)} ${esc(i.unit)}`).join(' · ') + '</span><br><br><span class="dim" style="font-size:14px">ทำให้สำเร็จก่อนเที่ยงคืน</span>', [{ text: 'ยอมรับเควส', pri: true }], '!'), 900);
+}
+
+function stepsFor(item) {
+    if (item.unit === 'กม.') return [0.5, 1];
+    if (item.target <= 30) return [1, 5];
+    return [1, 5, 10];
+}
+
+let poppedItem = null;
+function renderQuest() {
+    const list = $('quest-list');
+    list.innerHTML = S.items.map(it => {
+        const v = S.quest.progress[it.id] || 0;
+        const done = v >= it.target;
+        const steps = stepsFor(it);
+        return `<div class="q-item">
+            <div class="q-head">
+                <div class="q-name"><span class="q-check ${done ? 'on' : ''} ${poppedItem === it.id && done ? 'pop' : ''}">✓</span>${esc(it.name)}</div>
+                <div class="q-count num ${done ? 'done' : ''}">[${fmtNum(v)} / ${fmtNum(it.target)}] <span style="font-size:13px;font-weight:600" class="dim">${esc(it.unit)}</span></div>
+            </div>
+            ${S.quest.done ? '' : `<div class="q-btns">
+                <button class="minus" onclick="addProg('${it.id}', -${steps[0]})">−${fmtNum(steps[0])}</button>
+                ${steps.map(s => `<button onclick="addProg('${it.id}', ${s})">+${fmtNum(s)}</button>`).join('')}
+                <button class="full" onclick="addProg('${it.id}', 'full')">ครบ</button>
+            </div>`}
+        </div>`;
+    }).join('');
+    poppedItem = null;
+    const f = $('quest-footer');
+    if (S.quest.done) {
+        f.innerHTML = `<div class="q-complete"><div class="big">เควสสำเร็จ ✓</div><div class="reward">ได้รับแล้ว: <b>+${XP_QUEST} EXP</b> · <b>+1 แต้มสถานะ</b> · สตรีค <b>🔥 ${S.streak} วัน</b></div><div class="dim" style="font-size:13px;margin-top:6px">เควสใหม่จะมาถึงพรุ่งนี้</div></div>`;
+    } else {
+        f.innerHTML = `<div class="warn"><b>⚠ คำเตือน:</b> ถ้าไม่ทำเควสประจำวันให้สำเร็จภายในเที่ยงคืน จะได้รับ <b>บทลงโทษ</b> (สตรีครีเซ็ตเป็น 0)</div>
+            <div class="reward">รางวัล: <b>+${XP_QUEST} EXP</b> · <b>+1 แต้มสถานะ</b> · สตรีค +1</div>`;
+    }
+}
+
+function addProg(id, d) {
+    if (S.quest.done) return;
+    const it = S.items.find(x => x.id === id);
+    if (!it) return;
+    const cur = S.quest.progress[id] || 0;
+    const wasDone = cur >= it.target;
+    let v = d === 'full' ? it.target : Math.round((cur + d) * 10) / 10;
+    v = Math.max(0, v);
+    S.quest.progress[id] = v;
+    const nowDone = v >= it.target;
+    if (nowDone && !wasDone) { poppedItem = id; vibrate(60); }
+    save();
+    if (S.items.every(x => (S.quest.progress[x.id] || 0) >= x.target)) completeQuest();
+    else renderQuest();
+}
+
+function completeQuest() {
+    S.quest.done = true;
+    const today = todayStr();
+    S.streak = S.lastQuestDone === addDays(today, -1) ? S.streak + 1 : 1;
+    S.bestStreak = Math.max(S.bestStreak, S.streak);
+    S.lastQuestDone = today;
+    S.history[today] = true;
+    S.totalQuests++;
+    S.points += 1;
+    save();
+    renderQuest(); renderStatus();
+    $('quest-panel').classList.remove('flash'); void $('quest-panel').offsetWidth; $('quest-panel').classList.add('flash');
+    vibrate(200);
+    system('เควสสำเร็จ', `คุณทำเควสประจำวันสำเร็จแล้ว<br><br>รางวัล<br><span class="em">+${XP_QUEST} EXP</span><br><span class="em">+1 แต้มสถานะ</span><br><span class="em">สตรีค 🔥 ${S.streak} วัน</span>`, [{ text: 'รับรางวัล', pri: true, fn: () => gainXp(XP_QUEST, 'เควสประจำวัน') }], '✓');
+    scheduleQuestNotifs();
+}
+
+// ===================== ภารกิจ =====================
+function taskTime(t) { return t.at; }
+function isDoneToday(t) { return t.daily ? t.doneDate === todayStr() : t.done; }
+function nextOccurrence(t) {
+    if (!t.daily) return t.at;
+    const d = new Date(t.at), now = new Date();
+    let x = new Date(now.getFullYear(), now.getMonth(), now.getDate(), d.getHours(), d.getMinutes());
+    if (x.getTime() < t.at) x = new Date(t.at);
+    return x.getTime();
+}
+
+function renderTasks() {
+    const now = Date.now();
+    const pending = S.tasks.filter(t => !isDoneToday(t)).sort((a, b) => nextOccurrence(a) - nextOccurrence(b));
+    const done = S.tasks.filter(t => isDoneToday(t)).slice(-15).reverse();
+    const row = t => {
+        const at = nextOccurrence(t), d = new Date(at);
+        const late = !isDoneToday(t) && at < now;
+        const when = `${thaiDate(dateStr(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        return `<div class="task ${late ? 'overdue' : ''} ${isDoneToday(t) ? 'done' : ''}" id="task-${t.id}">
+            <button class="t-check" onclick="toggleTask(${t.id})" aria-label="ทำแล้ว">✓</button>
+            <div class="t-body" onclick="openTaskSheet(${t.id})">
+                <div class="t-title">${esc(t.title)}</div>
+                <div class="t-meta">⏰ ${when}${t.daily ? ' · ทุกวัน' : ''}${late ? ' · <span class="late">เลยเวลา</span>' : ''}</div>
+            </div>
+            <button class="t-del" onclick="askDeleteTask(${t.id})" aria-label="ลบ">✕</button>
+        </div>`;
+    };
+    let html = '';
+    html += `<div class="sec-label">ภารกิจที่ต้องทำ · ${pending.length}</div>`;
+    html += pending.length ? pending.map(row).join('') : `<div class="empty">ไม่มีภารกิจค้างอยู่<br>กด "เพิ่มภารกิจใหม่" เพื่อให้ระบบช่วยเตือน</div>`;
+    if (done.length) html += `<div class="sec-label">สำเร็จแล้ว</div>` + done.map(row).join('');
+    $('task-list').innerHTML = html;
+}
+
+function scheduleTask(t) {
+    if (!hasAndroid) return;
+    try {
+        let at = t.at;
+        if (!t.daily) {
+            // ครั้งเดียว: ทำแล้ว หรือเลยเวลาไปแล้ว → ไม่ต้องเตือน
+            if (t.done || at <= Date.now()) { Android.cancel(t.id); return; }
+        } else {
+            // ทุกวัน: ถ้าวันนี้ทำแล้ว ให้เริ่มเตือนพรุ่งนี้
+            const d = new Date(t.at), base = isDoneToday(t) ? addDays(todayStr(), 1) : todayStr();
+            at = Math.max(t.at, atMillis(base, `${pad(d.getHours())}:${pad(d.getMinutes())}`));
+        }
+        Android.schedule(t.id, at, '[ระบบ] ภารกิจ: ' + t.title, 'ถึงเวลาทำภารกิจแล้ว ทำสำเร็จรับ +' + XP_TASK + ' EXP', !!t.daily);
+    } catch (e) {}
+}
+
+function toggleTask(id) {
+    const t = S.tasks.find(x => x.id === id);
+    if (!t) return;
+    const was = isDoneToday(t);
+    if (t.daily) t.doneDate = was ? null : todayStr();
+    else t.done = !was;
+    if (!was) {
+        S.totalTasks++;
+        save(); renderTasks(); scheduleTask(t);
+        gainXp(XP_TASK, 'ภารกิจสำเร็จ');
+        vibrate(50);
+    } else {
+        save(); renderTasks(); scheduleTask(t);
+        toast('ยกเลิกสถานะสำเร็จ');
+    }
+}
+
+let editingTask = null, repeatVal = 0;
+function openTaskSheet(id) {
+    editingTask = id ? S.tasks.find(x => x.id === id) : null;
+    const now = new Date(Date.now() + 60 * 60000);
+    const at = editingTask ? new Date(editingTask.at) : now;
+    $('task-sheet-title').textContent = editingTask ? 'แก้ไขภารกิจ' : 'ภารกิจใหม่';
+    $('t-title').value = editingTask ? editingTask.title : '';
+    $('t-date').value = dateStr(at);
+    $('t-time').value = `${pad(at.getHours())}:${pad(editingTask ? at.getMinutes() : 0)}`;
+    setRepeat(editingTask && editingTask.daily ? 1 : 0);
+    openOverlay('task-sheet');
+    if (!editingTask) setTimeout(() => $('t-title').focus(), 300);
+}
+function setRepeat(v) { repeatVal = v; document.querySelectorAll('#t-repeat button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); }
+
+function saveTask() {
+    const title = $('t-title').value.trim();
+    if (!title) { $('t-title').focus(); toast('ใส่ชื่อภารกิจก่อน'); return; }
+    if (!$('t-date').value || !$('t-time').value) { toast('เลือกวันและเวลาก่อน'); return; }
+    const at = atMillis($('t-date').value, $('t-time').value);
+    if (!repeatVal && at < Date.now() - 60000 && !editingTask) { toast('เวลานี้ผ่านไปแล้ว'); return; }
+    let t = editingTask;
+    if (!t) { t = { id: S.nextTaskId++, done: false, doneDate: null }; S.tasks.push(t); }
+    t.title = title; t.at = at; t.daily = !!repeatVal;
+    if (!t.daily && at > Date.now()) t.done = false;
+    save(); closeOverlay('task-sheet'); renderTasks(); scheduleTask(t);
+    const d = new Date(at);
+    toast(`ระบบจะเตือน ${thaiDate(dateStr(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`);
+    const el = $('task-' + t.id); if (el) { el.classList.add('flash'); }
+    ensurePermission();
+}
+
+function askDeleteTask(id) {
+    const t = S.tasks.find(x => x.id === id);
+    if (!t) return;
+    system('ลบภารกิจ', `ลบภารกิจ <span class="em">${esc(t.title)}</span> ?<br><span class="dim" style="font-size:14px">การแจ้งเตือนของภารกิจนี้จะถูกยกเลิกด้วย</span>`,
+        [{ text: 'ยกเลิก' }, { text: 'ยืนยันลบ', danger: true, fn: () => {
+            S.tasks = S.tasks.filter(x => x.id !== id); save(); renderTasks();
+            if (hasAndroid) try { Android.cancel(id); } catch (e) {}
+            toast('ลบภารกิจแล้ว');
+        } }], '✕');
+}
+
+// ===================== แจ้งเตือนเควส =====================
+function nextAt(timeS, skipToday) {
+    const t = todayStr();
+    let at = atMillis(t, timeS);
+    if (skipToday || at <= Date.now()) at = atMillis(addDays(t, 1), timeS);
+    return at;
+}
+function scheduleQuestNotifs() {
+    if (!hasAndroid) return;
+    try {
+        if (S.reminder.on) Android.schedule(ID_QUEST, nextAt(S.reminder.time, false), '[ระบบ] เควสประจำวันมาถึงแล้ว',
+            'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง: ' + S.items.map(i => i.name + ' ' + fmtNum(i.target) + ' ' + i.unit).join(', '), true);
+        else Android.cancel(ID_QUEST);
+        if (S.warning.on) Android.schedule(ID_WARN, nextAt(S.warning.time, S.quest.done), '[ระบบ] ⚠ คำเตือน',
+            'เควสประจำวันยังไม่สำเร็จ! ถ้าไม่ทำให้เสร็จก่อนเที่ยงคืนจะได้รับบทลงโทษ', false);
+        else Android.cancel(ID_WARN);
+    } catch (e) {}
+}
+
+function ensurePermission() {
+    if (!hasAndroid) return;
+    try {
+        if (!Android.notificationsAllowed()) {
+            system('ต้องการสิทธิ์', 'ระบบต้องการสิทธิ์ <span class="em">แจ้งเตือน</span><br>เพื่อส่งเควสและเตือนภารกิจให้คุณ', [{ text: 'ภายหลัง' }, { text: 'อนุญาต', pri: true, fn: () => Android.requestNotifications() }], '!');
+        } else if (!Android.exactAlarmsAllowed()) {
+            system('ต้องการสิทธิ์', 'เปิดสิทธิ์ <span class="em">ตั้งปลุกและการเตือน</span><br>เพื่อให้แจ้งเตือนตรงเวลา', [{ text: 'ภายหลัง' }, { text: 'เปิดตั้งค่า', pri: true, fn: () => Android.openExactAlarmSettings() }], '!');
+        }
+    } catch (e) {}
+}
+
+// ===================== ตั้งค่าเควส =====================
+let draftItems = [], draftDiff = 'easy', draftRem = null, draftWarn = null;
+function openQuestSheet() {
+    draftItems = JSON.parse(JSON.stringify(S.items));
+    draftDiff = S.difficulty;
+    draftRem = Object.assign({}, S.reminder); draftWarn = Object.assign({}, S.warning);
+    renderQuestSheet();
+    openOverlay('quest-sheet');
+}
+function renderQuestSheet() {
+    document.querySelectorAll('#q-diff button').forEach(b => b.classList.toggle('on', b.dataset.v === draftDiff));
+    $('q-edit').innerHTML = draftItems.map((it, i) => `<div class="edit-item">
+        <input class="inp" value="${esc(it.name)}" oninput="draftItems[${i}].name=this.value" maxlength="30">
+        <input class="inp num" type="number" inputmode="decimal" min="0.5" step="0.5" value="${it.target}" oninput="draftItems[${i}].target=parseFloat(this.value)||0">
+        <input class="inp" value="${esc(it.unit)}" oninput="draftItems[${i}].unit=this.value" maxlength="8">
+        <button class="t-del" onclick="draftItems.splice(${i},1);renderQuestSheet()">✕</button></div>`).join('');
+    $('rem-sw').classList.toggle('on', draftRem.on); $('rem-time').value = draftRem.time; $('rem-time').style.display = draftRem.on ? '' : 'none';
+    $('warn-sw').classList.toggle('on', draftWarn.on); $('warn-time').value = draftWarn.time; $('warn-time').style.display = draftWarn.on ? '' : 'none';
+}
+function saveQuestSheet() {
+    const items = draftItems.map(x => ({ id: x.id, name: (x.name || '').trim(), target: x.target, unit: (x.unit || '').trim() || 'ครั้ง' })).filter(x => x.name && x.target > 0);
+    if (!items.length) { toast('ต้องมีท่าฝึกอย่างน้อย 1 อย่าง'); return; }
+    draftRem.time = $('rem-time').value || draftRem.time; draftWarn.time = $('warn-time').value || draftWarn.time;
+    S.items = items; S.difficulty = draftDiff; S.reminder = draftRem; S.warning = draftWarn;
+    if (!S.quest.done && items.every(x => (S.quest.progress[x.id] || 0) >= x.target) && Object.keys(S.quest.progress).length) completeQuest();
+    save(); closeOverlay('quest-sheet'); renderQuest(); scheduleQuestNotifs();
+    toast('บันทึกการตั้งค่าแล้ว');
+    if (S.reminder.on || S.warning.on) ensurePermission();
+}
+
+// ===================== สถานะ =====================
+function renderStatus() {
+    $('stat-panel').classList.toggle('has-points', S.points > 0);
+    $('points').innerHTML = S.points > 0 ? `แต้มสถานะคงเหลือ: <b>${S.points}</b><br><span class="dim" style="font-size:12px">กด + เพื่ออัปค่าสถานะ</span>` : `<span class="dim" style="font-size:13px">ทำเควสและเลเวลอัปเพื่อรับแต้มสถานะ</span>`;
+    $('stat-grid').innerHTML = STATS.map(([k, th, en]) => `<div class="stat"><div class="lbl"><em>${en}</em><span>${th}</span></div><div style="display:flex;align-items:center"><b class="num glow-text" id="st-${k}">${S.stats[k]}</b><button class="plus" onclick="addStat('${k}')">+</button></div></div>`).join('');
+    const t = todayStr(), names = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    let w = '';
+    for (let i = 6; i >= 0; i--) {
+        const ds = addDays(t, -i), [y, m, d] = ds.split('-').map(Number);
+        const dow = new Date(y, m - 1, d).getDay();
+        const ok = S.history[ds] === true, fail = S.history[ds] === false;
+        w += `<div>${names[dow]}<i class="${ok ? 'ok' : fail ? 'fail' : ''} ${ds === t ? 'today' : ''}">${ok ? '✓' : fail ? '✕' : ds === t ? '…' : ''}</i></div>`;
+    }
+    $('week').innerHTML = w;
+    const r = rankOf(S.level);
+    $('info').innerHTML = [
+        ['เลเวล', S.level], ['ระดับ', `<span style="color:${r[2]};font-weight:800">${r[1]}-RANK</span>`], ['ฉายา', r[3]],
+        ['สตรีคปัจจุบัน', `🔥 ${S.streak} วัน`], ['สตรีคสูงสุด', `${S.bestStreak} วัน`],
+        ['เควสประจำวันที่สำเร็จ', `${S.totalQuests} ครั้ง`], ['ภารกิจที่สำเร็จ', `${S.totalTasks} ครั้ง`]
+    ].map(([a, b]) => `<div class="info-row"><span class="dim">${a}</span><b>${b}</b></div>`).join('');
+    renderNotifStatus();
+}
+function addStat(k) {
+    if (S.points <= 0) return;
+    S.points--; S.stats[k]++; save(); renderStatus();
+    const el = $('st-' + k); if (el) el.classList.add('pop');
+    vibrate(30);
+}
+function renderNotifStatus() {
+    let html = '';
+    if (!hasAndroid) html = '<div class="dim" style="font-size:13px">การแจ้งเตือนทำงานเฉพาะในแอปบนโทรศัพท์</div>';
+    else {
+        let notif = true, exact = true;
+        try { notif = Android.notificationsAllowed(); exact = Android.exactAlarmsAllowed(); } catch (e) {}
+        html = `<div class="info-row"><span class="dim">สิทธิ์แจ้งเตือน</span><b style="color:${notif ? 'var(--green)' : 'var(--red)'}">${notif ? 'เปิดอยู่' : 'ปิดอยู่'}</b></div>
+            <div class="info-row"><span class="dim">เตือนตรงเวลา</span><b style="color:${exact ? 'var(--green)' : 'var(--gold)'}">${exact ? 'เปิดอยู่' : 'อาจช้าเล็กน้อย'}</b></div>
+            <div class="info-row"><span class="dim">เควสประจำวัน</span><b>${S.reminder.on ? S.reminder.time + ' น.' : 'ปิด'}</b></div>
+            <div class="info-row"><span class="dim">เตือนก่อนหมดเวลา</span><b>${S.warning.on ? S.warning.time + ' น.' : 'ปิด'}</b></div>`;
+        if (!notif || !exact) html += `<button class="btn-ghost" style="width:100%;margin-top:10px" onclick="ensurePermission()">เปิดสิทธิ์ที่ขาด</button>`;
+    }
+    $('notif-status').innerHTML = html;
+}
+
+// ===================== หน้า / หน้าต่าง =====================
+function showPage(p) {
+    document.querySelectorAll('.page').forEach(x => x.classList.toggle('on', x.id === 'page-' + p));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+    if (p === 'tasks') renderTasks();
+    if (p === 'status') renderStatus();
+    window.scrollTo(0, 0);
+}
+function openOverlay(id) { const o = $(id); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on'); }
+function closeOverlay(id) { $(id).classList.remove('on'); }
+
+// ปุ่มย้อนกลับของโทรศัพท์: ปิดหน้าต่างที่เปิดอยู่ก่อน
+window.onAndroidBack = function () {
+    for (const id of ['sys', 'task-sheet', 'quest-sheet']) {
+        if ($(id).classList.contains('on')) {
+            if (id === 'sys') { $('sys').classList.remove('on'); setTimeout(nextSystem, 120); } else closeOverlay(id);
+            return true;
+        }
+    }
+    if (!$('page-quest').classList.contains('on')) { showPage('quest'); return true; }
+    return false;
+};
+window.onAppResume = function () { rolloverQuest(); renderQuest(); renderTasks(); renderStatus(); renderHud(); };
+
+function spawnParticles() {
+    for (let i = 0; i < 14; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = 60 + Math.random() * 40 + 'vh';
+        p.style.animationDuration = 6 + Math.random() * 8 + 's';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        document.body.appendChild(p);
+    }
+}
+
+// ===================== เริ่มต้น =====================
+document.addEventListener('DOMContentLoaded', () => {
+    load();
+    const firstRun = !localStorage.getItem(KEY);
+    spawnParticles();
+    renderHud(); renderQuest(); renderTasks(); renderStatus();
+
+    document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showPage(b.dataset.page));
+    $('add-task-btn').onclick = () => openTaskSheet(null);
+    $('t-cancel').onclick = () => closeOverlay('task-sheet');
+    $('t-save').onclick = saveTask;
+    $('t-title').addEventListener('keydown', e => { if (e.key === 'Enter') saveTask(); });
+    document.querySelectorAll('#t-repeat button').forEach(b => b.onclick = () => setRepeat(+b.dataset.v));
+    document.querySelectorAll('#quick-times button').forEach(b => b.onclick = () => {
+        let d;
+        if (b.dataset.tomorrow) { const t = new Date(); d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, +b.dataset.tomorrow, 0); }
+        else d = new Date(Date.now() + (+b.dataset.min) * 60000);
+        $('t-date').value = dateStr(d); $('t-time').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    });
+    $('quest-settings-btn').onclick = openQuestSheet;
+    $('qs-cancel').onclick = () => closeOverlay('quest-sheet');
+    $('qs-save').onclick = saveQuestSheet;
+    $('q-add-item').onclick = () => { draftItems.push({ id: 'i' + Date.now(), name: '', target: 10, unit: 'ครั้ง' }); renderQuestSheet(); };
+    document.querySelectorAll('#q-diff button').forEach(b => b.onclick = () => { draftDiff = b.dataset.v; draftItems = makeItems(draftDiff); renderQuestSheet(); });
+    $('rem-sw').onclick = () => { draftRem.on = !draftRem.on; renderQuestSheet(); };
+    $('warn-sw').onclick = () => { draftWarn.on = !draftWarn.on; renderQuestSheet(); };
+    $('rem-time').onchange = e => draftRem.time = e.target.value;
+    $('warn-time').onchange = e => draftWarn.time = e.target.value;
+    ['task-sheet', 'quest-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
+
+    if (firstRun) {
+        save();
+        system('ระบบ', 'คุณได้รับสิทธิ์ให้เป็น <span class="em">ผู้เล่น</span><br><br>ทำเควสประจำวันและภารกิจให้สำเร็จ<br>เพื่อรับ EXP และเลเวลอัป<br><br>คุณจะยอมรับหรือไม่?',
+            [{ text: 'ยอมรับ', pri: true, fn: () => { S.askedPermission = true; save(); scheduleQuestNotifs(); ensurePermission(); } }], '!');
+    } else {
+        rolloverQuest(); renderQuest();
+        scheduleQuestNotifs();
+        S.tasks.forEach(t => { if (!isDoneToday(t) || t.daily) scheduleTask(t); });
+    }
+});
+</script>
+</body>
+</html>
