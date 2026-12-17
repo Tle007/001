@@ -283,6 +283,28 @@ button:active { transform: scale(.95); }
 .nav-in { grid-template-columns: repeat(4, 1fr) !important; }
 .nav button { font-size: 11px !important; }
 
+/* ===== คู่มือท่าฝึก ===== */
+.how-btn { margin-left: 8px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--cyan);
+    border: 1px solid rgba(125, 211, 252, .5); background: rgba(43, 127, 255, .1); vertical-align: 2px; }
+.guide-fig { position: relative; border: 1px solid rgba(62, 166, 255, .35); border-radius: 6px; margin-bottom: 12px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, rgba(43, 127, 255, .22), rgba(2, 8, 20, .9) 70%); }
+.guide-fig svg { display: block; width: 100%; height: 190px; }
+.guide-fig .tag { position: absolute; top: 8px; left: 10px; font-size: 11px; letter-spacing: 2px; color: var(--cyan); font-weight: 800; }
+.guide-emoji { font-size: 84px; text-align: center; padding: 34px 0; filter: drop-shadow(0 0 14px var(--glow)); }
+.g-muscle { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.g-muscle span { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #fde68a; border: 1px solid rgba(251, 191, 36, .5); background: rgba(251, 191, 36, .08); }
+.g-h { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: var(--cyan); margin: 14px 0 6px; }
+.g-steps { counter-reset: st; list-style: none; }
+.g-steps li { counter-increment: st; position: relative; padding: 8px 0 8px 38px; font-size: 15px; line-height: 1.5; border-bottom: 1px dashed rgba(62, 166, 255, .18); }
+.g-steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 26px; height: 26px; border-radius: 4px; border: 1px solid var(--glow);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #fff; box-shadow: 0 0 8px rgba(62, 166, 255, .5); }
+.g-warn li { list-style: none; padding: 5px 0 5px 22px; position: relative; font-size: 14px; color: #ffc2cd; line-height: 1.5; }
+.g-warn li::before { content: "✕"; position: absolute; left: 2px; color: var(--red); font-weight: 900; }
+.g-var { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.g-var div { padding: 10px; border-radius: 4px; font-size: 13px; line-height: 1.45; border: 1px solid rgba(62, 166, 255, .3); background: rgba(43, 127, 255, .06); }
+.g-var b { display: block; font-size: 12px; margin-bottom: 3px; }
+.g-safe { margin-top: 14px; font-size: 12px; color: var(--dim); text-align: center; line-height: 1.5; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -452,6 +474,15 @@ button:active { transform: scale(.95); }
             <input class="inp" id="warn-time" type="time">
         </div>
         <div class="sys-btns"><button id="qs-cancel">ยกเลิก</button><button class="pri" id="qs-save">บันทึก</button></div>
+    </div>
+</div>
+
+<!-- คู่มือท่าฝึก -->
+<div class="overlay sheet" id="guide-sheet">
+    <div class="panel">
+        <div class="sys-title" id="g-title">วิธีทำ</div>
+        <div id="g-body"></div>
+        <div class="sys-btns"><button class="pri" id="g-close">เข้าใจแล้ว</button></div>
     </div>
 </div>
 
@@ -676,7 +707,7 @@ function renderEmergency() {
     const t = todayStr();
     if (S.emergency.date !== t) S.emergency = { date: t, done: false };
     const done = S.emergency.done;
-    $('emg-body').innerHTML = `<div class="emg-row"><div><b>${emergencyToday()}</b><div class="dim" style="font-size:12px;margin-top:2px">เควสโบนัส ไม่ทำก็ไม่มีบทลงโทษ · รางวัล +50 EXP · ดาเมจบอส 30</div></div>
+    $('emg-body').innerHTML = `<div class="emg-row"><div><b>${emergencyToday()}</b><button class="how-btn" onclick="openGuide(this.dataset.n)" data-n="${emergencyToday()}">วิธีทำ</button><div class="dim" style="font-size:12px;margin-top:2px">เควสโบนัส ไม่ทำก็ไม่มีบทลงโทษ · รางวัล +50 EXP · ดาเมจบอส 30</div></div>
         <button class="emg-btn ${done ? 'done' : ''}" onclick="doEmergency(event)">${done ? 'สำเร็จ ✓' : 'ทำแล้ว'}</button></div>`;
 }
 function doEmergency(ev) {
@@ -731,6 +762,176 @@ function renderAch() {
     }).join('');
 }
 function selectTitle(id) { S.titleSel = S.titleSel === id ? null : id; save(); renderHud(); renderAch(); sfx('tap'); toast(S.titleSel ? 'เปลี่ยนฉายาแล้ว' : 'กลับไปใช้ฉายาตามระดับ'); }
+
+// ===================== คู่มือท่าฝึก =====================
+// ท่าทางของตัวการ์ตูน: h=หัว n=คอ hp=สะโพก k/f=เข่า/เท้า e/a=ศอก/มือ (1=ข้างใกล้ 2=ข้างไกล)
+function pose(o) { o.k2 = o.k2 || o.k1; o.f2 = o.f2 || o.f1; o.e2 = o.e2 || o.e1; o.a2 = o.a2 || o.a1; return o; }
+const PO = {};
+PO.stand = pose({ h: [100, 28], n: [100, 40], hp: [100, 72], k1: [101, 95], f1: [100, 118], e1: [102, 57], a1: [104, 73] });
+const G = {
+    push: { name: 'วิดพื้น (Push-up)', dur: 1.8, poses: [
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [140, 98], a1: [140, 118] }),
+        pose({ h: [153, 95], n: [140, 102], hp: [95, 108], k1: [68, 113], f1: [40, 118], e1: [124, 104], a1: [140, 118] })],
+        muscle: ['อก', 'หัวไหล่', 'หลังแขน', 'แกนกลางลำตัว'],
+        steps: ['วางมือกว้างกว่าหัวไหล่เล็กน้อย เหยียดขาไปด้านหลัง ยืนบนปลายเท้า', 'เกร็งท้องและก้น ให้ลำตัวเป็นเส้นตรงตั้งแต่หัวถึงส้นเท้า',
+            'งอศอกค่อยๆ ลดตัวลงจนอกเกือบแตะพื้น ศอกทำมุมประมาณ 45° กับลำตัว (ไม่กางออกข้าง)', 'ดันพื้นกลับขึ้นจนแขนเหยียดตรง หายใจออกตอนดันขึ้น'],
+        warn: ['สะโพกตกหรือก้นโด่ง ทำให้ปวดหลังล่าง', 'กางศอกออกข้างมากเกินไป เสี่ยงเจ็บหัวไหล่', 'ก้มหน้าหรือเงยหน้า ให้มองพื้นข้างหน้าเล็กน้อย'],
+        easy: 'วางเข่าลงกับพื้น หรือดันกับขอบโต๊ะ/กำแพง', hard: 'ยกเท้าวางบนเก้าอี้ หรือลงช้า 3 วินาที' },
+    sit: { name: 'ซิทอัพ (Sit-up)', dur: 2, poses: [
+        pose({ h: [43, 112], n: [55, 113], hp: [90, 115], k1: [112, 95], f1: [134, 117], e1: [64, 104], a1: [74, 108] }),
+        pose({ h: [108, 70], n: [104, 82], hp: [90, 115], k1: [112, 95], f1: [134, 117], e1: [114, 92], a1: [106, 96] })],
+        muscle: ['หน้าท้อง', 'สะโพกด้านหน้า'],
+        steps: ['นอนหงาย ชันเข่า เท้าวางราบกับพื้น ห่างกันประมาณช่วงสะโพก', 'ไขว้แขนไว้ที่หน้าอก (หรือแตะหลังใบหู แต่ห้ามดึงคอ)',
+            'เกร็งหน้าท้อง ม้วนตัวขึ้นทีละข้อกระดูก จนลำตัวตั้งขึ้น หายใจออกตอนขึ้น', 'ค่อยๆ ม้วนตัวลงช้าๆ จนหลังแตะพื้น'],
+        warn: ['ใช้มือดึงคอขึ้น ทำให้ปวดคอ', 'เหวี่ยงตัวขึ้นเร็วๆ โดยไม่ใช้หน้าท้อง', 'ทิ้งตัวลงแรงๆ'],
+        easy: 'ครันช์: ยกแค่สะบักพ้นพื้น', hard: 'ถือขวดน้ำไว้ที่อก หรือลงช้า 3 วินาที' },
+    squat: { name: 'สควอท (Squat)', dur: 2, poses: [PO.stand,
+        pose({ h: [106, 63], n: [100, 74], hp: [82, 100], k1: [105, 96], f1: [100, 118], e1: [116, 76], a1: [132, 76] })],
+        muscle: ['ต้นขาหน้า', 'ก้น', 'ต้นขาหลัง', 'แกนกลางลำตัว'],
+        steps: ['ยืนเท้ากว้างประมาณหัวไหล่ ปลายเท้าชี้ออกเล็กน้อย', 'ยื่นแขนไปข้างหน้าเพื่อทรงตัว อกเปิด หลังตรง',
+            'ดันสะโพกไปข้างหลังเหมือนจะนั่งเก้าอี้ ย่อตัวลงจนต้นขาขนานพื้น (หรือเท่าที่ไหว)', 'ดันส้นเท้ากับพื้น ยืนกลับขึ้น บีบก้นตอนขึ้นสุด'],
+        warn: ['เข่าบิดเข้าด้านใน ให้เข่าชี้ไปทางเดียวกับปลายเท้า', 'ยกส้นเท้าขึ้น ให้น้ำหนักอยู่ที่ส้นเท้าและกลางเท้า', 'หลังงอค่อม'],
+        easy: 'นั่งลงเก้าอี้แล้วลุกขึ้น', hard: 'จัมพ์สควอท: กระโดดตอนขึ้น' },
+    run: { name: 'วิ่ง', dur: .7, poses: [
+        pose({ h: [109, 28], n: [106, 40], hp: [100, 70], k1: [116, 84], f1: [110, 104], k2: [94, 90], f2: [78, 94], e1: [116, 54], a1: [124, 44], e2: [94, 54], a2: [100, 64] }),
+        pose({ h: [109, 31], n: [106, 43], hp: [100, 73], k1: [94, 92], f1: [78, 96], k2: [116, 86], f2: [110, 106], e1: [94, 56], a1: [100, 66], e2: [116, 56], a2: [124, 46] })],
+        muscle: ['ขา', 'หัวใจและปอด', 'แกนกลางลำตัว'],
+        steps: ['วอร์มอัพด้วยการเดินเร็ว 3-5 นาทีก่อนเริ่มวิ่ง', 'ตัวตรง ตามองไปข้างหน้า หัวไหล่ผ่อนคลาย แกว่งแขนข้างลำตัว งอศอกประมาณ 90°',
+            'ก้าวสั้นๆ ให้เท้าลงใต้ลำตัว ลงกลางเท้า ไม่กระแทกส้น', 'ใช้ความเร็วที่ยังพูดเป็นประโยคได้ เหนื่อยก็สลับเดินได้', 'จบด้วยการเดินช้าๆ และยืดเหยียดขา'],
+        warn: ['ก้าวยาวเกินไปจนเท้าลงหน้าลำตัว ทำให้เข่ารับแรงกระแทก', 'เริ่มวิ่งเร็วทันทีโดยไม่วอร์มอัพ'],
+        easy: 'วิ่ง 1 นาที สลับเดิน 2 นาที', hard: 'วิ่งเร็วสลับช้าเป็นช่วงๆ (Interval)' },
+    plank: { name: 'แพลงก์ (Plank)', dur: 2.6, poses: [
+        pose({ h: [152, 86], n: [140, 92], hp: [98, 101], k1: [69, 110], f1: [40, 118], e1: [140, 118], a1: [160, 118] }),
+        pose({ h: [152, 85], n: [140, 91], hp: [98, 99], k1: [69, 109], f1: [40, 118], e1: [140, 118], a1: [160, 118] })],
+        muscle: ['หน้าท้อง', 'หลังล่าง', 'หัวไหล่', 'ก้น'],
+        steps: ['วางศอกลงพื้นตรงใต้หัวไหล่ แขนท่อนล่างวางราบไปข้างหน้า', 'เหยียดขาไปด้านหลัง ยืนบนปลายเท้า',
+            'เกร็งท้องและก้น ให้ลำตัวเป็นเส้นตรงตั้งแต่หัวถึงส้นเท้า', 'ค้างไว้ตามเวลา หายใจปกติ ห้ามกลั้นหายใจ'],
+        warn: ['สะโพกตก ทำให้หลังแอ่น', 'ก้นโด่งสูงเกินไป', 'กลั้นหายใจ'],
+        easy: 'วางเข่าลงกับพื้น', hard: 'ยกขาข้างหนึ่งขึ้นสลับกัน' },
+    jack: { name: 'กระโดดตบ (Jumping Jack)', dur: .9, poses: [
+        pose({ h: [100, 30], n: [100, 42], hp: [100, 78], k1: [96, 98], f1: [94, 118], k2: [104, 98], f2: [106, 118], e1: [92, 58], a1: [90, 74], e2: [108, 58], a2: [110, 74] }),
+        pose({ h: [100, 26], n: [100, 38], hp: [100, 74], k1: [88, 94], f1: [78, 114], k2: [112, 94], f2: [122, 114], e1: [84, 28], a1: [78, 12], e2: [116, 28], a2: [122, 12] })],
+        muscle: ['ทั้งตัว', 'หัวใจและปอด', 'น่อง'],
+        steps: ['ยืนตรง เท้าชิด แขนแนบลำตัว', 'กระโดดกางขาออกกว้างกว่าหัวไหล่ พร้อมยกแขนขึ้นตบเหนือหัว', 'กระโดดกลับท่าเดิม เท้าชิด แขนลง', 'ทำต่อเนื่องเป็นจังหวะ ลงพื้นด้วยปลายเท้าเบาๆ'],
+        warn: ['ลงพื้นด้วยส้นเท้าแรงๆ', 'ขาตึงล็อกเข่า ให้งอเข่าเล็กน้อยตอนลง'],
+        easy: 'ไม่กระโดด: ก้าวขาออกข้างทีละข้างแทน', hard: 'ทำเร็วขึ้น หรือย่อตัวเป็นสควอทตอนกางขา' },
+    burpee: { name: 'เบอร์พี (Burpee)', dur: 3.4, poses: [PO.stand,
+        pose({ h: [116, 66], n: [108, 74], hp: [86, 98], k1: [106, 96], f1: [100, 118], e1: [116, 96], a1: [118, 118] }),
+        pose({ h: [130, 72], n: [118, 80], hp: [73, 96], k1: [46, 107], f1: [18, 118], e1: [118, 99], a1: [118, 118] }),
+        pose({ h: [116, 66], n: [108, 74], hp: [86, 98], k1: [106, 96], f1: [100, 118], e1: [116, 96], a1: [118, 118] }), PO.stand,
+        pose({ h: [100, 16], n: [100, 28], hp: [100, 60], k1: [101, 83], f1: [100, 104], e1: [104, 14], a1: [106, 0] }), PO.stand],
+        muscle: ['ทั้งตัว', 'หัวใจและปอด', 'ขา', 'อก'],
+        steps: ['ยืนตรง แล้วย่อตัวลงวางมือบนพื้นข้างหน้าเท้า', 'ดีดขาไปด้านหลังเป็นท่าแพลงก์ (ตัวตรง)', 'ดีดขากลับมาที่มือ', 'ลุกขึ้นแล้วกระโดดยกแขนขึ้นเหนือหัว นี่คือ 1 ครั้ง'],
+        warn: ['สะโพกตกตอนอยู่ท่าแพลงก์', 'ลงพื้นแรงๆ ตอนกระโดด'],
+        easy: 'ก้าวขาออกไปทีละข้างแทนการดีด และไม่ต้องกระโดด', hard: 'เพิ่มวิดพื้น 1 ครั้งตอนอยู่ท่าแพลงก์' },
+    lunge: { name: 'ลันจ์ (Lunge)', dur: 2.2, poses: [
+        pose({ h: [100, 28], n: [100, 40], hp: [100, 72], k1: [102, 95], f1: [100, 118], k2: [98, 95], f2: [100, 118], e1: [90, 56], a1: [96, 70] }),
+        pose({ h: [100, 50], n: [100, 62], hp: [100, 94], k1: [120, 96], f1: [122, 118], k2: [86, 114], f2: [68, 116], e1: [90, 78], a1: [96, 92] })],
+        muscle: ['ต้นขาหน้า', 'ก้น', 'การทรงตัว'],
+        steps: ['ยืนตรง มือเท้าเอว', 'ก้าวขาข้างหนึ่งไปข้างหน้าก้าวยาวๆ', 'ย่อตัวลงจนเข่าทั้งสองข้างงอประมาณ 90° เข่าหลังเกือบแตะพื้น', 'ดันเท้าหน้ากลับมายืนตรง แล้วสลับข้าง (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['เข่าหน้าเลยปลายเท้ามากเกินไป', 'ลำตัวโน้มไปข้างหน้า ให้หลังตรง', 'เข่าบิดเข้าด้านใน'],
+        easy: 'ย่อตัวลงแค่ครึ่งทาง หรือจับเก้าอี้ช่วยทรงตัว', hard: 'ถือขวดน้ำ 2 มือ หรือทำแบบกระโดดสลับขา' },
+    superman: { name: 'ท่าซูเปอร์แมน (Superman)', dur: 2.2, poses: [
+        pose({ h: [142, 111], n: [130, 114], hp: [90, 116], k1: [65, 116], f1: [40, 116], e1: [150, 114], a1: [170, 114] }),
+        pose({ h: [140, 103], n: [128, 108], hp: [90, 116], k1: [64, 111], f1: [39, 104], e1: [149, 101], a1: [168, 94] })],
+        muscle: ['หลังล่าง', 'ก้น', 'หลังบน'],
+        steps: ['นอนคว่ำ เหยียดแขนไปข้างหน้า ขาเหยียดตรง', 'เกร็งก้นและหลัง ยกแขน หน้าอก และขาขึ้นจากพื้นพร้อมกัน', 'ค้างไว้ 1-2 วินาที มองพื้น', 'ค่อยๆ ลดลงสู่ท่าเริ่มต้น'],
+        warn: ['เงยหน้าขึ้นสูง ทำให้ปวดคอ', 'เหวี่ยงตัวขึ้นเร็วๆ'],
+        easy: 'ยกแค่แขนหรือแค่ขาทีละอย่าง', hard: 'ค้างไว้นานขึ้น 3-5 วินาที' },
+    wallsit: { name: 'วอลล์ซิท (Wall Sit)', dur: 2.4, extra: '<path d="M58 14 V119" stroke="rgba(125,211,252,.45)" stroke-width="4"/>', poses: [
+        pose({ h: [68, 46], n: [68, 58], hp: [70, 90], k1: [100, 90], f1: [100, 118], e1: [80, 74], a1: [92, 86] }),
+        pose({ h: [68, 47], n: [68, 59], hp: [70, 91], k1: [100, 91], f1: [100, 118], e1: [80, 75], a1: [92, 87] })],
+        muscle: ['ต้นขาหน้า', 'ก้น', 'ความอึด'],
+        steps: ['ยืนพิงกำแพง เท้าห่างจากกำแพงประมาณ 1 ก้าว', 'ไถหลังลงตามกำแพงจนต้นขาขนานพื้น เข่างอ 90°', 'เข่าอยู่เหนือข้อเท้าพอดี หลังแนบกำแพง', 'ค้างไว้ตามเวลา หายใจปกติ'],
+        warn: ['เข่าเลยปลายเท้า ให้เลื่อนเท้าออกห่างกำแพงอีก', 'เอามือดันเข่าช่วย'],
+        easy: 'ย่อลงแค่ครึ่งทาง', hard: 'ยกขาข้างหนึ่งขึ้นสลับกัน' },
+    box: { name: 'ชกลม (Shadow Boxing)', dur: .7, poses: [
+        pose({ h: [100, 28], n: [100, 40], hp: [98, 72], k1: [108, 95], f1: [112, 118], k2: [90, 95], f2: [86, 118], e1: [116, 46], a1: [140, 42], e2: [108, 56], a2: [112, 42] }),
+        pose({ h: [101, 28], n: [101, 40], hp: [98, 72], k1: [108, 95], f1: [112, 118], k2: [90, 95], f2: [86, 118], e1: [108, 56], a1: [112, 42], e2: [116, 46], a2: [140, 42] })],
+        muscle: ['หัวไหล่', 'แขน', 'แกนกลางลำตัว', 'หัวใจและปอด'],
+        steps: ['ยืนเท้าห่างกันประมาณหัวไหล่ เท้าหนึ่งก้าวนำไปข้างหน้า งอเข่าเล็กน้อย', 'ยกกำปั้นขึ้นการ์ดหน้าคาง ศอกหุบ',
+            'ต่อยตรงสลับซ้ายขวา บิดลำตัวและส้นเท้าหลังเล็กน้อยตอนต่อย', 'ดึงมือกลับมาการ์ดทุกครั้ง ขยับเท้าตลอด'],
+        warn: ['เหยียดแขนจนข้อศอกล็อกแรงๆ', 'ลดการ์ดลงหลังต่อย'],
+        easy: 'ต่อยช้าๆ อยู่กับที่', hard: 'เพิ่มหมัดฮุกและอัปเปอร์คัต ต่อยเร็วขึ้น' },
+    stretch: { name: 'ยืดเหยียดร่างกาย', dur: 4, poses: [
+        pose({ h: [100, 30], n: [100, 42], hp: [100, 78], k1: [96, 98], f1: [94, 118], k2: [104, 98], f2: [106, 118], e1: [94, 24], a1: [96, 8], e2: [106, 24], a2: [104, 8] }),
+        pose({ h: [110, 32], n: [106, 43], hp: [100, 78], k1: [96, 98], f1: [94, 118], k2: [104, 98], f2: [106, 118], e1: [106, 26], a1: [116, 10], e2: [118, 30], a2: [128, 16] }),
+        pose({ h: [100, 30], n: [100, 42], hp: [100, 78], k1: [96, 98], f1: [94, 118], k2: [104, 98], f2: [106, 118], e1: [94, 24], a1: [96, 8], e2: [106, 24], a2: [104, 8] }),
+        pose({ h: [90, 32], n: [94, 43], hp: [100, 78], k1: [96, 98], f1: [94, 118], k2: [104, 98], f2: [106, 118], e1: [82, 30], a1: [72, 16], e2: [94, 26], a2: [84, 10] })],
+        muscle: ['ลำตัวด้านข้าง', 'หลัง', 'หัวไหล่', 'ขา'],
+        steps: ['ยืนตรง ประสานมือยืดขึ้นเหนือหัว ค้าง 15 วินาที', 'เอียงตัวไปทางขวาช้าๆ ค้าง 15 วินาที แล้วสลับซ้าย',
+            'ยืดต้นขาหน้า: จับข้อเท้าดึงส้นเท้าเข้าหาก้น ข้างละ 20 วินาที', 'ยืดต้นขาหลัง: ยืนก้มแตะปลายเท้า (งอเข่าได้) ค้าง 20 วินาที', 'หมุนไหล่และคอช้าๆ ทั้งสองทิศ'],
+        warn: ['เด้งตัวแรงๆ ตอนยืด ให้ค้างนิ่งๆ แทน', 'ยืดจนรู้สึกเจ็บ ให้รู้สึกตึงพอดีๆ ก็พอ'],
+        easy: 'ทำแต่ละท่า 10 วินาที', hard: 'เพิ่มท่าเปิดสะโพกและท่างูเห่า' },
+    stairs: { name: 'ขึ้นลงบันได', dur: 1.6, extra: '<path d="M10 119 H80 V108 H118 V97 H190" fill="none" stroke="rgba(125,211,252,.5)" stroke-width="3"/>', poses: [
+        pose({ h: [107, 20], n: [106, 32], hp: [104, 64], k1: [121, 74], f1: [126, 96], k2: [103, 86], f2: [100, 107], e1: [96, 46], a1: [100, 58], e2: [114, 46], a2: [122, 40] }),
+        pose({ h: [121, 10], n: [120, 22], hp: [118, 54], k1: [125, 75], f1: [126, 96], k2: [110, 74], f2: [106, 92], e1: [128, 36], a1: [136, 30], e2: [112, 36], a2: [114, 48] })],
+        muscle: ['ต้นขา', 'ก้น', 'น่อง', 'หัวใจและปอด'],
+        steps: ['เหยียบบันไดเต็มฝ่าเท้า', 'ดันส้นเท้าขึ้น ลำตัวตั้งตรง', 'ลงบันไดช้าๆ จับราวบันไดไว้เสมอ', 'ขึ้นลงตามจำนวนชั้นที่กำหนด'],
+        warn: ['เหยียบแค่ปลายเท้า', 'ลงบันไดเร็วเกินไป เสี่ยงลื่น'],
+        easy: 'ขึ้นทีละขั้นช้าๆ', hard: 'ขึ้นทีละ 2 ขั้น' },
+    walk: { name: 'เดินเร็ว', dur: 1, poses: [
+        pose({ h: [103, 28], n: [102, 40], hp: [100, 72], k1: [110, 94], f1: [114, 118], k2: [92, 94], f2: [86, 118], e1: [110, 54], a1: [116, 66], e2: [94, 56], a2: [92, 70] }),
+        pose({ h: [103, 27], n: [102, 39], hp: [100, 71], k1: [92, 94], f1: [86, 118], k2: [110, 94], f2: [114, 118], e1: [94, 56], a1: [92, 70], e2: [110, 54], a2: [116, 66] })],
+        muscle: ['ขา', 'หัวใจและปอด'],
+        steps: ['ตัวตรง มองไปข้างหน้า', 'ก้าวเร็วกว่าปกติ ลงส้นเท้าแล้วม้วนไปปลายเท้า', 'แกว่งแขนตามจังหวะ งอศอกเล็กน้อย', 'เดินเร็วจนหายใจแรงขึ้น แต่ยังพูดคุยได้'],
+        warn: ['ก้มหน้าดูโทรศัพท์ระหว่างเดิน'],
+        easy: 'เดินช้าลงแต่เดินให้ครบเวลา', hard: 'เดินขึ้นเนินหรือเดินเร็วขึ้น' },
+    water: { name: 'ดื่มน้ำ', emoji: '💧', muscle: ['สุขภาพ'],
+        steps: ['ดื่มน้ำ 1 แก้วหลังตื่นนอน', 'ดื่มก่อนมื้ออาหารแต่ละมื้อ', 'พกขวดน้ำไว้ใกล้ตัว จิบเรื่อยๆ ทั้งวัน', 'ดื่มเพิ่มหลังออกกำลังกาย'],
+        warn: ['รอให้กระหายมากๆ ก่อนค่อยดื่ม'], easy: 'เริ่มจาก 5-6 แก้ว', hard: 'จดว่าดื่มไปกี่แก้วแล้ว' },
+    sugar: { name: 'งดน้ำหวาน', emoji: '🚫🥤', muscle: ['สุขภาพ'],
+        steps: ['ดื่มน้ำเปล่า ชาไม่หวาน หรือกาแฟดำแทน', 'สั่งเครื่องดื่มหวานน้อยหรือไม่ใส่น้ำตาล', 'ถ้าอยากของหวาน ให้กินผลไม้แทน'],
+        warn: ['น้ำผลไม้กล่อง ก็มีน้ำตาลเยอะ'], easy: 'ลดเหลือหวานน้อย', hard: 'งดต่อเนื่องทั้งสัปดาห์' }
+};
+const GUIDE_KEYS = [['วิดพื้น', 'push'], ['push', 'push'], ['ซิทอัพ', 'sit'], ['sit', 'sit'], ['ครันช์', 'sit'], ['สควอท', 'squat'], ['squat', 'squat'],
+    ['วิ่ง', 'run'], ['run', 'run'], ['แพลงก์', 'plank'], ['plank', 'plank'], ['กระโดดตบ', 'jack'], ['เบอร์พี', 'burpee'], ['ลันจ์', 'lunge'],
+    ['ซูเปอร์แมน', 'superman'], ['วอลล์ซิท', 'wallsit'], ['ชกลม', 'box'], ['ชกมวย', 'box'], ['ยืดเหยียด', 'stretch'], ['บันได', 'stairs'],
+    ['เดิน', 'walk'], ['น้ำหวาน', 'sugar'], ['ดื่มน้ำ', 'water']];
+function guideFor(name) { const n = (name || '').toLowerCase(); const k = GUIDE_KEYS.find(([w]) => n.includes(w)); return k ? G[k[1]] : null; }
+
+function figSvg(g) {
+    const P = a => a[0] + ' ' + a[1];
+    const near = p => `M${P(p.n)} L${P(p.hp)} M${P(p.hp)} L${P(p.k1)} L${P(p.f1)} M${P(p.n)} L${P(p.e1)} L${P(p.a1)}`;
+    const far = p => `M${P(p.hp)} L${P(p.k2)} L${P(p.f2)} M${P(p.n)} L${P(p.e2)} L${P(p.a2)}`;
+    const ps = g.poses.concat([g.poses[0]]);
+    const kt = ps.map((_, i) => (i / (ps.length - 1)).toFixed(3)).join(';');
+    const ks = ps.slice(1).map(() => '.45 0 .55 1').join(';');
+    const anim = (attr, vals) => `<animate attributeName="${attr}" dur="${g.dur}s" repeatCount="indefinite" values="${vals.join(';')}" keyTimes="${kt}" calcMode="spline" keySplines="${ks}"/>`;
+    const stroke = 'stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+    return `<svg viewBox="0 0 200 130">
+        <defs><filter id="gl"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M10 119.5 H190" stroke="rgba(62,166,255,.35)" stroke-width="1.5"/>
+        ${g.extra || ''}
+        <g filter="url(#gl)">
+            <path d="${far(g.poses[0])}" stroke="#3b82f6" ${stroke} opacity=".55">${anim('d', ps.map(far))}</path>
+            <path d="${near(g.poses[0])}" stroke="#bae6fd" ${stroke}>${anim('d', ps.map(near))}</path>
+            <circle r="9" fill="#bae6fd" cx="${g.poses[0].h[0]}" cy="${g.poses[0].h[1]}">${anim('cx', ps.map(p => p.h[0]))}${anim('cy', ps.map(p => p.h[1]))}</circle>
+        </g></svg>`;
+}
+
+function openGuide(name) {
+    const g = guideFor(name);
+    sfx('sys');
+    if (!g) {
+        $('g-title').textContent = name;
+        $('g-body').innerHTML = `<div class="guide-emoji">💪</div><div class="sys-msg" style="font-size:15px">ยังไม่มีคู่มือสำหรับท่านี้<br><span class="dim" style="font-size:13px">ตั้งชื่อให้มีคำว่า วิดพื้น / ซิทอัพ / สควอท / วิ่ง / แพลงก์ / ลันจ์ ฯลฯ แล้วระบบจะแสดงวิธีทำให้</span></div>
+            <div class="g-safe">วอร์มอัพก่อนเริ่มทุกครั้ง · ถ้าเจ็บ เวียนหัว หรือแน่นหน้าอก ให้หยุดทันที</div>`;
+        openOverlay('guide-sheet'); return;
+    }
+    $('g-title').textContent = g.name;
+    $('g-body').innerHTML = `
+        <div class="guide-fig"><span class="tag">ตัวอย่างท่า</span>${g.emoji ? `<div class="guide-emoji">${g.emoji}</div>` : figSvg(g)}</div>
+        <div class="g-muscle">${g.muscle.map(m => `<span>${m}</span>`).join('')}</div>
+        <div class="g-h">▸ วิธีทำ</div>
+        <ol class="g-steps">${g.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+        <div class="g-h" style="color:#ff8fa3">▸ ข้อผิดพลาดที่พบบ่อย</div>
+        <ul class="g-warn">${g.warn.map(x => `<li>${x}</li>`).join('')}</ul>
+        <div class="g-h">▸ ปรับระดับ</div>
+        <div class="g-var"><div><b style="color:var(--green)">ง่ายลง</b>${g.easy}</div><div><b style="color:var(--gold)">ยากขึ้น</b>${g.hard}</div></div>
+        <div class="g-safe">วอร์มอัพก่อนเริ่มทุกครั้ง · ถ้าเจ็บ เวียนหัว หรือแน่นหน้าอก ให้หยุดทันที<br>ถ้ามีโรคประจำตัวหรือบาดเจ็บอยู่ ควรปรึกษาแพทย์ก่อน</div>`;
+    openOverlay('guide-sheet');
+}
 
 // ===================== EXP / เลเวล =====================
 function gainXp(n, reason) {
@@ -799,7 +1000,7 @@ function renderQuest() {
         const steps = stepsFor(it);
         return `<div class="q-item">
             <div class="q-head">
-                <div class="q-name"><span class="q-check ${done ? 'on' : ''} ${poppedItem === it.id && done ? 'pop' : ''}">✓</span>${esc(it.name)}</div>
+                <div class="q-name"><span class="q-check ${done ? 'on' : ''} ${poppedItem === it.id && done ? 'pop' : ''}">✓</span>${esc(it.name)}<button class="how-btn" onclick="openGuide(this.dataset.n)" data-n="${esc(it.name)}">วิธีทำ</button></div>
                 <div class="q-count num ${done ? 'done' : ''}">[${fmtNum(v)} / ${fmtNum(it.target)}] <span style="font-size:13px;font-weight:600" class="dim">${esc(it.unit)}</span></div>
             </div>
             ${S.quest.done ? '' : `<div class="q-btns">
@@ -1088,7 +1289,7 @@ function closeOverlay(id) { $(id).classList.remove('on'); }
 
 // ปุ่มย้อนกลับของโทรศัพท์: ปิดหน้าต่างที่เปิดอยู่ก่อน
 window.onAndroidBack = function () {
-    for (const id of ['sys', 'task-sheet', 'quest-sheet']) {
+    for (const id of ['sys', 'guide-sheet', 'task-sheet', 'quest-sheet']) {
         if ($(id).classList.contains('on')) {
             if (id === 'sys') { $('sys').classList.remove('on'); setTimeout(nextSystem, 120); } else closeOverlay(id);
             return true;
@@ -1146,7 +1347,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('warn-sw').onclick = () => { draftWarn.on = !draftWarn.on; renderQuestSheet(); };
     $('rem-time').onchange = e => draftRem.time = e.target.value;
     $('warn-time').onchange = e => draftWarn.time = e.target.value;
-    ['task-sheet', 'quest-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
+    $('g-close').onclick = () => closeOverlay('guide-sheet');
+    ['task-sheet', 'quest-sheet', 'guide-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
 
     if (firstRun) {
         save();
