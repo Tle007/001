@@ -337,6 +337,7 @@ button:active { transform: scale(.95); }
         <div class="panel" id="quest-panel">
             <div class="sys-title"><span class="ic">!</span>เควสประจำวัน</div>
             <div class="q-goal">การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง</div>
+            <div id="reroll-box"></div>
             <div id="quest-list"></div>
             <div id="quest-footer"></div>
         </div>
@@ -462,10 +463,13 @@ button:active { transform: scale(.95); }
 <div class="overlay sheet" id="quest-sheet">
     <div class="panel">
         <div class="sys-title">ตั้งค่าเควสประจำวัน</div>
-        <div class="field"><label>ระดับความยาก (ตั้งค่าตัวเลขเริ่มต้น)</label>
+        <div class="field">
+            <div class="toggle"><div><b>สุ่มท่าใหม่ทุกวัน</b><div class="dim" style="font-size:12px">สุ่มจากคลัง 22 ท่า: ส่วนบน · หน้าท้อง · ขา · คาร์ดิโอ อย่างละ 1 ท่า</div></div><div class="sw" id="rand-sw"></div></div>
+        </div>
+        <div class="field"><label>ระดับความยาก (จำนวนครั้ง / เวลา)</label>
             <div class="seg" id="q-diff"><button data-v="easy">มือใหม่</button><button data-v="normal">ฮันเตอร์</button><button data-v="hard">ระดับ S</button></div>
         </div>
-        <div class="field"><label>รายการฝึก (ชื่อ / เป้าหมาย / หน่วย)</label><div id="q-edit"></div>
+        <div class="field" id="q-edit-wrap"><label>รายการฝึก (ชื่อ / เป้าหมาย / หน่วย)</label><div id="q-edit"></div>
             <button class="btn-ghost" style="margin-top:8px" id="q-add-item">＋ เพิ่มท่าฝึก</button></div>
         <div class="field">
             <div class="toggle"><div><b>แจ้งเตือนเควสทุกวัน</b><div class="dim" style="font-size:12px">ระบบจะส่งเควสมาให้ตามเวลานี้</div></div><div class="sw" id="rem-sw"></div></div>
@@ -501,6 +505,60 @@ const STATS = [['str', 'ความแข็งแรง', 'STR'], ['agi', 'ค
 const RANKS = [[70, 'S', '#fbbf24', 'ผู้ปกครองแห่งเงา'], [50, 'A', '#f472b6', 'ฮันเตอร์ระดับชาติ'], [35, 'B', '#a78bfa', 'นักล่าดันเจี้ยน'],
                [20, 'C', '#34d399', 'ผู้ฝ่าฟัน'], [10, 'D', '#7dd3fc', 'ผู้ฝึกตน'], [1, 'E', '#94a3b8', 'ผู้ตื่นรู้']];
 const XP_QUEST = 100, XP_TASK = 20;
+// คลังท่าสำหรับสุ่ม: [ชื่อ, [มือใหม่, ฮันเตอร์, ระดับS], หน่วย]
+const POOL = {
+    upper: [['วิดพื้น', [10, 25, 50], 'ครั้ง'], ['วิดพื้นมือแคบ', [6, 15, 30], 'ครั้ง'], ['ดิปส์เก้าอี้', [10, 20, 40], 'ครั้ง'], ['แพลงก์แตะไหล่', [16, 30, 60], 'ครั้ง']],
+    core: [['ซิทอัพ', [15, 30, 60], 'ครั้ง'], ['แพลงก์', [30, 60, 120], 'วินาที'], ['ปั่นจักรยานอากาศ', [20, 40, 80], 'ครั้ง'], ['ยกขา', [10, 20, 40], 'ครั้ง'], ['ซูเปอร์แมน', [10, 20, 40], 'ครั้ง']],
+    legs: [['สควอท', [20, 40, 80], 'ครั้ง'], ['ลันจ์', [16, 30, 60], 'ครั้ง'], ['วอลล์ซิท', [30, 60, 120], 'วินาที'], ['สะพานก้น', [15, 30, 60], 'ครั้ง'], ['ยกส้นเท้า', [20, 40, 80], 'ครั้ง'], ['จัมพ์สควอท', [10, 20, 40], 'ครั้ง']],
+    cardio: [['วิ่ง', [1.5, 3, 6], 'กม.'], ['กระโดดตบ', [30, 60, 120], 'ครั้ง'], ['เบอร์พี', [8, 15, 30], 'ครั้ง'], ['ยกเข่าสูง', [40, 80, 160], 'ครั้ง'],
+        ['เมาน์เทนไคลเบอร์', [30, 60, 120], 'ครั้ง'], ['เดินเร็ว', [15, 25, 40], 'นาที'], ['ชกลม', [3, 5, 10], 'นาที']]
+};
+const CAT_NAMES = { upper: 'ส่วนบน', core: 'หน้าท้อง', legs: 'ขา', cardio: 'คาร์ดิโอ' };
+function hash32(str) { // cyrb53 แบบย่อ กระจายค่าดีแม้สตริงคล้ายกัน
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h1 ^ h2) >>> 0;
+}
+function basePick(date, cat, salt) { return hash32(date + '#' + cat + '#' + (salt || 0)) % POOL[cat].length; }
+// ท่าที่ถูกสุ่มจริงของแต่ละวัน (ไล่จากวันตั้งต้น เพื่อรู้แน่ว่าเมื่อวานได้ท่าอะไร แล้วไม่ให้ซ้ำ)
+const PICK_ANCHOR = '2026-01-01', pickCache = {};
+function dailyPick(date, cat) {
+    const key = date + cat;
+    if (pickCache[key] !== undefined) return pickCache[key];
+    if (date <= PICK_ANCHOR) return (pickCache[key] = basePick(date, cat, 0));
+    let d = PICK_ANCHOR, prev = basePick(d, cat, 0);
+    while (d < date) {
+        d = addDays(d, 1);
+        if (pickCache[d + cat] !== undefined) { prev = pickCache[d + cat]; continue; }
+        let idx = basePick(d, cat, 0);
+        if (idx === prev) idx = (idx + 1) % POOL[cat].length;
+        prev = pickCache[d + cat] = idx;
+    }
+    return prev;
+}
+function genItems(date, diff, salt) {
+    const di = { easy: 0, normal: 1, hard: 2 }[diff] || 0;
+    const yday = addDays(date, -1);
+    return Object.keys(POOL).map(cat => {
+        const n = POOL[cat].length;
+        let idx = dailyPick(date, cat);
+        if (salt) {                                       // สุ่มใหม่: ไม่ซ้ำชุดเดิมและไม่ซ้ำเมื่อวาน
+            const avoid = [idx, dailyPick(yday, cat)];
+            idx = basePick(date, cat, salt);
+            while (avoid.includes(idx)) idx = (idx + 1) % n;
+        }
+        const m = POOL[cat][idx];
+        return { id: 'r-' + cat + '-' + m[0], name: m[0], target: m[1][di], unit: m[2], cat };
+    });
+}
+function qItems() {
+    if (!S.randomize) return S.items;
+    if (!S.quest.items || !S.quest.items.length) { S.quest.items = genItems(S.quest.date, S.difficulty, S.quest.rerolls || 0); save(); }
+    return S.quest.items;
+}
+function itemsForDate(date) { return S.randomize ? genItems(date, S.difficulty, 0) : S.items; }
 const ID_QUEST = 1, ID_WARN = 2;
 const hasAndroid = typeof window.Android !== 'undefined';
 
@@ -516,7 +574,7 @@ function defaultState() {
         reminder: { on: true, time: '07:00' }, warning: { on: true, time: '21:00' },
         tasks: [], nextTaskId: 1000, askedPermission: false,
         gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
-        emergency: { date: '', done: false }, emgDone: 0, sound: true
+        emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true
     };
 }
 
@@ -630,9 +688,9 @@ const BOSSES = [
     { name: 'จอมมารแห่งประตู', sub: 'ราชาดันเจี้ยนระดับ S', color: '#fbbf24', eye: '#ff4d6d', horn: 1.5 }
 ];
 function weekStart(ds) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d); const dow = (x.getDay() + 6) % 7; return addDays(ds, -dow); }
-function unitDmg(it) { return it.unit === 'กม.' ? 10 : 1; }
+function unitDmg(it) { return { 'กม.': 10, 'นาที': 5, 'วินาที': 0.5 }[it.unit] || 1; }
 function bossHp(idx) {
-    const perDay = S.items.reduce((a, it) => a + it.target * unitDmg(it), 0) + 50;
+    const perDay = qItems().reduce((a, it) => a + it.target * unitDmg(it), 0) + 50;
     return Math.round(perDay * 4 * (1 + .15 * S.gatesDefeated) / 10) * 10;
 }
 function ensureGate() {
@@ -877,6 +935,83 @@ const G = {
         steps: ['ตัวตรง มองไปข้างหน้า', 'ก้าวเร็วกว่าปกติ ลงส้นเท้าแล้วม้วนไปปลายเท้า', 'แกว่งแขนตามจังหวะ งอศอกเล็กน้อย', 'เดินเร็วจนหายใจแรงขึ้น แต่ยังพูดคุยได้'],
         warn: ['ก้มหน้าดูโทรศัพท์ระหว่างเดิน'],
         easy: 'เดินช้าลงแต่เดินให้ครบเวลา', hard: 'เดินขึ้นเนินหรือเดินเร็วขึ้น' },
+    diamond: { name: 'วิดพื้นมือแคบ (Diamond Push-up)', dur: 1.8, poses: [
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [138, 98], a1: [134, 118] }),
+        pose({ h: [153, 95], n: [140, 102], hp: [95, 108], k1: [68, 113], f1: [40, 118], e1: [122, 100], a1: [134, 118] })],
+        muscle: ['หลังแขน', 'อกด้านใน', 'หัวไหล่'],
+        steps: ['วางมือใต้หน้าอก ให้นิ้วโป้งกับนิ้วชี้ของสองมือแตะกันเป็นรูปเพชร', 'เหยียดขาไปด้านหลัง ลำตัวตรงเหมือนวิดพื้นปกติ',
+            'ลดตัวลงช้าๆ ให้ศอกหุบแนบลำตัว ไม่กางออก', 'ดันกลับขึ้นจนแขนเหยียดตรง'],
+        warn: ['กางศอกออกข้าง', 'สะโพกตกหรือก้นโด่ง'],
+        easy: 'วางเข่าลงกับพื้น', hard: 'ลงช้า 3 วินาที ค้างล่าง 1 วินาที' },
+    dips: { name: 'ดิปส์เก้าอี้ (Chair Dips)', dur: 1.8, extra: '<path d="M30 88 H82 M36 88 V119 M76 88 V119 M36 88 V56" fill="none" stroke="rgba(125,211,252,.5)" stroke-width="4" stroke-linecap="round"/>', poses: [
+        pose({ h: [88, 46], n: [86, 58], hp: [90, 90], k1: [112, 92], f1: [118, 118], e1: [84, 74], a1: [80, 88] }),
+        pose({ h: [90, 62], n: [88, 74], hp: [90, 106], k1: [112, 98], f1: [118, 118], e1: [70, 80], a1: [80, 88] })],
+        muscle: ['หลังแขน', 'หัวไหล่', 'อก'],
+        steps: ['นั่งขอบเก้าอี้ที่มั่นคง (ไม่มีล้อ) วางมือจับขอบเก้าอี้ข้างสะโพก', 'เลื่อนก้นออกมาข้างหน้าเก้าอี้ งอเข่า เท้าวางราบ',
+            'งอศอกไปด้านหลัง ลดตัวลงจนศอกงอประมาณ 90°', 'ดันมือกลับขึ้นจนแขนเหยียดตรง'],
+        warn: ['ใช้เก้าอี้ที่มีล้อหรือโยกได้', 'ลดตัวลงต่ำเกินไปจนเจ็บหัวไหล่', 'กางศอกออกข้าง'],
+        easy: 'งอเข่ามากขึ้น ให้เท้าอยู่ใกล้เก้าอี้', hard: 'เหยียดขาตรง หรือวางเท้าบนเก้าอี้อีกตัว' },
+    tap: { name: 'แพลงก์แตะไหล่ (Shoulder Tap)', dur: 1.6, poses: [
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [140, 98], a1: [140, 118] }),
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [152, 94], a1: [140, 82], e2: [140, 98], a2: [140, 118] }),
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [140, 98], a1: [140, 118] }),
+        pose({ h: [152, 70], n: [140, 78], hp: [95, 95], k1: [68, 107], f1: [40, 118], e1: [140, 98], a1: [140, 118], e2: [152, 94], a2: [140, 82] })],
+        muscle: ['แกนกลางลำตัว', 'หัวไหล่', 'แขน'],
+        steps: ['เริ่มท่าวิดพื้นตอนแขนเหยียด มือใต้หัวไหล่ เท้ากางกว้างเล็กน้อยช่วยทรงตัว', 'ยกมือขวาขึ้นแตะไหล่ซ้าย แล้ววางกลับ',
+            'ยกมือซ้ายแตะไหล่ขวา แล้ววางกลับ (ข้างละ 1 = 2 ครั้ง)', 'เกร็งท้องและก้น พยายามไม่ให้สะโพกโยกไปมา'],
+        warn: ['สะโพกส่ายไปมาตอนยกมือ', 'ก้นโด่งสูง'],
+        easy: 'วางเข่าลงกับพื้น หรือกางเท้ากว้างขึ้น', hard: 'เท้าชิดกัน และทำช้าลง' },
+    bicycle: { name: 'ปั่นจักรยานอากาศ (Bicycle Crunch)', dur: 1.4, poses: [
+        pose({ h: [50, 100], n: [62, 106], hp: [90, 114], k1: [96, 88], f1: [114, 92], k2: [116, 104], f2: [140, 100], e1: [58, 92], a1: [50, 96] }),
+        pose({ h: [50, 100], n: [62, 106], hp: [90, 114], k1: [116, 104], f1: [140, 100], k2: [96, 88], f2: [114, 92], e1: [66, 92], a1: [52, 96] })],
+        muscle: ['หน้าท้อง', 'ท้องด้านข้าง'],
+        steps: ['นอนหงาย มือแตะข้างหู ยกหัวไหล่พ้นพื้นเล็กน้อย', 'ยกขาขึ้น งอเข่า 90°',
+            'บิดตัวนำศอกขวาไปหาเข่าซ้าย พร้อมเหยียดขาขวาออก', 'สลับข้างต่อเนื่องเหมือนปั่นจักรยาน (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['ใช้มือดึงคอ', 'ทำเร็วเกินไปจนไม่ได้บิดลำตัวจริง', 'หลังล่างแอ่นลอยจากพื้น'],
+        easy: 'ทำช้าๆ และไม่ต้องเหยียดขาสุด', hard: 'ค้างตอนบิด 1 วินาที' },
+    legraise: { name: 'ยกขา (Leg Raise)', dur: 2.4, poses: [
+        pose({ h: [38, 112], n: [50, 114], hp: [90, 116], k1: [115, 115], f1: [140, 112], e1: [70, 117], a1: [88, 118] }),
+        pose({ h: [38, 112], n: [50, 114], hp: [90, 116], k1: [100, 93], f1: [106, 68], e1: [70, 117], a1: [88, 118] })],
+        muscle: ['หน้าท้องส่วนล่าง', 'สะโพกด้านหน้า'],
+        steps: ['นอนหงาย ขาเหยียดตรงชิดกัน มือวางข้างลำตัวหรือสอดใต้ก้น', 'กดหลังล่างแนบพื้น เกร็งหน้าท้อง',
+            'ยกขาทั้งสองข้างขึ้นช้าๆ จนตั้งฉากกับพื้น', 'ลดขาลงช้าๆ จนเกือบแตะพื้น แล้วยกขึ้นใหม่'],
+        warn: ['หลังล่างแอ่นลอยจากพื้น ทำให้ปวดหลัง', 'ปล่อยขาตกลงเร็วๆ'],
+        easy: 'งอเข่าขณะยก', hard: 'ไม่ให้เท้าแตะพื้นตลอดเซ็ต' },
+    mountain: { name: 'เมาน์เทนไคลเบอร์ (Mountain Climber)', dur: .6, poses: [
+        pose({ h: [152, 70], n: [140, 78], hp: [98, 94], k1: [120, 104], f1: [104, 116], k2: [70, 106], f2: [42, 118], e1: [140, 98], a1: [140, 118] }),
+        pose({ h: [152, 70], n: [140, 78], hp: [98, 94], k1: [70, 106], f1: [42, 118], k2: [120, 104], f2: [104, 116], e1: [140, 98], a1: [140, 118] })],
+        muscle: ['แกนกลางลำตัว', 'หัวใจและปอด', 'หัวไหล่', 'ขา'],
+        steps: ['เริ่มท่าวิดพื้นตอนแขนเหยียด มือใต้หัวไหล่', 'ดึงเข่าขวาเข้าหาหน้าอก', 'ดีดขาขวากลับพร้อมดึงเข่าซ้ายเข้ามาแทน', 'สลับเร็วๆ เหมือนวิ่งอยู่กับที่ (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['ก้นโด่งสูงขึ้นเรื่อยๆ', 'หัวไหล่เลยมือไปข้างหน้ามาก'],
+        easy: 'ทำช้าๆ ก้าวเท้าทีละข้าง หรือวางมือบนเก้าอี้', hard: 'ทำให้เร็วขึ้น หรือดึงเข่าไปหาศอกฝั่งตรงข้าม' },
+    bridge: { name: 'สะพานก้น (Glute Bridge)', dur: 2.2, poses: [
+        pose({ h: [38, 112], n: [50, 114], hp: [88, 116], k1: [112, 96], f1: [128, 118], e1: [66, 117], a1: [82, 118] }),
+        pose({ h: [38, 112], n: [50, 114], hp: [88, 96], k1: [114, 94], f1: [128, 118], e1: [66, 117], a1: [82, 118] })],
+        muscle: ['ก้น', 'ต้นขาหลัง', 'หลังล่าง'],
+        steps: ['นอนหงาย ชันเข่า เท้าวางราบห่างกันช่วงสะโพก ส้นเท้าใกล้ก้น', 'แขนวางราบข้างลำตัว',
+            'ดันส้นเท้า ยกสะโพกขึ้นจนลำตัวเป็นเส้นตรงจากไหล่ถึงเข่า บีบก้นค้าง 1 วินาที', 'ลดสะโพกลงช้าๆ'],
+        warn: ['ยกสะโพกสูงจนหลังแอ่น', 'ดันด้วยปลายเท้าแทนส้นเท้า'],
+        easy: 'ยกขึ้นแค่ครึ่งทาง', hard: 'ยกขาข้างหนึ่งค้างไว้ ทำทีละข้าง' },
+    calf: { name: 'ยกส้นเท้า (Calf Raise)', dur: 1.6, poses: [PO.stand,
+        pose({ h: [101, 20], n: [101, 32], hp: [101, 64], k1: [102, 87], f1: [102, 111], e1: [103, 49], a1: [105, 65] })],
+        muscle: ['น่อง', 'ข้อเท้า'],
+        steps: ['ยืนตรง เท้าห่างกันเล็กน้อย จับผนังหรือเก้าอี้ช่วยทรงตัวได้', 'เขย่งปลายเท้าขึ้นให้สูงที่สุด', 'ค้างด้านบน 1 วินาที', 'ลดส้นเท้าลงช้าๆ'],
+        warn: ['เด้งขึ้นลงเร็วๆ', 'ข้อเท้าบิดออกด้านข้าง'],
+        easy: 'จับผนังช่วยทรงตัว', hard: 'ยืนขาเดียว หรือยืนบนขั้นบันไดให้ส้นเท้าลงต่ำกว่าขั้น' },
+    jumpsquat: { name: 'จัมพ์สควอท (Jump Squat)', dur: 1.8, poses: [PO.stand,
+        pose({ h: [106, 63], n: [100, 74], hp: [82, 100], k1: [105, 96], f1: [100, 118], e1: [92, 86], a1: [84, 96] }),
+        pose({ h: [100, 19], n: [100, 31], hp: [100, 63], k1: [101, 85], f1: [100, 106], e1: [107, 20], a1: [111, 8] })],
+        muscle: ['ต้นขา', 'ก้น', 'น่อง', 'หัวใจและปอด'],
+        steps: ['ยืนเท้ากว้างประมาณหัวไหล่', 'ย่อตัวลงเป็นท่าสควอท แขนเหวี่ยงไปด้านหลัง', 'ระเบิดแรงกระโดดขึ้นตรงๆ พร้อมเหวี่ยงแขนขึ้น', 'ลงพื้นเบาๆ ด้วยเข่างอ แล้วย่อเข้าสควอทครั้งต่อไปทันที'],
+        warn: ['ลงพื้นด้วยขาตึง', 'เข่าบิดเข้าด้านในตอนลง'],
+        easy: 'สควอทปกติแล้วเขย่งปลายเท้าแทนการกระโดด', hard: 'กระโดดให้สูงขึ้น หรือหมุนตัว 180°' },
+    knees: { name: 'ยกเข่าสูง (High Knees)', dur: .55, poses: [
+        pose({ h: [102, 26], n: [101, 38], hp: [100, 70], k1: [120, 70], f1: [116, 92], k2: [101, 93], f2: [100, 116], e1: [92, 52], a1: [98, 62], e2: [112, 52], a2: [118, 42] }),
+        pose({ h: [102, 26], n: [101, 38], hp: [100, 70], k1: [101, 93], f1: [100, 116], k2: [120, 70], f2: [116, 92], e1: [112, 52], a1: [118, 42], e2: [92, 52], a2: [98, 62] })],
+        muscle: ['หัวใจและปอด', 'ขา', 'หน้าท้อง'],
+        steps: ['ยืนตรง เท้าห่างกันเล็กน้อย', 'วิ่งอยู่กับที่ ยกเข่าขึ้นให้สูงถึงระดับสะโพก', 'แกว่งแขนตามจังหวะ ลงด้วยปลายเท้าเบาๆ', 'นับทั้งสองขา (ซ้าย 1 ขวา 1 = 2 ครั้ง)'],
+        warn: ['เอนตัวไปด้านหลัง', 'ลงส้นเท้าแรงๆ'],
+        easy: 'เดินยกเข่าสูงสลับข้าง ไม่ต้องกระโดด', hard: 'ทำให้เร็วที่สุดในเวลาที่กำหนด' },
     water: { name: 'ดื่มน้ำ', emoji: '💧', muscle: ['สุขภาพ'],
         steps: ['ดื่มน้ำ 1 แก้วหลังตื่นนอน', 'ดื่มก่อนมื้ออาหารแต่ละมื้อ', 'พกขวดน้ำไว้ใกล้ตัว จิบเรื่อยๆ ทั้งวัน', 'ดื่มเพิ่มหลังออกกำลังกาย'],
         warn: ['รอให้กระหายมากๆ ก่อนค่อยดื่ม'], easy: 'เริ่มจาก 5-6 แก้ว', hard: 'จดว่าดื่มไปกี่แก้วแล้ว' },
@@ -884,7 +1019,8 @@ const G = {
         steps: ['ดื่มน้ำเปล่า ชาไม่หวาน หรือกาแฟดำแทน', 'สั่งเครื่องดื่มหวานน้อยหรือไม่ใส่น้ำตาล', 'ถ้าอยากของหวาน ให้กินผลไม้แทน'],
         warn: ['น้ำผลไม้กล่อง ก็มีน้ำตาลเยอะ'], easy: 'ลดเหลือหวานน้อย', hard: 'งดต่อเนื่องทั้งสัปดาห์' }
 };
-const GUIDE_KEYS = [['วิดพื้น', 'push'], ['push', 'push'], ['ซิทอัพ', 'sit'], ['sit', 'sit'], ['ครันช์', 'sit'], ['สควอท', 'squat'], ['squat', 'squat'],
+const GUIDE_KEYS = [['มือแคบ', 'diamond'], ['ดิปส์', 'dips'], ['แตะไหล่', 'tap'], ['จักรยาน', 'bicycle'], ['ยกขา', 'legraise'],
+    ['เมาน์เทน', 'mountain'], ['สะพานก้น', 'bridge'], ['ยกส้น', 'calf'], ['จัมพ์สควอท', 'jumpsquat'], ['ยกเข่า', 'knees'], ['วิดพื้น', 'push'], ['push', 'push'], ['ซิทอัพ', 'sit'], ['sit', 'sit'], ['ครันช์', 'sit'], ['สควอท', 'squat'], ['squat', 'squat'],
     ['วิ่ง', 'run'], ['run', 'run'], ['แพลงก์', 'plank'], ['plank', 'plank'], ['กระโดดตบ', 'jack'], ['เบอร์พี', 'burpee'], ['ลันจ์', 'lunge'],
     ['ซูเปอร์แมน', 'superman'], ['วอลล์ซิท', 'wallsit'], ['ชกลม', 'box'], ['ชกมวย', 'box'], ['ยืดเหยียด', 'stretch'], ['บันได', 'stairs'],
     ['เดิน', 'walk'], ['น้ำหวาน', 'sugar'], ['ดื่มน้ำ', 'water']];
@@ -980,13 +1116,15 @@ function rolloverQuest() {
     }
     // วันที่ข้ามไปโดยไม่ได้เปิดแอป
     if (S.lastQuestDone && S.lastQuestDone < addDays(today, -1) && S.streak) S.streak = 0;
-    S.quest = { date: today, progress: {}, done: false };
+    S.quest = { date: today, progress: {}, done: false, rerolls: 0, items: S.randomize ? genItems(today, S.difficulty, 0) : null };
     save();
-    setTimeout(() => system('เควสประจำวันมาถึงแล้ว', 'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง<br><span class="em">' + S.items.map(i => `${esc(i.name)} ${fmtNum(i.target)} ${esc(i.unit)}`).join(' · ') + '</span><br><br><span class="dim" style="font-size:14px">ทำให้สำเร็จก่อนเที่ยงคืน</span>', [{ text: 'ยอมรับเควส', pri: true }], '!'), 900);
+    setTimeout(() => system('เควสประจำวันมาถึงแล้ว', 'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง<br><span class="em">' + qItems().map(i => `${esc(i.name)} ${fmtNum(i.target)} ${esc(i.unit)}`).join(' · ') + '</span><br><br><span class="dim" style="font-size:14px">ทำให้สำเร็จก่อนเที่ยงคืน</span>', [{ text: 'ยอมรับเควส', pri: true }], '!'), 900);
 }
 
 function stepsFor(item) {
     if (item.unit === 'กม.') return [0.5, 1];
+    if (item.unit === 'วินาที') return [10, 30];
+    if (item.unit === 'นาที') return [1, 5];
     if (item.target <= 30) return [1, 5];
     return [1, 5, 10];
 }
@@ -994,13 +1132,13 @@ function stepsFor(item) {
 let poppedItem = null;
 function renderQuest() {
     const list = $('quest-list');
-    list.innerHTML = S.items.map(it => {
+    list.innerHTML = qItems().map(it => {
         const v = S.quest.progress[it.id] || 0;
         const done = v >= it.target;
         const steps = stepsFor(it);
         return `<div class="q-item">
             <div class="q-head">
-                <div class="q-name"><span class="q-check ${done ? 'on' : ''} ${poppedItem === it.id && done ? 'pop' : ''}">✓</span>${esc(it.name)}<button class="how-btn" onclick="openGuide(this.dataset.n)" data-n="${esc(it.name)}">วิธีทำ</button></div>
+                <div class="q-name"><span class="q-check ${done ? 'on' : ''} ${poppedItem === it.id && done ? 'pop' : ''}">✓</span>${it.cat ? `<span class="dim" style="font-size:11px;font-weight:600;margin-right:6px">${CAT_NAMES[it.cat]}</span>` : ''}${esc(it.name)}<button class="how-btn" onclick="openGuide(this.dataset.n)" data-n="${esc(it.name)}">วิธีทำ</button></div>
                 <div class="q-count num ${done ? 'done' : ''}">[${fmtNum(v)} / ${fmtNum(it.target)}] <span style="font-size:13px;font-weight:600" class="dim">${esc(it.unit)}</span></div>
             </div>
             ${S.quest.done ? '' : `<div class="q-btns">
@@ -1012,6 +1150,10 @@ function renderQuest() {
     }).join('');
     poppedItem = null;
     renderBossStrip(); renderEmergency();
+    const canReroll = S.randomize && !S.quest.done && !(S.quest.rerolls >= 1) && !Object.values(S.quest.progress).some(v => v > 0);
+    $('reroll-box').innerHTML = S.randomize ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 6px">
+        <span class="dim" style="font-size:12px">🎲 ท่าสุ่มประจำวัน · เปลี่ยนทุกวัน</span>
+        ${canReroll ? '<button class="how-btn" style="margin:0" onclick="rerollQuest()">🎲 สุ่มท่าใหม่ (1 ครั้ง)</button>' : ''}</div>` : '';
     const f = $('quest-footer');
     if (S.quest.done) {
         f.innerHTML = `<div class="q-complete"><div class="big">เควสสำเร็จ ✓</div><div class="reward">ได้รับแล้ว: <b>+${XP_QUEST} EXP</b> · <b>+1 แต้มสถานะ</b> · สตรีค <b>🔥 ${S.streak} วัน</b></div><div class="dim" style="font-size:13px;margin-top:6px">เควสใหม่จะมาถึงพรุ่งนี้</div></div>`;
@@ -1021,9 +1163,18 @@ function renderQuest() {
     }
 }
 
+function rerollQuest() {
+    if (S.quest.rerolls >= 1 || Object.values(S.quest.progress).some(v => v > 0)) return;
+    S.quest.rerolls = 1;
+    S.quest.items = genItems(S.quest.date, S.difficulty, 1);
+    save(); sfx('box'); renderQuest();
+    $('quest-panel').classList.remove('flash'); void $('quest-panel').offsetWidth; $('quest-panel').classList.add('flash');
+    toast('สุ่มท่าใหม่แล้ว');
+}
+
 function addProg(id, d, ev) {
     if (S.quest.done) return;
-    const it = S.items.find(x => x.id === id);
+    const it = qItems().find(x => x.id === id);
     if (!it) return;
     const cur = S.quest.progress[id] || 0;
     const wasDone = cur >= it.target;
@@ -1035,7 +1186,7 @@ function addProg(id, d, ev) {
     const nowDone = v >= it.target;
     if (nowDone && !wasDone) { poppedItem = id; vibrate(60); }
     save();
-    if (S.items.every(x => (S.quest.progress[x.id] || 0) >= x.target)) completeQuest();
+    if (qItems().every(x => (S.quest.progress[x.id] || 0) >= x.target)) completeQuest();
     else renderQuest();
 }
 
@@ -1180,8 +1331,13 @@ function nextAt(timeS, skipToday) {
 function scheduleQuestNotifs() {
     if (!hasAndroid) return;
     try {
-        if (S.reminder.on) Android.schedule(ID_QUEST, nextAt(S.reminder.time, false), '[ระบบ] เควสประจำวันมาถึงแล้ว',
-            'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง: ' + S.items.map(i => i.name + ' ' + fmtNum(i.target) + ' ' + i.unit).join(', '), true);
+        if (S.reminder.on) {
+            const at = nextAt(S.reminder.time, false);
+            const its = itemsForDate(dateStr(new Date(at)));
+            Android.schedule(ID_QUEST, at, '[ระบบ] เควสประจำวันมาถึงแล้ว',
+                S.randomize ? 'ท่าฝึกสุ่มของวันนี้รออยู่ (ส่วนบน · หน้าท้อง · ขา · คาร์ดิโอ) เปิดแอปเพื่อรับเควส'
+                    : 'การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง: ' + its.map(i => i.name + ' ' + fmtNum(i.target) + ' ' + i.unit).join(', '), true);
+        }
         else Android.cancel(ID_QUEST);
         if (S.warning.on) Android.schedule(ID_WARN, nextAt(S.warning.time, S.quest.done), '[ระบบ] ⚠ คำเตือน',
             'เควสประจำวันยังไม่สำเร็จ! ถ้าไม่ทำให้เสร็จก่อนเที่ยงคืนจะได้รับบทลงโทษ', false);
@@ -1201,16 +1357,19 @@ function ensurePermission() {
 }
 
 // ===================== ตั้งค่าเควส =====================
-let draftItems = [], draftDiff = 'easy', draftRem = null, draftWarn = null;
+let draftItems = [], draftDiff = 'easy', draftRem = null, draftWarn = null, draftRand = true;
 function openQuestSheet() {
     draftItems = JSON.parse(JSON.stringify(S.items));
     draftDiff = S.difficulty;
+    draftRand = !!S.randomize;
     draftRem = Object.assign({}, S.reminder); draftWarn = Object.assign({}, S.warning);
     renderQuestSheet();
     openOverlay('quest-sheet');
 }
 function renderQuestSheet() {
     document.querySelectorAll('#q-diff button').forEach(b => b.classList.toggle('on', b.dataset.v === draftDiff));
+    $('rand-sw').classList.toggle('on', draftRand);
+    $('q-edit-wrap').style.display = draftRand ? 'none' : '';
     $('q-edit').innerHTML = draftItems.map((it, i) => `<div class="edit-item">
         <input class="inp" value="${esc(it.name)}" oninput="draftItems[${i}].name=this.value" maxlength="30">
         <input class="inp num" type="number" inputmode="decimal" min="0.5" step="0.5" value="${it.target}" oninput="draftItems[${i}].target=parseFloat(this.value)||0">
@@ -1221,10 +1380,16 @@ function renderQuestSheet() {
 }
 function saveQuestSheet() {
     const items = draftItems.map(x => ({ id: x.id, name: (x.name || '').trim(), target: x.target, unit: (x.unit || '').trim() || 'ครั้ง' })).filter(x => x.name && x.target > 0);
-    if (!items.length) { toast('ต้องมีท่าฝึกอย่างน้อย 1 อย่าง'); return; }
+    if (!items.length && !draftRand) { toast('ต้องมีท่าฝึกอย่างน้อย 1 อย่าง'); return; }
+    const modeChanged = draftRand !== !!S.randomize || draftDiff !== S.difficulty;
+    const noProgress = !Object.values(S.quest.progress).some(v => v > 0);
     draftRem.time = $('rem-time').value || draftRem.time; draftWarn.time = $('warn-time').value || draftWarn.time;
-    S.items = items; S.difficulty = draftDiff; S.reminder = draftRem; S.warning = draftWarn;
-    if (!S.quest.done && items.every(x => (S.quest.progress[x.id] || 0) >= x.target) && Object.keys(S.quest.progress).length) completeQuest();
+    if (items.length) S.items = items;
+    S.difficulty = draftDiff; S.reminder = draftRem; S.warning = draftWarn; S.randomize = draftRand;
+    // เปลี่ยนโหมด/ความยาก: ถ้ายังไม่เริ่มทำ ให้ใช้ชุดใหม่ทันที ไม่งั้นมีผลพรุ่งนี้
+    if (S.randomize && !S.quest.done && (modeChanged || !S.quest.items) && noProgress) S.quest.items = genItems(S.quest.date, S.difficulty, S.quest.rerolls || 0);
+    else if (S.randomize && modeChanged && !noProgress) toast('ระดับใหม่จะเริ่มพรุ่งนี้');
+    if (!S.quest.done && qItems().every(x => (S.quest.progress[x.id] || 0) >= x.target) && Object.keys(S.quest.progress).length) completeQuest();
     save(); closeOverlay('quest-sheet'); renderQuest(); scheduleQuestNotifs();
     toast('บันทึกการตั้งค่าแล้ว');
     if (S.reminder.on || S.warning.on) ensurePermission();
@@ -1342,8 +1507,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('qs-cancel').onclick = () => closeOverlay('quest-sheet');
     $('qs-save').onclick = saveQuestSheet;
     $('q-add-item').onclick = () => { draftItems.push({ id: 'i' + Date.now(), name: '', target: 10, unit: 'ครั้ง' }); renderQuestSheet(); };
-    document.querySelectorAll('#q-diff button').forEach(b => b.onclick = () => { draftDiff = b.dataset.v; draftItems = makeItems(draftDiff); renderQuestSheet(); });
+    document.querySelectorAll('#q-diff button').forEach(b => b.onclick = () => { draftDiff = b.dataset.v; if (!draftRand) draftItems = makeItems(draftDiff); renderQuestSheet(); });
     $('rem-sw').onclick = () => { draftRem.on = !draftRem.on; renderQuestSheet(); };
+    $('rand-sw').onclick = () => { draftRand = !draftRand; renderQuestSheet(); };
     $('warn-sw').onclick = () => { draftWarn.on = !draftWarn.on; renderQuestSheet(); };
     $('rem-time').onchange = e => draftRem.time = e.target.value;
     $('warn-time').onchange = e => draftWarn.time = e.target.value;
