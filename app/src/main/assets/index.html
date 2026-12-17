@@ -488,6 +488,17 @@ body.has-mini .toast { bottom: 158px; }
 .roster b { font-size: 12px; margin-top: 2px; text-align: center; line-height: 1.25; }
 .roster small { font-size: 11px; }
 
+/* ===== สรุปรายสัปดาห์ ===== */
+.grade { font-size: 64px; font-weight: 900; line-height: 1; text-align: center; margin: 4px 0 2px; }
+.wk-rows { text-align: left; margin-top: 10px; }
+.wk-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 1px dashed rgba(var(--g1), .2); font-size: 14px; }
+.wk-row:last-child { border-bottom: none; }
+.wk-row b { white-space: nowrap; }
+.wk-days { display: flex; gap: 4px; justify-content: center; margin: 8px 0 2px; }
+.wk-days i { width: 30px; height: 30px; border-radius: 4px; font-style: normal; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(var(--g1), .3); color: var(--dim); }
+.wk-days i.ok { border-color: var(--green); color: var(--green); background: rgba(52, 211, 153, .15); }
+.wk-days i.rd { box-shadow: inset 0 -4px 0 #ff4d6d; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -615,6 +626,11 @@ body.has-mini .toast { bottom: 158px; }
             <div class="sys-title">สถานะ</div>
             <div class="points" id="points"></div>
             <div class="stat-grid" id="stat-grid"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">สรุปสัปดาห์นี้</div>
+            <div id="wk-now"></div>
+            <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="showWeekSummary(addDays(weekStart(todayStr()), -7), false)">📜 ดูสรุปสัปดาห์ที่แล้ว</button>
         </div>
         <div class="panel">
             <div class="sys-title">บันทึก 7 วันล่าสุด</div>
@@ -961,7 +977,8 @@ function defaultState() {
         emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true,
         raidCfg: { mode: 'boss', boss: 'slime', min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidKills: {}, raidsDone: 0, raidMinutes: 0,
         profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true, sfxVol: 70,
-        body: null, weights: [], food: {}, water: {}, customFoods: [], nClaim: {}, nqDone: 0
+        body: null, weights: [], food: {}, water: {}, customFoods: [], nClaim: {}, nqDone: 0,
+        log: {}, summarySeen: null
     };
 }
 
@@ -1076,14 +1093,14 @@ function floatText(text, ev, crit) {
 
 // ===================== ดันเจี้ยนประจำสัปดาห์ =====================
 const BOSSES = [
-    { name: 'หมาป่าเขี้ยวเหล็ก', sub: 'สัตว์อสูรระดับ E', color: '#94a3b8', eye: '#ff4d6d', horn: .5 },
-    { name: 'ราชาก็อบลิน', sub: 'หัวหน้าฝูงระดับ D', color: '#4ade80', eye: '#fde047', horn: .8 },
-    { name: 'โกเลมหินผา', sub: 'ผู้พิทักษ์ระดับ D', color: '#f59e0b', eye: '#fb923c', horn: .3 },
-    { name: 'อัศวินไร้หน้า', sub: 'อัศวินอมตะระดับ C', color: '#ef4444', eye: '#fecaca', horn: 1 },
-    { name: 'นางพญางูหมอก', sub: 'จอมเวทระดับ C', color: '#c084fc', eye: '#f0abfc', horn: .7 },
-    { name: 'ยักษ์น้ำแข็ง', sub: 'ยักษ์ระดับ B', color: '#67e8f9', eye: '#e0f2fe', horn: 1.1 },
-    { name: 'มังกรเพลิงน้อย', sub: 'มังกรระดับ A', color: '#fb923c', eye: '#fef08a', horn: 1.3 },
-    { name: 'จอมมารแห่งประตู', sub: 'ราชาดันเจี้ยนระดับ S', color: '#fbbf24', eye: '#ff4d6d', horn: 1.5 }
+    { id: 'wolf', name: 'หมาป่าเขี้ยวเหล็ก', sub: 'สัตว์อสูรระดับ E', color: '#94a3b8', eye: '#ff4d6d', horn: .5 },
+    { id: 'goblin', name: 'ราชาก็อบลิน', sub: 'หัวหน้าฝูงระดับ D', color: '#4ade80', eye: '#fde047', horn: .8 },
+    { id: 'golem', name: 'โกเลมหินผา', sub: 'ผู้พิทักษ์ระดับ D', color: '#f59e0b', eye: '#fb923c', horn: .3 },
+    { id: 'knight', name: 'อัศวินไร้หน้า', sub: 'อัศวินอมตะระดับ C', color: '#ef4444', eye: '#fecaca', horn: 1 },
+    { id: 'serpent', name: 'นางพญางูหมอก', sub: 'จอมเวทระดับ C', color: '#c084fc', eye: '#f0abfc', horn: .7 },
+    { id: 'giant', name: 'ยักษ์น้ำแข็ง', sub: 'ยักษ์ระดับ B', color: '#67e8f9', eye: '#e0f2fe', horn: 1.1 },
+    { id: 'dragon', name: 'มังกรเพลิงน้อย', sub: 'มังกรระดับ A', color: '#fb923c', eye: '#fef08a', horn: 1.3 },
+    { id: 'lord', name: 'จอมมารแห่งประตู', sub: 'ราชาดันเจี้ยนระดับ S', color: '#fbbf24', eye: '#ff4d6d', horn: 1.5 }
 ];
 function weekStart(ds) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d); const dow = (x.getDay() + 6) % 7; return addDays(ds, -dow); }
 function unitDmg(it) { return { 'กม.': 10, 'นาที': 5, 'วินาที': 0.5 }[it.unit] || 1; }
@@ -1106,6 +1123,7 @@ let gateHitPending = false;
 function dealDamage(n, ev, crit) {
     ensureGate();
     if (S.gate.defeated || !n) return;
+    if (n > 0) logDay('dmg', n);
     S.gate.dealt = Math.max(0, Math.min(S.gate.hp, S.gate.dealt + n));
     if (n > 0) { floatText((crit ? 'CRITICAL ' : '') + '-' + fmtNum(n), ev, crit); sfx(crit ? 'crit' : 'hit'); gateHitPending = true; }
     if (S.gate.dealt >= S.gate.hp) {
@@ -1120,6 +1138,92 @@ function dealDamage(n, ev, crit) {
     if ($('page-gate').classList.contains('on')) renderGate();
 }
 function bossSvg(b) {
+    const c = b.color, e = b.eye, gl = `style="filter:drop-shadow(0 0 6px ${e})"`;
+    const wrap = inner => `<svg viewBox="0 0 200 200" style="--boss:${c}">${inner}</svg>`;
+    const D = '#0b1020';
+    switch (b.id) {
+    case 'slime': return wrap(`
+        <path d="M38 162 Q24 116 62 88 Q78 52 104 50 Q130 52 142 86 Q178 112 162 162 Q100 178 38 162Z" fill="${c}" opacity=".88"/>
+        <path d="M38 162 Q100 178 162 162 Q150 170 100 172 Q52 170 38 162Z" fill="#000" opacity=".25"/>
+        <ellipse cx="78" cy="96" rx="13" ry="7" fill="#fff" opacity=".45" transform="rotate(-25 78 96)"/>
+        <ellipse cx="82" cy="122" rx="9" ry="13" fill="#052e16"/><ellipse cx="118" cy="122" rx="9" ry="13" fill="#052e16"/>
+        <circle cx="85" cy="117" r="3.5" fill="#fff"/><circle cx="121" cy="117" r="3.5" fill="#fff"/>
+        <path d="M88 144 Q100 154 112 144" fill="none" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="56" cy="170" r="5" fill="${c}" opacity=".8"/><circle cx="148" cy="172" r="4" fill="${c}" opacity=".8"/>`);
+    case 'wolf': return wrap(`
+        <path d="M58 78 L40 22 L84 56 Q100 50 116 56 L160 22 L142 78 Q166 108 146 134 L118 168 Q100 180 82 168 L54 134 Q34 108 58 78Z" fill="${D}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M52 36 L74 58 L60 70Z M148 36 L126 58 L140 70Z" fill="${c}" opacity=".45"/>
+        <path d="M78 122 Q100 108 122 122 L114 156 Q100 166 86 156Z" fill="${c}" opacity=".22"/>
+        <path d="M66 98 L92 108 L86 116 L68 110Z" fill="${e}" ${gl}/><path d="M134 98 L108 108 L114 116 L132 110Z" fill="${e}" ${gl}/>
+        <path d="M92 132 L108 132 L100 142Z" fill="#000"/>
+        <path d="M88 154 L92 166 L96 155Z M112 154 L108 166 L104 155Z" fill="#fff"/>
+        <path d="M70 70 L84 80 M130 70 L116 80" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`);
+    case 'goblin': return wrap(`
+        <path d="M62 100 L8 74 L56 124Z M138 100 L192 74 L144 124Z" fill="${c}" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="100" cy="114" r="52" fill="${c}" stroke="#14532d" stroke-width="4"/>
+        <path d="M72 64 L78 38 L90 54 L100 32 L110 54 L122 38 L128 64Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #fbbf24)"/>
+        <circle cx="100" cy="48" r="4" fill="#ef4444"/>
+        <path d="M66 100 Q80 92 92 104" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M134 100 Q120 92 108 104" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="81" cy="112" rx="9" ry="8" fill="${e}" ${gl}/><ellipse cx="119" cy="112" rx="9" ry="8" fill="${e}" ${gl}/>
+        <circle cx="81" cy="113" r="3" fill="#000"/><circle cx="119" cy="113" r="3" fill="#000"/>
+        <path d="M100 112 Q112 132 100 138 Q94 134 96 126Z" fill="#16a34a"/>
+        <path d="M74 146 Q100 166 126 146 Q100 154 74 146Z" fill="#052e16"/>
+        <path d="M84 150 L88 158 L92 152 M108 152 L112 158 L116 150" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`);
+    case 'golem': return wrap(`
+        <rect x="14" y="120" width="40" height="44" rx="6" fill="#57534e" stroke="${c}" stroke-width="3"/><rect x="146" y="120" width="40" height="44" rx="6" fill="#57534e" stroke="${c}" stroke-width="3"/>
+        <path d="M54 52 L146 44 L158 118 L142 168 L58 168 L42 116Z" fill="#44403c" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M54 52 L146 44 L150 70 L50 78Z" fill="#57534e"/>
+        <path d="M100 46 L92 70 L104 88 M150 92 L132 104 L136 118 M56 120 L72 132" fill="none" stroke="${c}" stroke-width="2.5" opacity=".8"/>
+        <rect x="66" y="96" width="24" height="16" fill="${e}" ${gl}/><rect x="110" y="96" width="24" height="16" fill="${e}" ${gl}/>
+        <rect x="74" y="136" width="52" height="10" fill="#1c1917"/>
+        <path d="M60 44 Q70 34 84 42 M120 38 Q132 30 142 40" fill="none" stroke="#65a30d" stroke-width="5" stroke-linecap="round"/>`);
+    case 'knight': return wrap(`
+        <path d="M100 18 Q126 10 150 34 Q128 26 112 40Z" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/>
+        <path d="M54 170 L54 92 Q54 38 100 38 Q146 38 146 92 L146 170 Q100 182 54 170Z" fill="#1e293b" stroke="${c}" stroke-width="4"/>
+        <path d="M54 170 L46 186 L154 186 L146 170" fill="#334155" stroke="${c}" stroke-width="3"/>
+        <rect x="64" y="94" width="72" height="14" rx="2" fill="#020617"/>
+        <rect x="68" y="97" width="26" height="8" rx="2" fill="${e}" ${gl}/><rect x="106" y="97" width="26" height="8" rx="2" fill="${e}" ${gl}/>
+        <path d="M100 108 L100 160" stroke="${c}" stroke-width="5"/>
+        <path d="M72 124 H90 M72 134 H90 M72 144 H90 M110 124 H128 M110 134 H128 M110 144 H128" stroke="#64748b" stroke-width="3"/>
+        <circle cx="62" cy="80" r="3" fill="${c}"/><circle cx="138" cy="80" r="3" fill="${c}"/><circle cx="62" cy="156" r="3" fill="${c}"/><circle cx="138" cy="156" r="3" fill="${c}"/>`);
+    case 'serpent': return wrap(`
+        <path d="M30 186 Q8 140 52 126 Q100 112 82 84" fill="none" stroke="${c}" stroke-width="26" stroke-linecap="round"/>
+        <path d="M30 186 Q8 140 52 126 Q100 112 82 84" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round" stroke-dasharray="3 9" opacity=".3"/>
+        <path d="M62 64 L52 34 L76 54 L84 26 L96 52 L112 28 L114 56 L138 40 L130 66Z" fill="${c}" opacity=".55"/>
+        <path d="M66 92 Q66 50 116 50 Q168 54 162 92 Q156 116 112 112 Q76 110 66 92Z" fill="${D}" stroke="${c}" stroke-width="4"/>
+        <ellipse cx="102" cy="80" rx="9" ry="12" fill="${e}" ${gl}/><ellipse cx="140" cy="78" rx="8" ry="11" fill="${e}" ${gl}/>
+        <rect x="100" y="70" width="4" height="20" rx="2" fill="#000"/><rect x="138" y="69" width="4" height="18" rx="2" fill="#000"/>
+        <path d="M150 104 L176 122 M176 122 L186 116 M176 122 L184 132" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        <path d="M116 104 L120 116 L124 105" fill="#fff"/>`);
+    case 'giant': return wrap(`
+        <path d="M58 70 Q30 46 30 12 Q46 40 72 56Z M142 70 Q170 46 170 12 Q154 40 128 56Z" fill="${c}" opacity=".8" style="filter:drop-shadow(0 0 6px ${c})"/>
+        <path d="M46 66 Q100 30 154 66 L162 124 Q100 150 38 124Z" fill="${D}" stroke="${c}" stroke-width="4"/>
+        <path d="M60 92 Q80 80 96 92 M140 92 Q120 80 104 92" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="78" cy="102" rx="10" ry="7" fill="${e}" ${gl}/><ellipse cx="122" cy="102" rx="10" ry="7" fill="${e}" ${gl}/>
+        <path d="M94 110 L100 124 L106 110" fill="none" stroke="${c}" stroke-width="3"/>
+        <path d="M42 124 L54 176 L64 128 L76 190 L88 130 L100 196 L112 130 L124 190 L136 128 L146 176 L158 124 Q100 140 42 124Z" fill="#e0f2fe" stroke="${c}" stroke-width="2" opacity=".92"/>
+        <path d="M84 132 Q100 140 116 132" fill="none" stroke="#0369a1" stroke-width="3"/>`);
+    case 'dragon': return wrap(`
+        <path d="M66 96 L4 30 L22 82 L0 96 L26 104 L8 122 L56 120Z M134 96 L196 30 L178 82 L200 96 L174 104 L192 122 L144 120Z" fill="${c}" opacity=".55" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M70 70 Q56 34 34 22 Q70 30 84 58Z M130 70 Q144 34 166 22 Q130 30 116 58Z" fill="#fde68a"/>
+        <path d="M64 72 Q100 48 136 72 L142 116 Q126 158 100 166 Q74 158 58 116Z" fill="${D}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M76 66 L84 80 M100 56 L100 72 M124 66 L116 80" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M70 100 L94 106 L88 116 L72 110Z" fill="${e}" ${gl}/><path d="M130 100 L106 106 L112 116 L128 110Z" fill="${e}" ${gl}/>
+        <rect x="81" y="104" width="3" height="10" fill="#000"/><rect x="116" y="104" width="3" height="10" fill="#000"/>
+        <ellipse cx="91" cy="140" rx="4" ry="3" fill="#000"/><ellipse cx="109" cy="140" rx="4" ry="3" fill="#000"/>
+        <path d="M84 154 L90 162 L96 156 L104 156 L110 162 L116 154" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M88 168 Q100 200 112 168 Q106 180 100 176 Q94 180 88 168Z" fill="#f97316" style="filter:drop-shadow(0 0 8px #f97316)"/>`);
+    case 'lord': return wrap(`
+        <path d="M24 196 Q40 150 76 140 L124 140 Q160 150 176 196Z" fill="#450a0a" stroke="${c}" stroke-width="3"/>
+        <path d="M62 78 Q20 66 14 14 Q38 50 76 58Z M138 78 Q180 66 186 14 Q162 50 124 58Z" fill="#1c1917" stroke="${c}" stroke-width="3"/>
+        <path d="M48 80 Q100 44 152 80 L146 130 Q128 168 100 176 Q72 168 54 130Z" fill="${D}" stroke="${c}" stroke-width="4"/>
+        <path d="M64 66 L68 34 L82 52 L92 26 L100 46 L108 26 L118 52 L132 34 L136 66 Q100 54 64 66Z" fill="${c}" stroke="#92400e" stroke-width="2" style="filter:drop-shadow(0 0 8px ${c})"/>
+        <path d="M100 74 L106 84 L100 94 L94 84Z" fill="#ef4444" style="filter:drop-shadow(0 0 8px #ef4444)"/>
+        <path d="M62 104 L88 110 L84 118 L66 114Z M138 104 L112 110 L116 118 L134 114Z" fill="${e}" ${gl}/>
+        <path d="M70 124 L86 127 L84 132 L72 130Z M130 124 L114 127 L116 132 L128 130Z" fill="${e}" opacity=".75" ${gl}/>
+        <path d="M76 150 Q100 166 124 150" fill="none" stroke="${e}" stroke-width="3"/>
+        <path d="M82 152 L86 166 L90 154 M118 152 L114 166 L110 154" fill="#fff"/>`);
+    }
     const h = b.horn;
     return `<svg viewBox="0 0 200 200" style="--boss:${b.color}">
         <path d="M62 78 Q${40 - 20 * h} ${40 - 25 * h} ${46 - 10 * h} ${8 - 10 * h} Q${68} ${44} 84 64Z" fill="${b.color}" opacity=".9"/>
@@ -1168,7 +1272,7 @@ function renderEmergency() {
 }
 function doEmergency(ev) {
     if (S.emergency.done) return;
-    S.emergency.done = true; S.emgDone++; save();
+    S.emergency.done = true; S.emgDone++; logDay('emg', 1); save();
     renderEmergency(); dealDamage(30, ev); gainXp(50, 'เควสฉุกเฉิน'); checkAch();
 }
 
@@ -1887,8 +1991,9 @@ function finishRaid(win) {
     const mins = Math.round((Date.now() - r.started) / 60000);
     const xp = raidReward(r.cfg, r.done, win);
     let first = false;
+    logDay('raid', Math.max(r.done ? 1 : 0, mins));
     if (win) {
-        S.raidsDone++;
+        S.raidsDone++; logDay('raids', 1);
         if (r.cfg.mode === 'boss') { S.raidKills = S.raidKills || {}; first = !S.raidKills[r.cfg.boss]; S.raidKills[r.cfg.boss] = (S.raidKills[r.cfg.boss] || 0) + 1; if (first) S.points++; }
     }
     S.raidMinutes += mins;
@@ -2059,7 +2164,7 @@ function claimNutri(id, ev) {
     const t = todayStr(); S.nClaim[t] = S.nClaim[t] || {};
     const q = nutriQuests().find(x => x.id === id);
     if (!q || !q.ok || S.nClaim[t][id]) return;
-    S.nClaim[t][id] = true; S.nqDone++;
+    S.nClaim[t][id] = true; S.nqDone++; logDay('nq', 1);
     save(); dealDamage(10, ev); gainXp(30, 'เควสโภชนาการ'); renderFood();
 }
 
@@ -2244,6 +2349,84 @@ function addManual() {
     if (S.customFoods.length > 100) S.customFoods.pop();
     addFoodEntry([n, '1 ที่', k, p, c, fa], 1);
     closeOverlay('food-sheet');
+}
+
+// ===================== บันทึกรายวัน + สรุปรายสัปดาห์ =====================
+function logDay(key, n) {
+    const t = todayStr(); S.log = S.log || {};
+    const d = S.log[t] || (S.log[t] = {});
+    d[key] = Math.max(0, (d[key] || 0) + n);
+    const keys = Object.keys(S.log).sort(); while (keys.length > 70) delete S.log[keys.shift()];
+}
+function weekStats(ws) {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+    const L = S.log || {}, sum = k => days.reduce((a, d) => a + ((L[d] || {})[k] || 0), 0);
+    const questDays = days.filter(d => S.history[d] === true).length;
+    const foodDays = days.filter(d => (S.food[d] || []).length);
+    const avgKcal = foodDays.length ? Math.round(foodDays.reduce((a, d) => a + sumFood(S.food[d]).k, 0) / foodDays.length) : 0;
+    const inWk = S.weights.filter(w => w.d >= ws && w.d <= days[6]);
+    const before = S.weights.filter(w => w.d < ws).slice(-1)[0];
+    const startW = before ? before.w : (inWk[0] && inWk[0].w);
+    const endW = inWk.length ? inWk[inWk.length - 1].w : null;
+    const wDiff = endW != null && startW != null ? Math.round((endW - startW) * 10) / 10 : null;
+    const gateWin = (S.gateLog || []).some(g => g.week === ws && g.win);
+    const st = { days, questDays, raidMin: sum('raid'), raids: sum('raids'), tasks: sum('tasks'), emg: sum('emg'), dmg: Math.round(sum('dmg')), nq: sum('nq'),
+        foodDays: foodDays.length, avgKcal, wDiff, endW, gateWin, raidDays: days.filter(d => (L[d] || {}).raid > 0) };
+    st.score = questDays * 10 + Math.min(60, st.raidMin) / 2 + Math.min(10, st.tasks) + Math.min(14, st.nq) / 14 * 10;
+    const G = st.score >= 100 ? ['S', '#fbbf24', 250] : st.score >= 80 ? ['A', '#f472b6', 150] : st.score >= 55 ? ['B', '#a78bfa', 80] : st.score >= 30 ? ['C', '#34d399', 30] : ['D', '#94a3b8', 0];
+    st.grade = G[0]; st.gColor = G[1]; st.reward = G[2];
+    st.any = questDays || st.raidMin || st.tasks || st.emg || st.nq || st.foodDays || inWk.length;
+    return st;
+}
+function weekHtml(st, ws) {
+    const names = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
+    const g = S.body ? (S.body.goal === 'gain' ? 1 : S.body.goal === 'lose' ? -1 : 0) : 0;
+    const wTxt = st.wDiff == null ? '-' : `${st.wDiff > 0 ? '+' : ''}${st.wDiff} กก.${st.endW ? ' (' + st.endW + ')' : ''}`;
+    const wCol = st.wDiff == null || !g ? '#fff' : (st.wDiff * g > 0 ? 'var(--green)' : st.wDiff * g < 0 ? '#ff8fa3' : '#fff');
+    const row = (a, b, col) => `<div class="wk-row"><span class="dim">${a}</span><b style="color:${col || '#fff'}">${b}</b></div>`;
+    return `<div class="grade" style="color:${st.gColor};text-shadow:0 0 20px ${st.gColor}">${st.grade}</div>
+        <div class="dim" style="text-align:center;font-size:12px">${thaiDate(ws)} – ${thaiDate(st.days[6])} · คะแนน ${Math.floor(st.score)}/120</div>
+        <div class="wk-days">${st.days.map((d, i) => `<i class="${S.history[d] === true ? 'ok' : ''} ${(S.log[d] || {}).raid ? 'rd' : ''}">${names[i]}</i>`).join('')}</div>
+        <div class="dim" style="text-align:center;font-size:11px">เขียว = เควสสำเร็จ · ขีดแดง = ลงดันเจี้ยน</div>
+        <div class="wk-rows">
+            ${row('⚔ เควสประจำวันสำเร็จ', st.questDays + ' / 7 วัน', st.questDays >= 5 ? 'var(--green)' : '')}
+            ${row('🏋 ออกกำลังในดันเจี้ยน', st.raidMin + ' นาที · ' + st.raids + ' ครั้ง')}
+            ${row('💥 ดาเมจที่ทำได้', st.dmg.toLocaleString())}
+            ${row('👹 บอสประจำสัปดาห์', st.gateWin ? 'ปราบสำเร็จ ✓' : 'ยังไม่ปราบ', st.gateWin ? 'var(--green)' : '#ff8fa3')}
+            ${row('✅ ภารกิจที่ทำเสร็จ', st.tasks + ' อย่าง')}
+            ${row('🚨 เควสฉุกเฉิน', st.emg + ' ครั้ง')}
+            ${S.body ? row('🍴 บันทึกอาหาร', st.foodDays + ' วัน' + (st.avgKcal ? ' · เฉลี่ย ' + st.avgKcal.toLocaleString() + ' kcal' : '')) : ''}
+            ${S.body ? row('🥗 เควสโภชนาการ', st.nq + ' เควส') : ''}
+            ${S.body ? row('⚖ น้ำหนัก', wTxt, wCol) : ''}
+        </div>`;
+}
+function weekAdvice(st) {
+    const tips = [];
+    if (st.questDays < 5) tips.push('พยายามทำเควสประจำวันให้ได้อย่างน้อย 5 วัน');
+    if (st.raidMin < 30) tips.push('ลองลงดันเจี้ยนให้ได้รวม 30 นาทีขึ้นไป');
+    if (S.body && st.foodDays < 4) tips.push('บันทึกอาหารให้บ่อยขึ้น ระบบจะช่วยคุมแคลอรี่ได้แม่นขึ้น');
+    if (!tips.length) tips.push('ยอดเยี่ยม! รักษามาตรฐานนี้ไว้ แล้วลองท้าทายบอสที่แรงขึ้น');
+    return tips[0];
+}
+function showWeekSummary(ws, withReward) {
+    const st = weekStats(ws);
+    if (!st.any && !withReward) { toast('สัปดาห์ที่แล้วยังไม่มีข้อมูล'); return; }
+    const btns = withReward && st.reward
+        ? [{ text: `รับรางวัล +${st.reward} EXP`, pri: true, fn: () => gainXp(st.reward, 'สรุปรายสัปดาห์ เกรด ' + st.grade) }]
+        : [{ text: 'ปิด', pri: true }];
+    system(withReward ? 'สรุปผลประจำสัปดาห์' : 'สรุปสัปดาห์ที่แล้ว', weekHtml(st, ws) + `<div class="reward" style="margin-top:12px">💡 ${weekAdvice(st)}</div>`, btns, '★');
+}
+function checkWeeklySummary() {
+    const lastWs = addDays(weekStart(todayStr()), -7);
+    if (S.summarySeen === lastWs) return;
+    if (S.summarySeen == null && !weekStats(lastWs).any) { S.summarySeen = lastWs; save(); return; }
+    S.summarySeen = lastWs; save();
+    if (weekStats(lastWs).any) setTimeout(() => showWeekSummary(lastWs, true), 1200);
+}
+function renderWeekNow() {
+    if (!$('wk-now')) return;
+    const ws = weekStart(todayStr()), st = weekStats(ws);
+    $('wk-now').innerHTML = weekHtml(st, ws) + `<div class="dim" style="text-align:center;font-size:12px;margin-top:8px">ผลสรุปและรางวัล (เกรด S = +250 EXP) จะมาในวันจันทร์</div>`;
 }
 
 // ===================== EXP / เลเวล =====================
@@ -2447,12 +2630,13 @@ function toggleTask(id) {
     if (t.daily) t.doneDate = was ? null : todayStr();
     else t.done = !was;
     if (!was) {
-        S.totalTasks++;
+        S.totalTasks++; logDay('tasks', 1);
         save(); renderTasks(); scheduleTask(t);
         dealDamage(15, window.event);
         gainXp(XP_TASK, 'ภารกิจสำเร็จ');
         vibrate(50);
     } else {
+        logDay('tasks', -1);
         save(); renderTasks(); scheduleTask(t);
         dealDamage(-15);
         toast('ยกเลิกสถานะสำเร็จ');
@@ -2596,7 +2780,7 @@ function renderStatus() {
         ['สตรีคปัจจุบัน', `🔥 ${S.streak} วัน`], ['สตรีคสูงสุด', `${S.bestStreak} วัน`],
         ['เควสประจำวันที่สำเร็จ', `${S.totalQuests} ครั้ง`], ['ภารกิจที่สำเร็จ', `${S.totalTasks} ครั้ง`]
     ].map(([a, b]) => `<div class="info-row"><span class="dim">${a}</span><b>${b}</b></div>`).join('');
-    renderNotifStatus(); renderAch();
+    renderNotifStatus(); renderAch(); renderWeekNow();
     const av = S.profile.avatar;
     $('st-av').style.backgroundImage = av ? `url(${av})` : ''; $('st-av').textContent = av ? '' : '👤';
     $('st-name').textContent = S.profile.name || 'ฮันเตอร์ไร้นาม';
@@ -2652,7 +2836,7 @@ window.onAndroidBack = function () {
     if (!$('page-quest').classList.contains('on')) { showPage('quest'); return true; }
     return false;
 };
-window.onAppResume = function () { rolloverQuest(); ensureGate(); renderQuest(); renderTasks(); renderStatus(); renderHud(); };
+window.onAppResume = function () { rolloverQuest(); ensureGate(); checkWeeklySummary(); renderQuest(); renderTasks(); renderStatus(); renderHud(); };
 
 function spawnParticles() {
     for (let i = 0; i < 14; i++) {
@@ -2766,6 +2950,7 @@ document.addEventListener('DOMContentLoaded', () => {
             [{ text: 'ยอมรับ', pri: true, fn: () => { S.askedPermission = true; save(); scheduleQuestNotifs(); ensurePermission(); } }], '!');
     } else {
         rolloverQuest(); renderQuest();
+        checkWeeklySummary();
         scheduleQuestNotifs();
         S.tasks.forEach(t => { if (!isDoneToday(t) || t.daily) scheduleTask(t); });
     }
