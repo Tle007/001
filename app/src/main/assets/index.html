@@ -469,6 +469,25 @@ body.has-mini .toast { bottom: 158px; }
 .wchart svg { width: 100%; height: 110px; display: block; }
 .note { font-size: 11px; color: var(--dim); text-align: center; margin-top: 10px; line-height: 1.5; }
 
+/* ===== เลือกบอส ===== */
+.bosses { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.bcard { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; border: 1.5px solid rgba(var(--g1), .25); background: rgba(var(--g2), .06); text-align: left; width: 100%; }
+.bcard.on { border-color: var(--bc); box-shadow: 0 0 14px var(--bc); background: rgba(255, 255, 255, .05); }
+.bcard svg { width: 54px; height: 54px; flex-shrink: 0; }
+.bcard .bi { flex: 1; min-width: 0; }
+.bcard .bn { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+.bcard .bn .rk { font-size: 11px; padding: 1px 6px; border-radius: 3px; border: 1px solid currentColor; }
+.bcard small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
+.bcard .hpmini { display: flex; gap: 2px; margin-top: 5px; flex-wrap: wrap; }
+.bcard .hpmini i { width: 8px; height: 6px; border-radius: 1px; background: #ff4d6d; box-shadow: 0 0 4px rgba(255, 77, 109, .6); }
+.bcard .kills { font-size: 11px; color: var(--gold); white-space: nowrap; text-align: right; }
+.stars { color: var(--gold); letter-spacing: 1px; font-size: 12px; }
+.roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.roster button { padding: 8px 4px 10px; border-radius: 6px; border: 1px solid rgba(var(--g1), .25); background: rgba(var(--g2), .06); display: flex; flex-direction: column; align-items: center; }
+.roster svg { width: 60px; height: 60px; }
+.roster b { font-size: 12px; margin-top: 2px; text-align: center; line-height: 1.25; }
+.roster small { font-size: 11px; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -519,6 +538,11 @@ body.has-mini .toast { bottom: 158px; }
     <div class="wrap stack">
         <button class="raid-start" id="raid-btn">⚔ ลงดันเจี้ยน · โหมดออกกำลังกาย</button>
         <div class="dim" style="font-size:12px;text-align:center;margin-top:6px" id="raid-stat"></div>
+        <div class="panel">
+            <div class="sys-title"><span class="ic">⚔</span>บอสในดันเจี้ยน</div>
+            <div class="dim" style="font-size:12px;text-align:center;margin:-4px 0 10px">แตะบอสที่อยากตีเพื่อลงดันเจี้ยน</div>
+            <div class="roster" id="roster"></div>
+        </div>
         <div class="panel">
             <div class="sys-title"><span class="ic">⚔</span>ดันเจี้ยนประจำสัปดาห์</div>
             <div id="gate-body"></div>
@@ -734,9 +758,11 @@ body.has-mini .toast { bottom: 158px; }
 <div class="overlay sheet" id="raid-sheet">
     <div class="panel">
         <div class="sys-title"><span class="ic">⚔</span>เตรียมลงดันเจี้ยน</div>
-        <div class="field"><label>เวลาฝึกทั้งหมด</label><div class="chipset" id="rs-time"></div></div>
+        <div class="seg" id="rs-mode"><button data-v="boss">⚔ เลือกบอส</button><button data-v="time">⏱ กำหนดเวลาเอง</button></div>
+        <div class="field" id="rs-boss-wrap"><label>เลือกบอสที่จะตี (ยิ่งแรง เลือดยิ่งเยอะ ทำนานขึ้น พักสั้นลง)</label><div class="bosses" id="rs-bosses"></div></div>
+        <div class="field" id="rs-time-wrap"><label>เวลาฝึกทั้งหมด</label><div class="chipset" id="rs-time"></div></div>
         <div class="field"><label>เน้นส่วนไหน (เลือกได้หลายอย่าง)</label><div class="chipset" id="rs-focus"></div></div>
-        <div class="field"><label>ความหนัก (ทำ / พัก ต่อท่า)</label><div class="seg" id="rs-int"></div></div>
+        <div class="field" id="rs-int-wrap"><label>ความหนัก (ทำ / พัก ต่อท่า)</label><div class="seg" id="rs-int"></div></div>
         <div class="reward" id="rs-info"></div>
         <div class="sys-btns"><button id="rs-cancel">ยกเลิก</button><button class="pri" id="rs-go">⚔ เข้าดันเจี้ยน</button></div>
     </div>
@@ -933,7 +959,7 @@ function defaultState() {
         tasks: [], nextTaskId: 1000, askedPermission: false,
         gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
         emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true,
-        raidCfg: { min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidsDone: 0, raidMinutes: 0,
+        raidCfg: { mode: 'boss', boss: 'slime', min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidKills: {}, raidsDone: 0, raidMinutes: 0,
         profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true, sfxVol: 70,
         body: null, weights: [], food: {}, water: {}, customFoods: [], nClaim: {}, nqDone: 0
     };
@@ -1178,6 +1204,8 @@ const ACH = [
     ['r1', 'ผู้บุกดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จครั้งแรก', s => s.raidsDone >= 1],
     ['r10', 'ราชาแห่งดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จ 10 ครั้ง', s => s.raidsDone >= 10],
     ['m60', 'นักสู้ไม่หยุดพัก', 'ฝึกในดันเจี้ยนรวม 60 นาที', s => s.raidMinutes >= 60],
+    ['bS', 'ผู้พิชิตจอมมาร', 'ปราบจอมมารแห่งประตู (บอสระดับ S)', s => (s.raidKills || {}).lord >= 1],
+    ['bAll', 'นักล่าครบทุกตัว', 'ปราบบอสในดันเจี้ยนครบทั้ง 9 ตัว', s => RAID_BOSSES.every(b => (s.raidKills || {})[b.id])],
     ['n10', 'ผู้ควบคุมพลังงาน', 'เควสโภชนาการสำเร็จ 10 ครั้ง', s => s.nqDone >= 10],
     ['n50', 'ร่างกายคือดันเจี้ยน', 'เควสโภชนาการสำเร็จ 50 ครั้ง', s => s.nqDone >= 50]
 ];
@@ -1706,21 +1734,58 @@ function addSongToPlaylist(s) {
 }
 
 // ===================== โหมดลงดันเจี้ยน =====================
+const RAID_BOSSES = [
+    { id: 'slime', name: 'สไลม์เขียว', rank: 'E', stars: 1, hp: 4, work: 25, rest: 35, bonus: 30, color: '#86efac', eye: '#14532d', horn: 0, desc: 'บอสฝึกหัด เหมาะกับวันแรก' },
+    { id: 'wolf', name: 'หมาป่าเขี้ยวเหล็ก', rank: 'E', stars: 1, hp: 6, work: 30, rest: 30, bonus: 40, color: '#94a3b8', eye: '#ff4d6d', horn: .5, desc: 'ว่องไวแต่เปราะบาง' },
+    { id: 'goblin', name: 'ราชาก็อบลิน', rank: 'D', stars: 2, hp: 8, work: 35, rest: 25, bonus: 60, color: '#4ade80', eye: '#fde047', horn: .8, desc: 'หัวหน้าฝูงจอมเจ้าเล่ห์' },
+    { id: 'golem', name: 'โกเลมหินผา', rank: 'D', stars: 2, hp: 10, work: 40, rest: 25, bonus: 80, color: '#f59e0b', eye: '#fb923c', horn: .3, desc: 'ผิวแข็ง ต้องตีหลายครั้ง' },
+    { id: 'knight', name: 'อัศวินไร้หน้า', rank: 'C', stars: 3, hp: 12, work: 40, rest: 20, bonus: 110, color: '#ef4444', eye: '#fecaca', horn: 1, desc: 'นักดาบอมตะ ไม่รู้จักเหนื่อย' },
+    { id: 'serpent', name: 'นางพญางูหมอก', rank: 'C', stars: 3, hp: 14, work: 40, rest: 20, bonus: 140, color: '#c084fc', eye: '#f0abfc', horn: .7, desc: 'ซ่อนตัวในหมอก ต้องอดทน' },
+    { id: 'giant', name: 'ยักษ์น้ำแข็ง', rank: 'B', stars: 4, hp: 16, work: 45, rest: 15, bonus: 180, color: '#67e8f9', eye: '#e0f2fe', horn: 1.1, desc: 'พักน้อย ร่างกายต้องแกร่ง' },
+    { id: 'dragon', name: 'มังกรเพลิงน้อย', rank: 'A', stars: 5, hp: 20, work: 45, rest: 15, bonus: 240, color: '#fb923c', eye: '#fef08a', horn: 1.3, desc: 'พ่นไฟต่อเนื่อง หัวใจต้องไหว' },
+    { id: 'lord', name: 'จอมมารแห่งประตู', rank: 'S', stars: 5, hp: 24, work: 50, rest: 10, bonus: 320, color: '#fbbf24', eye: '#ff4d6d', horn: 1.5, desc: 'ราชาแห่งดันเจี้ยน สำหรับฮันเตอร์ระดับ S' }
+];
+const RANK_COLOR = { E: '#94a3b8', D: '#7dd3fc', C: '#34d399', B: '#a78bfa', A: '#f472b6', S: '#fbbf24' };
+function raidBoss(id) { return RAID_BOSSES.find(b => b.id === id) || RAID_BOSSES[0]; }
+function bossMins(b) { return Math.round(b.hp * (b.work + b.rest) / 60); }
+function renderRoster() {
+    if (!$('roster')) return;
+    $('roster').innerHTML = RAID_BOSSES.map(b => `<button onclick="S.raidCfg.mode='boss';S.raidCfg.boss='${b.id}';openRaidSheet()" style="${(S.raidKills || {})[b.id] ? 'border-color:' + b.color : ''}">
+        ${bossSvg(b)}<b style="color:${b.color}">${b.name}</b><small style="color:${RANK_COLOR[b.rank]}">${b.rank}-RANK · HP ${b.hp}</small>
+        <small class="dim">${(S.raidKills || {})[b.id] ? '✓ ปราบ ' + S.raidKills[b.id] + ' ครั้ง' : '≈ ' + bossMins(b) + ' นาที'}</small></button>`).join('');
+}
+
 const INTENSITY = { easy: [30, 30, 'เบา 30/30 วิ'], normal: [40, 20, 'ปกติ 40/20 วิ'], hard: [45, 15, 'หนัก 45/15 วิ'] };
 const RAID_TIMES = [5, 10, 15, 20, 30, 45];
 const RAID_EXCLUDE = ['วิ่ง', 'เดินเร็ว'];
 let R = null, rTimer = null;
 
-function raidRounds(cfg) { const [w, r] = INTENSITY[cfg.int]; return Math.max(3, Math.floor((cfg.min * 60 + r) / (w + r))); }
+function raidRounds(cfg) {
+    if (cfg.mode === 'boss') return raidBoss(cfg.boss).hp;
+    const [w, r] = INTENSITY[cfg.int]; return Math.max(3, Math.floor((cfg.min * 60 + r) / (w + r)));
+}
+function raidTiming(cfg) { if (cfg.mode === 'boss') { const b = raidBoss(cfg.boss); return [b.work, b.rest]; } return INTENSITY[cfg.int].slice(0, 2); }
+function raidReward(cfg, done, win) { const bonus = cfg.mode === 'boss' ? raidBoss(cfg.boss).bonus : 50; return done * 10 + (win ? bonus : 0); }
 function openRaidSheet() {
     const c = S.raidCfg;
+    c.mode = c.mode || 'boss'; c.boss = c.boss || 'slime';
+    document.querySelectorAll('#rs-mode button').forEach(b => { b.classList.toggle('on', b.dataset.v === c.mode); b.onclick = () => { c.mode = b.dataset.v; openRaidSheet(); }; });
+    $('rs-boss-wrap').style.display = c.mode === 'boss' ? '' : 'none';
+    $('rs-time-wrap').style.display = c.mode === 'time' ? '' : 'none';
+    $('rs-int-wrap').style.display = c.mode === 'time' ? '' : 'none';
+    const kills = S.raidKills || {};
+    $('rs-bosses').innerHTML = RAID_BOSSES.map(b => `<button class="bcard ${c.boss === b.id ? 'on' : ''}" style="--bc:${b.color}" onclick="S.raidCfg.boss='${b.id}';openRaidSheet()">
+        ${bossSvg(b)}<div class="bi"><div class="bn" style="color:${b.color}">${b.name}<span class="rk" style="color:${RANK_COLOR[b.rank]}">${b.rank}</span></div>
+        <small><span class="stars">${'★'.repeat(b.stars)}${'☆'.repeat(5 - b.stars)}</span> · ${b.hp} ท่า · ทำ ${b.work} / พัก ${b.rest} วิ · ≈${bossMins(b)} นาที</small>
+        <small>${b.desc}</small><div class="hpmini">${'<i></i>'.repeat(b.hp)}</div></div>
+        <div class="kills">${kills[b.id] ? '✓ ' + kills[b.id] + ' ครั้ง' : ''}<br><span style="color:var(--gold)">+${b.hp * 10 + b.bonus}</span><br><span class="dim">EXP</span></div></button>`).join('');
     $('rs-time').innerHTML = RAID_TIMES.map(t => `<button class="${c.min === t ? 'on' : ''}" onclick="S.raidCfg.min=${t};openRaidSheet()">${t} นาที</button>`).join('');
     const all = c.focus.length === 4;
     $('rs-focus').innerHTML = `<button class="${all ? 'on' : ''}" onclick="S.raidCfg.focus=['upper','core','legs','cardio'];openRaidSheet()">🔥 ทั้งตัว</button>`
         + Object.keys(CAT_NAMES).map(k => `<button class="${!all && c.focus.includes(k) ? 'on' : ''}" onclick="toggleFocus('${k}')">${CAT_NAMES[k]}</button>`).join('');
     $('rs-int').innerHTML = Object.keys(INTENSITY).map(k => `<button class="${c.int === k ? 'on' : ''}" onclick="S.raidCfg.int='${k}';openRaidSheet()">${INTENSITY[k][2]}</button>`).join('');
-    const n = raidRounds(c);
-    $('rs-info').innerHTML = `ประมาณ <b>${n} ท่า</b> สุ่มจาก ${raidPool(c.focus).length} ท่า · บอสมีเลือด ${n} ช่อง<br>รางวัล: <b>+${n * 10 + 50} EXP</b> · ดาเมจบอสประจำสัปดาห์ <b>${n * 15}</b>`;
+    const n = raidRounds(c), [w, r] = raidTiming(c);
+    $('rs-info').innerHTML = `${c.mode === 'boss' ? `<b style="color:${raidBoss(c.boss).color}">${raidBoss(c.boss).name}</b> · ` : ''}<b>${n} ท่า</b> (ทำ ${w} / พัก ${r} วิ) ≈ <b>${Math.round(n * (w + r) / 60)} นาที</b> · สุ่มจาก ${raidPool(c.focus).length} ท่า<br>รางวัล: <b>+${raidReward(c, n, true)} EXP</b>${c.mode === 'boss' && !(kills[c.boss]) ? ' · <b>ปราบครั้งแรก +1 แต้มสถานะ</b>' : ''} · ดาเมจบอสประจำสัปดาห์ <b>${n * 15}</b>`;
     save();
     if (!$('raid-sheet').classList.contains('on')) openOverlay('raid-sheet');
 }
@@ -1751,9 +1816,9 @@ function keepScreen(on) { if (hasAndroid) try { Android.keepScreenOn(!!on); } ca
 
 function startRaid() {
     closeOverlay('raid-sheet');
-    const cfg = S.raidCfg, [work, rest] = INTENSITY[cfg.int];
-    const boss = BOSSES[Math.floor(Math.random() * BOSSES.length)];
-    R = { moves: buildRaid(cfg), i: 0, phase: 'prep', work, rest, boss, done: 0, paused: false, end: Date.now() + 6000, len: 6000, started: Date.now(), lastSec: null };
+    const cfg = S.raidCfg, [work, rest] = raidTiming(cfg);
+    const boss = cfg.mode === 'boss' ? raidBoss(cfg.boss) : BOSSES[Math.floor(Math.random() * BOSSES.length)];
+    R = { moves: buildRaid(cfg), i: 0, phase: 'prep', work, rest, boss, cfg: JSON.parse(JSON.stringify(cfg)), done: 0, paused: false, end: Date.now() + 6000, len: 6000, started: Date.now(), lastSec: null };
     $('r-boss-svg').innerHTML = bossSvg(boss);
     $('r-boss-name').textContent = boss.name; $('r-boss-name').style.color = boss.color;
     $('r-segs').innerHTML = R.moves.map(() => '<i></i>').join('');
@@ -1820,18 +1885,23 @@ function finishRaid(win) {
     $('raid').classList.remove('on');
     keepScreen(S.keepOn);
     const mins = Math.round((Date.now() - r.started) / 60000);
-    const xp = r.done * 10 + (win ? 50 : 0);
-    if (win) S.raidsDone++;
+    const xp = raidReward(r.cfg, r.done, win);
+    let first = false;
+    if (win) {
+        S.raidsDone++;
+        if (r.cfg.mode === 'boss') { S.raidKills = S.raidKills || {}; first = !S.raidKills[r.cfg.boss]; S.raidKills[r.cfg.boss] = (S.raidKills[r.cfg.boss] || 0) + 1; if (first) S.points++; }
+    }
     S.raidMinutes += mins;
     save();
     if (r.done) dealDamage(r.done * 15, null, win);
     renderStatus();
     if (win) { sfx('boss'); vibrate(300); }
     system(win ? 'พิชิตดันเจี้ยนสำเร็จ!' : 'ออกจากดันเจี้ยน',
-        `${win ? `<span class="em" style="color:${r.boss.color}">${r.boss.name}</span> ถูกปราบแล้ว<br><br>` : ''}ทำไป <span class="em">${r.done} / ${r.moves.length} ท่า</span> · ${mins} นาที<br>รางวัล <span class="em">+${xp} EXP</span><br>ดาเมจบอสประจำสัปดาห์ <span class="em">${r.done * 15}</span>`,
+        `${win ? `<span class="em" style="color:${r.boss.color}">${r.boss.name}</span> ถูกปราบแล้ว<br><br>` : ''}ทำไป <span class="em">${r.done} / ${r.moves.length} ท่า</span> · ${mins} นาที<br>รางวัล <span class="em">+${xp} EXP</span>${first ? '<br><span class="em" style="color:var(--gold)">ปราบครั้งแรก! +1 แต้มสถานะ</span>' : ''}<br>ดาเมจบอสประจำสัปดาห์ <span class="em">${r.done * 15}</span>`,
         [{ text: 'รับรางวัล', pri: true, fn: () => { if (xp) gainXp(xp, 'ดันเจี้ยน'); renderRaidStat(); } }], win ? '⚔' : '!');
 }
 function renderRaidStat() {
+    renderRoster();
     if ($('raid-stat')) $('raid-stat').textContent = `ลงดันเจี้ยนสำเร็จ ${S.raidsDone} ครั้ง · ฝึกรวม ${S.raidMinutes} นาที`;
 }
 
