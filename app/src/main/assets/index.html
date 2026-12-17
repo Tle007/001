@@ -207,11 +207,88 @@ button:active { transform: scale(.95); }
     padding: 10px 16px; border-radius: 4px; background: rgba(8, 20, 42, .96); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(62, 166, 255, .45);
     font-weight: 700; font-size: 14px; white-space: nowrap; transition: opacity .25s, transform .25s cubic-bezier(.2, .9, .3, 1.2); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* ===== ของใหม่: เอฟเฟกต์ ===== */
+.sys-title { overflow: hidden; position: relative; }
+.sys-title::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+    background: linear-gradient(90deg, transparent, rgba(186, 230, 253, .35), transparent); animation: shine 4s ease-in-out infinite; }
+@keyframes shine { 0%, 60% { left: -60% } 100% { left: 130% } }
+.lv-badge { animation: aura 2.6s ease-in-out infinite; }
+@keyframes aura { 0%, 100% { box-shadow: 0 0 10px rgba(62, 166, 255, .35) } 50% { box-shadow: 0 0 22px rgba(62, 166, 255, .8), 0 0 40px rgba(62, 166, 255, .25) } }
+.bar > i { position: relative; overflow: hidden; }
+.bar > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: translateX(-100%); animation: barShine 2.4s ease-in-out infinite; }
+@keyframes barShine { 0%, 50% { transform: translateX(-100%) } 100% { transform: translateX(100%) } }
+.overlay.on .sys-msg { animation: reveal .55s ease-out .18s both; }
+@keyframes reveal { from { clip-path: inset(0 0 100% 0); opacity: .3 } to { clip-path: inset(0 0 0 0); opacity: 1 } }
+.dmg { position: fixed; z-index: 80; pointer-events: none; font-weight: 900; font-size: 22px; color: #ff6b81;
+    text-shadow: 0 0 8px rgba(255, 77, 109, .9), 0 2px 0 #000; animation: dmgUp .9s ease-out forwards; }
+.dmg.crit { color: var(--gold); font-size: 28px; text-shadow: 0 0 10px rgba(251, 191, 36, .9), 0 2px 0 #000; }
+@keyframes dmgUp { 0% { opacity: 0; transform: translate(-50%, 0) scale(.6) } 20% { opacity: 1; transform: translate(-50%, -14px) scale(1.15) } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1) } }
+
+/* หน้าจอเปิดแอป */
+.intro { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.intro.out { animation: introOut .5s ease-in forwards; }
+@keyframes introOut { to { opacity: 0; visibility: hidden } }
+.intro .emb { width: 96px; height: 96px; border: 2px solid var(--glow); transform: rotate(45deg); box-shadow: 0 0 30px var(--glow), inset 0 0 24px rgba(62, 166, 255, .5);
+    animation: embIn 1s cubic-bezier(.2, .9, .3, 1.3); display: flex; align-items: center; justify-content: center; }
+.intro .emb b { transform: rotate(-45deg); font-size: 40px; color: #fff; text-shadow: 0 0 16px var(--glow); }
+@keyframes embIn { from { transform: rotate(225deg) scale(.2); opacity: 0 } to { transform: rotate(45deg) scale(1); opacity: 1 } }
+.intro .l1 { font-weight: 900; letter-spacing: 8px; font-size: 22px; margin-top: 18px; animation: fadeIn .6s .4s both; }
+.intro .l2 { color: var(--cyan); font-size: 15px; animation: fadeIn .6s .8s both; }
+.glitch { animation: glitch 2.5s infinite; }
+@keyframes glitch { 0%, 92%, 100% { transform: none; text-shadow: 0 0 10px var(--glow) } 93% { transform: translate(2px, -1px); text-shadow: -2px 0 #ff4d6d, 2px 0 #3ea6ff }
+    95% { transform: translate(-2px, 1px); text-shadow: 2px 0 #ff4d6d, -2px 0 #3ea6ff } }
+
+/* ดันเจี้ยน */
+.gate-art { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
+.gate-art .portal { position: absolute; width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(124, 58, 237, .35), rgba(43, 127, 255, .15) 55%, transparent 70%); animation: portal 6s linear infinite; }
+.gate-art .portal::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 2px dashed rgba(167, 139, 250, .55); }
+@keyframes portal { to { transform: rotate(360deg) } }
+.gate-art svg { position: relative; width: 170px; height: 170px; filter: drop-shadow(0 0 14px var(--boss, #a78bfa)); animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.gate-art.hit svg { animation: hit .35s; }
+@keyframes hit { 0% { transform: translateX(0); filter: brightness(3) drop-shadow(0 0 20px #fff) } 30% { transform: translateX(-10px) } 60% { transform: translateX(8px) } 100% { transform: none } }
+.gate-art.dead svg { animation: none; opacity: .25; filter: grayscale(1); }
+.boss-name { text-align: center; font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+.boss-sub { text-align: center; font-size: 13px; color: var(--dim); margin-top: 2px; }
+.hp { height: 18px; border-radius: 3px; background: rgba(255, 77, 109, .12); border: 1px solid rgba(255, 77, 109, .55); overflow: hidden; margin-top: 12px; position: relative; }
+.hp > i { display: block; height: 100%; background: linear-gradient(90deg, #9f1239, #ff4d6d, #fda4af); box-shadow: 0 0 12px rgba(255, 77, 109, .8); transition: width .5s ease-out; }
+.hp span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.dmg-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; font-size: 13px; }
+.dmg-guide div { padding: 8px; border: 1px solid rgba(62, 166, 255, .25); border-radius: 4px; background: rgba(43, 127, 255, .06); }
+.dmg-guide b { color: #ff8fa3; }
+.trophies { display: flex; flex-wrap: wrap; gap: 6px; }
+.trophies span { padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(167, 139, 250, .5); background: rgba(124, 58, 237, .12); font-size: 13px; font-weight: 700; }
+
+/* เควสฉุกเฉิน */
+.emg { border-color: rgba(255, 77, 109, .6); box-shadow: 0 0 18px rgba(255, 77, 109, .2); }
+.emg .sys-title { border-color: rgba(255, 77, 109, .7); background: rgba(255, 77, 109, .12); text-shadow: 0 0 8px var(--red); }
+.emg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.emg-row b { font-size: 18px; }
+.emg-btn { padding: 10px 16px; border-radius: 4px; font-weight: 800; border: 1px solid var(--red); background: rgba(255, 77, 109, .18); color: #fff; white-space: nowrap; }
+.emg-btn.done { border-color: var(--green); background: rgba(52, 211, 153, .15); color: var(--green); }
+
+/* ฉายา */
+.ach { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ach div { padding: 10px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .2); background: rgba(43, 127, 255, .04); opacity: .45; }
+.ach div.on { opacity: 1; border-color: rgba(251, 191, 36, .6); background: rgba(251, 191, 36, .07); }
+.ach div.sel { box-shadow: 0 0 12px rgba(251, 191, 36, .5); border-color: var(--gold); }
+.ach b { display: block; font-size: 14px; }
+.ach small { font-size: 11px; color: var(--dim); }
+
+/* กล่องรางวัล */
+.box { font-size: 80px; line-height: 1; margin: 10px 0; display: inline-block; animation: boxShake 1s ease-in-out infinite; filter: drop-shadow(0 0 16px var(--gold)); }
+@keyframes boxShake { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-8deg) } 40% { transform: rotate(8deg) } 60% { transform: rotate(-4deg) } }
+.nav-in { grid-template-columns: repeat(4, 1fr) !important; }
+.nav button { font-size: 11px !important; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="bg-fx"></div>
+<div class="intro" id="intro"><div class="emb"><b>⇧</b></div><div class="l1 glow-text glitch">SYSTEM</div><div class="l2" id="intro-l2">กำลังเชื่อมต่อกับผู้เล่น...</div></div>
 
 <!-- แถบสถานะ -->
 <div class="hud">
@@ -234,13 +311,43 @@ button:active { transform: scale(.95); }
 <!-- หน้าเควสประจำวัน -->
 <div class="page on" id="page-quest">
     <div class="wrap stack">
+        <button id="boss-strip" class="panel" style="width:100%;padding:10px 14px;text-align:left" onclick="showPage('gate')"></button>
         <div class="panel" id="quest-panel">
             <div class="sys-title"><span class="ic">!</span>เควสประจำวัน</div>
             <div class="q-goal">การฝึกเพื่อเตรียมพร้อมเป็นผู้แข็งแกร่ง</div>
             <div id="quest-list"></div>
             <div id="quest-footer"></div>
         </div>
+        <div class="panel emg" id="emg-panel">
+            <div class="sys-title"><span class="ic">!</span>เควสฉุกเฉิน</div>
+            <div id="emg-body"></div>
+        </div>
         <button class="btn-ghost" style="width:100%" id="quest-settings-btn">⚙ ตั้งค่าเควส · ระดับความยาก · เวลาแจ้งเตือน</button>
+    </div>
+</div>
+
+<!-- หน้าดันเจี้ยน -->
+<div class="page" id="page-gate">
+    <div class="wrap stack">
+        <div class="panel">
+            <div class="sys-title"><span class="ic">⚔</span>ดันเจี้ยนประจำสัปดาห์</div>
+            <div id="gate-body"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">วิธีโจมตีบอส</div>
+            <div class="dmg-guide">
+                <div>ท่าฝึก 1 ครั้ง<br><b>= 1 ดาเมจ</b></div>
+                <div>วิ่ง 1 กม.<br><b>= 10 ดาเมจ</b></div>
+                <div>ภารกิจสำเร็จ<br><b>= 15 ดาเมจ</b></div>
+                <div>เควสประจำวันสำเร็จ<br><b>= 50 ดาเมจ (คริ!)</b></div>
+                <div>เควสฉุกเฉิน<br><b>= 30 ดาเมจ</b></div>
+                <div>ปราบบอสได้<br><b style="color:var(--gold)">+300 EXP +3 แต้ม</b></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">บันทึกการล่า</div>
+            <div id="gate-log"></div>
+        </div>
     </div>
 </div>
 
@@ -265,12 +372,21 @@ button:active { transform: scale(.95); }
             <div class="week" id="week"></div>
         </div>
         <div class="panel">
+            <div class="sys-title">ฉายา</div>
+            <div class="dim" style="font-size:12px;text-align:center;margin:-4px 0 10px">แตะฉายาที่ปลดล็อกแล้วเพื่อนำไปแสดง</div>
+            <div class="ach" id="ach"></div>
+        </div>
+        <div class="panel">
             <div class="sys-title">ข้อมูลฮันเตอร์</div>
             <div id="info"></div>
         </div>
         <div class="panel">
             <div class="sys-title">การแจ้งเตือน</div>
             <div id="notif-status"></div>
+        </div>
+        <div class="panel">
+            <div class="sys-title">ตั้งค่า</div>
+            <div class="toggle"><b>เสียงประกอบ</b><div class="sw" id="sound-sw"></div></div>
         </div>
     </div>
 </div>
@@ -280,6 +396,9 @@ button:active { transform: scale(.95); }
     <button data-page="quest" class="on">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6.5 6.5v11M17.5 6.5v11"/></svg>
         เควสประจำวัน</button>
+    <button data-page="gate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+        ดันเจี้ยน</button>
     <button data-page="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
         ภารกิจ</button>
@@ -364,7 +483,9 @@ function defaultState() {
         quest: { date: todayStr(), progress: {}, done: false },
         history: {},
         reminder: { on: true, time: '07:00' }, warning: { on: true, time: '21:00' },
-        tasks: [], nextTaskId: 1000, askedPermission: false
+        tasks: [], nextTaskId: 1000, askedPermission: false,
+        gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
+        emergency: { date: '', done: false }, emgDone: 0, sound: true
     };
 }
 
@@ -402,10 +523,10 @@ function toast(msg) {
 }
 
 // ===================== หน้าต่างระบบ =====================
-let sysQueue = [], sysOpen = false;
+let sysQueue = [], sysOpen = false, introActive = true;
 function system(title, html, buttons, icon) {
     sysQueue.push({ title, html, buttons: buttons || [{ text: 'ตกลง', pri: true }], icon: icon || '!' });
-    if (!sysOpen) nextSystem();
+    if (!sysOpen && !introActive) nextSystem();
 }
 function nextSystem() {
     const m = sysQueue.shift();
@@ -423,8 +544,193 @@ function nextSystem() {
         box.appendChild(el);
     });
     const o = $('sys'); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
-    vibrate(40);
+    vibrate(40); sfx(m.icon === '✕' ? 'bad' : 'sys');
 }
+
+// ===================== เสียงประกอบ =====================
+let AC = null;
+function sfx(type) {
+    if (!S || !S.sound) return;
+    try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        if (AC.state === 'suspended') AC.resume();
+        const t = AC.currentTime;
+        const tone = (f, st, dur, vol, wave, f2) => {
+            const o = AC.createOscillator(), g = AC.createGain();
+            o.type = wave || 'sine'; o.frequency.setValueAtTime(f, t + st);
+            if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + st + dur);
+            g.gain.setValueAtTime(0.0001, t + st); g.gain.exponentialRampToValueAtTime(vol, t + st + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + st + dur);
+            o.connect(g); g.connect(AC.destination); o.start(t + st); o.stop(t + st + dur + 0.03);
+        };
+        if (type === 'sys') { tone(880, 0, .12, .07); tone(1320, .08, .22, .06); }
+        else if (type === 'tap') tone(700, 0, .05, .035, 'triangle');
+        else if (type === 'hit') tone(200, 0, .14, .1, 'square', 70);
+        else if (type === 'crit') { tone(240, 0, .25, .12, 'sawtooth', 50); tone(1400, 0, .12, .04, 'square', 500); }
+        else if (type === 'lvup') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .08, .3, .08, 'triangle'));
+        else if (type === 'done') [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .2, .07));
+        else if (type === 'bad') tone(220, 0, .4, .09, 'sawtooth', 90);
+        else if (type === 'box') [392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .05, .16, .05, 'triangle'));
+        else if (type === 'boss') { tone(110, 0, .6, .14, 'sawtooth', 55); [523, 784, 1047].forEach((f, i) => tone(f, .3 + i * .1, .35, .08, 'triangle')); }
+    } catch (e) {}
+}
+
+// ===================== ตัวเลขดาเมจลอย =====================
+function floatText(text, ev, crit) {
+    const d = document.createElement('div');
+    d.className = 'dmg' + (crit ? ' crit' : '');
+    d.textContent = text;
+    const x = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
+    const y = ev && ev.clientY ? ev.clientY - 20 : window.innerHeight * .4;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 950);
+}
+
+// ===================== ดันเจี้ยนประจำสัปดาห์ =====================
+const BOSSES = [
+    { name: 'หมาป่าเขี้ยวเหล็ก', sub: 'สัตว์อสูรระดับ E', color: '#94a3b8', eye: '#ff4d6d', horn: .5 },
+    { name: 'ราชาก็อบลิน', sub: 'หัวหน้าฝูงระดับ D', color: '#4ade80', eye: '#fde047', horn: .8 },
+    { name: 'โกเลมหินผา', sub: 'ผู้พิทักษ์ระดับ D', color: '#f59e0b', eye: '#fb923c', horn: .3 },
+    { name: 'อัศวินไร้หน้า', sub: 'อัศวินอมตะระดับ C', color: '#ef4444', eye: '#fecaca', horn: 1 },
+    { name: 'นางพญางูหมอก', sub: 'จอมเวทระดับ C', color: '#c084fc', eye: '#f0abfc', horn: .7 },
+    { name: 'ยักษ์น้ำแข็ง', sub: 'ยักษ์ระดับ B', color: '#67e8f9', eye: '#e0f2fe', horn: 1.1 },
+    { name: 'มังกรเพลิงน้อย', sub: 'มังกรระดับ A', color: '#fb923c', eye: '#fef08a', horn: 1.3 },
+    { name: 'จอมมารแห่งประตู', sub: 'ราชาดันเจี้ยนระดับ S', color: '#fbbf24', eye: '#ff4d6d', horn: 1.5 }
+];
+function weekStart(ds) { const [y, m, d] = ds.split('-').map(Number); const x = new Date(y, m - 1, d); const dow = (x.getDay() + 6) % 7; return addDays(ds, -dow); }
+function unitDmg(it) { return it.unit === 'กม.' ? 10 : 1; }
+function bossHp(idx) {
+    const perDay = S.items.reduce((a, it) => a + it.target * unitDmg(it), 0) + 50;
+    return Math.round(perDay * 4 * (1 + .15 * S.gatesDefeated) / 10) * 10;
+}
+function ensureGate() {
+    const wk = weekStart(todayStr());
+    if (S.gate && S.gate.week === wk) return;
+    if (S.gate && !S.gate.defeated) {
+        S.gateLog.push({ week: S.gate.week, name: BOSSES[S.gate.boss].name, win: false });
+        if (S.gate.dealt > 0) setTimeout(() => system('บอสหนีไปแล้ว', `<span class="em">${BOSSES[S.gate.boss].name}</span> หนีออกจากดันเจี้ยนไปได้<br><span class="dim" style="font-size:14px">บอสตัวใหม่ปรากฏแล้ว สัปดาห์นี้อย่าให้หนีอีก!</span>`, [{ text: 'รับทราบ' }], '⚔'), 300);
+    }
+    const boss = S.gatesDefeated % BOSSES.length;
+    S.gate = { week: wk, boss, hp: bossHp(boss), dealt: 0, defeated: false };
+    save();
+}
+let gateHitPending = false;
+function dealDamage(n, ev, crit) {
+    ensureGate();
+    if (S.gate.defeated || !n) return;
+    S.gate.dealt = Math.max(0, Math.min(S.gate.hp, S.gate.dealt + n));
+    if (n > 0) { floatText((crit ? 'CRITICAL ' : '') + '-' + fmtNum(n), ev, crit); sfx(crit ? 'crit' : 'hit'); gateHitPending = true; }
+    if (S.gate.dealt >= S.gate.hp) {
+        S.gate.defeated = true; S.gatesDefeated++;
+        const b = BOSSES[S.gate.boss];
+        S.gateLog.push({ week: S.gate.week, name: b.name, win: true });
+        save();
+        setTimeout(() => { sfx('boss'); system('ปราบบอสสำเร็จ!', `<span class="em" style="color:${b.color}">${b.name}</span> ถูกปราบแล้ว<br><br>รางวัล<br><span class="em">+300 EXP</span><br><span class="em">+3 แต้มสถานะ</span>`,
+            [{ text: 'รับรางวัล', pri: true, fn: () => { S.points += 3; gainXp(300, 'ปราบบอส'); renderStatus(); } }], '⚔'); }, 700);
+    }
+    save(); renderBossStrip();
+    if ($('page-gate').classList.contains('on')) renderGate();
+}
+function bossSvg(b) {
+    const h = b.horn;
+    return `<svg viewBox="0 0 200 200" style="--boss:${b.color}">
+        <path d="M62 78 Q${40 - 20 * h} ${40 - 25 * h} ${46 - 10 * h} ${8 - 10 * h} Q${68} ${44} 84 64Z" fill="${b.color}" opacity=".9"/>
+        <path d="M138 78 Q${160 + 20 * h} ${40 - 25 * h} ${154 + 10 * h} ${8 - 10 * h} Q132 44 116 64Z" fill="${b.color}" opacity=".9"/>
+        <path d="M48 76 Q100 42 152 76 L146 128 Q130 170 100 182 Q70 170 54 128Z" fill="#0b1020" stroke="${b.color}" stroke-width="4"/>
+        <path d="M60 96 Q100 84 140 96" fill="none" stroke="${b.color}" stroke-width="2" opacity=".5"/>
+        <path d="M66 108 L92 116 L86 126 L68 120Z" fill="${b.eye}" style="filter:drop-shadow(0 0 6px ${b.eye})"/>
+        <path d="M134 108 L108 116 L114 126 L132 120Z" fill="${b.eye}" style="filter:drop-shadow(0 0 6px ${b.eye})"/>
+        <path d="M74 146 L82 156 L90 146 L100 158 L110 146 L118 156 L126 146" fill="none" stroke="${b.eye}" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="100" cy="72" r="5" fill="${b.eye}" style="filter:drop-shadow(0 0 6px ${b.eye})"/>
+    </svg>`;
+}
+function daysLeftInWeek() { const ws = weekStart(todayStr()); const end = addDays(ws, 7); const [y, m, d] = end.split('-').map(Number); return Math.max(1, Math.ceil((new Date(y, m - 1, d) - Date.now()) / 86400000)); }
+function renderBossStrip() {
+    ensureGate();
+    const g = S.gate, b = BOSSES[g.boss], left = g.hp - g.dealt;
+    $('boss-strip').innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px">
+        <span>⚔ <b style="color:${b.color}">${b.name}</b></span>
+        <span class="num" style="font-weight:800;color:${g.defeated ? 'var(--green)' : '#ff8fa3'}">${g.defeated ? 'ปราบแล้ว ✓' : 'HP ' + fmtNum(left) + ' / ' + g.hp}</span></div>
+        <div class="hp" style="height:8px;margin-top:6px"><i style="width:${left / g.hp * 100}%"></i></div>`;
+}
+function renderGate() {
+    ensureGate();
+    const g = S.gate, b = BOSSES[g.boss], left = g.hp - g.dealt;
+    $('gate-body').innerHTML = `<div class="gate-art ${gateHitPending ? 'hit' : ''} ${g.defeated ? 'dead' : ''}"><div class="portal"></div>${bossSvg(b)}</div>
+        <div class="boss-name" style="color:${b.color};text-shadow:0 0 12px ${b.color}">${b.name}</div>
+        <div class="boss-sub">${b.sub} · บอสตัวที่ ${S.gatesDefeated + (g.defeated ? 0 : 1)} · เหลือเวลา ${daysLeftInWeek()} วัน</div>
+        <div class="hp"><i style="width:${left / g.hp * 100}%"></i><span class="num">HP ${fmtNum(left)} / ${g.hp}</span></div>
+        <div style="text-align:center;margin-top:12px;font-size:14px">${g.defeated ? '<b style="color:var(--green)">ปราบสำเร็จ! บอสตัวใหม่จะปรากฏวันจันทร์หน้า</b>' : `ทำเควสและภารกิจเพื่อโจมตี · ดาเมจสัปดาห์นี้ <b class="num" style="color:#ff8fa3">${fmtNum(g.dealt)}</b>`}</div>`;
+    gateHitPending = false;
+    const log = S.gateLog.slice(-8).reverse();
+    $('gate-log').innerHTML = log.length ? log.map(l => `<div class="info-row"><span>${l.name}</span><b style="color:${l.win ? 'var(--green)' : 'var(--red)'}">${l.win ? '✓ ปราบสำเร็จ' : '✕ หนีไปได้'}</b></div>`).join('')
+        : '<div class="empty" style="padding:12px 0">ยังไม่มีบันทึก ปราบบอสตัวแรกให้ได้!</div>';
+}
+
+// ===================== เควสฉุกเฉิน =====================
+const EMERGENCY = ['แพลงก์ค้างไว้ 60 วินาที', 'กระโดดตบ 30 ครั้ง', 'เบอร์พี 10 ครั้ง', 'ยืดเหยียดร่างกาย 5 นาที', 'ดื่มน้ำให้ครบ 8 แก้ว',
+    'เดินเร็ว 15 นาที', 'ลันจ์ 20 ครั้ง', 'ขึ้นลงบันได 5 ชั้น', 'ท่าซูเปอร์แมน 20 ครั้ง', 'วอลล์ซิท 45 วินาที', 'ชกลม 2 นาที', 'ไม่กินน้ำหวานทั้งวัน'];
+function emergencyToday() { const t = todayStr(); let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return EMERGENCY[h % EMERGENCY.length]; }
+function renderEmergency() {
+    const t = todayStr();
+    if (S.emergency.date !== t) S.emergency = { date: t, done: false };
+    const done = S.emergency.done;
+    $('emg-body').innerHTML = `<div class="emg-row"><div><b>${emergencyToday()}</b><div class="dim" style="font-size:12px;margin-top:2px">เควสโบนัส ไม่ทำก็ไม่มีบทลงโทษ · รางวัล +50 EXP · ดาเมจบอส 30</div></div>
+        <button class="emg-btn ${done ? 'done' : ''}" onclick="doEmergency(event)">${done ? 'สำเร็จ ✓' : 'ทำแล้ว'}</button></div>`;
+}
+function doEmergency(ev) {
+    if (S.emergency.done) return;
+    S.emergency.done = true; S.emgDone++; save();
+    renderEmergency(); dealDamage(30, ev); gainXp(50, 'เควสฉุกเฉิน'); checkAch();
+}
+
+// ===================== กล่องรางวัล =====================
+function rewardBox() {
+    system('กล่องรางวัล', '<div class="box">🎁</div><br>ระบบมอบกล่องรางวัลให้คุณ', [{ text: 'เปิดกล่อง', pri: true, fn: openBox }], '★');
+}
+function openBox() {
+    const r = Math.random();
+    let html, apply;
+    if (r < .05) { html = '<span class="em" style="color:var(--gold)">✦ รางวัลหายาก ✦</span><br>+2 แต้มสถานะ'; apply = () => { S.points += 2; save(); renderStatus(); }; }
+    else if (r < .2) { html = '<span class="em">+150 EXP</span>'; apply = () => gainXp(150, 'กล่องรางวัล'); }
+    else if (r < .5) { html = '<span class="em">+1 แต้มสถานะ</span>'; apply = () => { S.points += 1; save(); renderStatus(); }; }
+    else { html = '<span class="em">+50 EXP</span>'; apply = () => gainXp(50, 'กล่องรางวัล'); }
+    sfx('box');
+    system('ได้รับรางวัล', html, [{ text: 'ตกลง', pri: true, fn: apply }], '★');
+}
+
+// ===================== ฉายา =====================
+const ACH = [
+    ['q1', 'ก้าวแรกของผู้เล่น', 'ทำเควสประจำวันครั้งแรก', s => s.totalQuests >= 1],
+    ['s3', 'ผู้ไม่ยอมแพ้', 'สตรีค 3 วัน', s => s.bestStreak >= 3],
+    ['s7', 'นักล่าผู้มีวินัย', 'สตรีค 7 วัน', s => s.bestStreak >= 7],
+    ['s30', 'ผู้อยู่เหนือขีดจำกัด', 'สตรีค 30 วัน', s => s.bestStreak >= 30],
+    ['l5', 'ผู้เติบโต', 'ถึงเลเวล 5', s => s.level >= 5],
+    ['l10', 'ทะลุขีดจำกัด', 'ถึงเลเวล 10', s => s.level >= 10],
+    ['l30', 'ผู้ถูกเลือก', 'ถึงเลเวล 30', s => s.level >= 30],
+    ['t10', 'ผู้จัดการภารกิจ', 'ภารกิจสำเร็จ 10 ครั้ง', s => s.totalTasks >= 10],
+    ['t100', 'เครื่องจักรแห่งวินัย', 'ภารกิจสำเร็จ 100 ครั้ง', s => s.totalTasks >= 100],
+    ['g1', 'ผู้พิชิตดันเจี้ยน', 'ปราบบอสตัวแรก', s => s.gatesDefeated >= 1],
+    ['g5', 'นักล่าบอส', 'ปราบบอส 5 ตัว', s => s.gatesDefeated >= 5],
+    ['e5', 'ผู้รับมือเหตุฉุกเฉิน', 'เควสฉุกเฉิน 5 ครั้ง', s => s.emgDone >= 5]
+];
+function checkAch() {
+    ACH.forEach(([id, name, desc, cond]) => {
+        if (!S.ach[id] && cond(S)) {
+            S.ach[id] = todayStr(); save();
+            setTimeout(() => system('ได้รับฉายาใหม่', `<span class="em" style="color:var(--gold)">「${name}」</span><br><span class="dim" style="font-size:14px">${desc}</span><br><br>ไปที่หน้าสถานะเพื่อนำฉายานี้มาแสดง`,
+                [{ text: 'ใช้ฉายานี้', pri: true, fn: () => { S.titleSel = id; save(); renderHud(); renderStatus(); } }, { text: 'ปิด' }], '★'), 900);
+        }
+    });
+}
+function renderAch() {
+    $('ach').innerHTML = ACH.map(([id, name, desc]) => {
+        const on = !!S.ach[id];
+        return `<div class="${on ? 'on' : ''} ${S.titleSel === id ? 'sel' : ''}" onclick="${on ? `selectTitle('${id}')` : ''}"><b>${on ? '🏆 ' : '🔒 '}${name}</b><small>${desc}</small></div>`;
+    }).join('');
+}
+function selectTitle(id) { S.titleSel = S.titleSel === id ? null : id; save(); renderHud(); renderAch(); sfx('tap'); toast(S.titleSel ? 'เปลี่ยนฉายาแล้ว' : 'กลับไปใช้ฉายาตามระดับ'); }
 
 // ===================== EXP / เลเวล =====================
 function gainXp(n, reason) {
@@ -433,12 +739,13 @@ function gainXp(n, reason) {
     while (S.xp >= needXp(S.level)) { S.xp -= needXp(S.level); S.level++; S.points += 3; ups++; }
     save(); renderHud();
     toast(`+${n} EXP · ${reason}`);
+    checkAch();
     if (ups) setTimeout(() => levelUp(ups), 500);
 }
 function levelUp(ups) {
     $('lvup-sub').textContent = `LV ${S.level}  ·  แต้มสถานะ +${ups * 3}`;
     const l = $('lvup'); l.classList.remove('on'); void l.offsetWidth; l.classList.add('on');
-    vibrate(300);
+    vibrate(300); sfx('lvup');
     setTimeout(() => l.classList.remove('on'), 1900);
     const r = rankOf(S.level), prev = rankOf(S.level - ups);
     if (r[1] !== prev[1]) setTimeout(() => system('เลื่อนระดับ', `ระดับของคุณเปลี่ยนเป็น <span class="em" style="color:${r[2]}">${r[1]}-RANK</span><br>ฉายาใหม่: <span class="em">${r[3]}</span>`, null, '★'), 2000);
@@ -448,7 +755,8 @@ function renderHud() {
     const r = rankOf(S.level);
     $('lv').textContent = S.level;
     $('rank').textContent = r[1] + '-RANK'; $('rank').style.color = r[2];
-    $('title-name').textContent = r[3];
+    const sel = S.titleSel && S.ach[S.titleSel] && ACH.find(a => a[0] === S.titleSel);
+    $('title-name').textContent = sel ? '「' + sel[1] + '」' : r[3];
     const need = needXp(S.level);
     $('xp-bar').style.width = Math.min(100, S.xp / need * 100) + '%';
     $('xp-text').textContent = `EXP ${S.xp} / ${need}`;
@@ -495,13 +803,14 @@ function renderQuest() {
                 <div class="q-count num ${done ? 'done' : ''}">[${fmtNum(v)} / ${fmtNum(it.target)}] <span style="font-size:13px;font-weight:600" class="dim">${esc(it.unit)}</span></div>
             </div>
             ${S.quest.done ? '' : `<div class="q-btns">
-                <button class="minus" onclick="addProg('${it.id}', -${steps[0]})">−${fmtNum(steps[0])}</button>
-                ${steps.map(s => `<button onclick="addProg('${it.id}', ${s})">+${fmtNum(s)}</button>`).join('')}
-                <button class="full" onclick="addProg('${it.id}', 'full')">ครบ</button>
+                <button class="minus" onclick="addProg('${it.id}', -${steps[0]}, event)">−${fmtNum(steps[0])}</button>
+                ${steps.map(s => `<button onclick="addProg('${it.id}', ${s}, event)">+${fmtNum(s)}</button>`).join('')}
+                <button class="full" onclick="addProg('${it.id}', 'full', event)">ครบ</button>
             </div>`}
         </div>`;
     }).join('');
     poppedItem = null;
+    renderBossStrip(); renderEmergency();
     const f = $('quest-footer');
     if (S.quest.done) {
         f.innerHTML = `<div class="q-complete"><div class="big">เควสสำเร็จ ✓</div><div class="reward">ได้รับแล้ว: <b>+${XP_QUEST} EXP</b> · <b>+1 แต้มสถานะ</b> · สตรีค <b>🔥 ${S.streak} วัน</b></div><div class="dim" style="font-size:13px;margin-top:6px">เควสใหม่จะมาถึงพรุ่งนี้</div></div>`;
@@ -511,7 +820,7 @@ function renderQuest() {
     }
 }
 
-function addProg(id, d) {
+function addProg(id, d, ev) {
     if (S.quest.done) return;
     const it = S.items.find(x => x.id === id);
     if (!it) return;
@@ -520,6 +829,8 @@ function addProg(id, d) {
     let v = d === 'full' ? it.target : Math.round((cur + d) * 10) / 10;
     v = Math.max(0, v);
     S.quest.progress[id] = v;
+    const delta = v - cur;
+    if (delta) dealDamage(Math.round(delta * unitDmg(it) * 10) / 10, ev); else sfx('tap');
     const nowDone = v >= it.target;
     if (nowDone && !wasDone) { poppedItem = id; vibrate(60); }
     save();
@@ -539,8 +850,9 @@ function completeQuest() {
     save();
     renderQuest(); renderStatus();
     $('quest-panel').classList.remove('flash'); void $('quest-panel').offsetWidth; $('quest-panel').classList.add('flash');
-    vibrate(200);
-    system('เควสสำเร็จ', `คุณทำเควสประจำวันสำเร็จแล้ว<br><br>รางวัล<br><span class="em">+${XP_QUEST} EXP</span><br><span class="em">+1 แต้มสถานะ</span><br><span class="em">สตรีค 🔥 ${S.streak} วัน</span>`, [{ text: 'รับรางวัล', pri: true, fn: () => gainXp(XP_QUEST, 'เควสประจำวัน') }], '✓');
+    vibrate(200); sfx('done');
+    dealDamage(50, null, true);
+    system('เควสสำเร็จ', `คุณทำเควสประจำวันสำเร็จแล้ว<br><br>รางวัล<br><span class="em">+${XP_QUEST} EXP</span><br><span class="em">+1 แต้มสถานะ</span><br><span class="em">สตรีค 🔥 ${S.streak} วัน</span>`, [{ text: 'รับรางวัล', pri: true, fn: () => { gainXp(XP_QUEST, 'เควสประจำวัน'); rewardBox(); } }], '✓');
     scheduleQuestNotifs();
 }
 
@@ -604,10 +916,12 @@ function toggleTask(id) {
     if (!was) {
         S.totalTasks++;
         save(); renderTasks(); scheduleTask(t);
+        dealDamage(15, window.event);
         gainXp(XP_TASK, 'ภารกิจสำเร็จ');
         vibrate(50);
     } else {
         save(); renderTasks(); scheduleTask(t);
+        dealDamage(-15);
         toast('ยกเลิกสถานะสำเร็จ');
     }
 }
@@ -731,11 +1045,12 @@ function renderStatus() {
     $('week').innerHTML = w;
     const r = rankOf(S.level);
     $('info').innerHTML = [
-        ['เลเวล', S.level], ['ระดับ', `<span style="color:${r[2]};font-weight:800">${r[1]}-RANK</span>`], ['ฉายา', r[3]],
+        ['เลเวล', S.level], ['ระดับ', `<span style="color:${r[2]};font-weight:800">${r[1]}-RANK</span>`], ['ฉายา', (S.titleSel && S.ach[S.titleSel]) ? ACH.find(x => x[0] === S.titleSel)[1] : r[3]], ['บอสที่ปราบได้', `${S.gatesDefeated} ตัว`], ['เควสฉุกเฉินที่ทำ', `${S.emgDone} ครั้ง`],
         ['สตรีคปัจจุบัน', `🔥 ${S.streak} วัน`], ['สตรีคสูงสุด', `${S.bestStreak} วัน`],
         ['เควสประจำวันที่สำเร็จ', `${S.totalQuests} ครั้ง`], ['ภารกิจที่สำเร็จ', `${S.totalTasks} ครั้ง`]
     ].map(([a, b]) => `<div class="info-row"><span class="dim">${a}</span><b>${b}</b></div>`).join('');
-    renderNotifStatus();
+    renderNotifStatus(); renderAch();
+    $('sound-sw').classList.toggle('on', !!S.sound);
 }
 function addStat(k) {
     if (S.points <= 0) return;
@@ -764,6 +1079,8 @@ function showPage(p) {
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
     if (p === 'tasks') renderTasks();
     if (p === 'status') renderStatus();
+    if (p === 'gate') renderGate();
+    sfx('tap');
     window.scrollTo(0, 0);
 }
 function openOverlay(id) { const o = $(id); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on'); }
@@ -780,7 +1097,7 @@ window.onAndroidBack = function () {
     if (!$('page-quest').classList.contains('on')) { showPage('quest'); return true; }
     return false;
 };
-window.onAppResume = function () { rolloverQuest(); renderQuest(); renderTasks(); renderStatus(); renderHud(); };
+window.onAppResume = function () { rolloverQuest(); ensureGate(); renderQuest(); renderTasks(); renderStatus(); renderHud(); };
 
 function spawnParticles() {
     for (let i = 0; i < 14; i++) {
@@ -799,7 +1116,14 @@ document.addEventListener('DOMContentLoaded', () => {
     load();
     const firstRun = !localStorage.getItem(KEY);
     spawnParticles();
+    ensureGate();
     renderHud(); renderQuest(); renderTasks(); renderStatus();
+    $('sound-sw').onclick = () => { S.sound = !S.sound; save(); renderStatus(); sfx('tap'); };
+    const intro = $('intro');
+    setTimeout(() => { $('intro-l2').textContent = firstRun ? 'ตรวจพบผู้เล่นใหม่' : 'ยินดีต้อนรับกลับ ผู้เล่น'; }, 650);
+    const endIntro = () => { if (!introActive) return; introActive = false; intro.classList.add('out'); setTimeout(() => intro.remove(), 520); if (!sysOpen && sysQueue.length) nextSystem(); };
+    setTimeout(endIntro, 1500);
+    intro.addEventListener('click', endIntro);
 
     document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showPage(b.dataset.page));
     $('add-task-btn').onclick = () => openTaskSheet(null);
