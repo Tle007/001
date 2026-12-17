@@ -781,6 +781,8 @@ body.has-mini .toast { bottom: 158px; }
         <div class="g-h">▸ หน้าจอและเสียง</div>
         <div class="toggle"><div><b>จอไม่ดับระหว่างเปิดแอป</b><div class="dim" style="font-size:12px">ตอนลงดันเจี้ยนจอจะไม่ดับเสมอ</div></div><div class="sw" id="keep-sw"></div></div>
         <div class="toggle"><b>เสียงประกอบ</b><div class="sw" id="sound-sw"></div></div>
+        <div id="vol-row"><div style="display:flex;justify-content:space-between;font-size:14px"><span>🔈 ระดับเสียงเอฟเฟกต์</span><b class="num" id="vol-val">70%</b></div>
+            <input type="range" class="seek" id="vol" min="0" max="100" step="5" value="70" style="margin-top:8px"></div>
         <div class="toggle"><b>สั่นเมื่อกด</b><div class="sw" id="vib-sw"></div></div>
         <div class="g-h">▸ อื่นๆ</div>
         <button class="btn-ghost" style="width:100%" onclick="closeOverlay('settings-sheet');setTimeout(openQuestSheet,200)">⚙ ตั้งค่าเควสประจำวันและเวลาแจ้งเตือน</button>
@@ -932,7 +934,7 @@ function defaultState() {
         gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
         emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true,
         raidCfg: { min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidsDone: 0, raidMinutes: 0,
-        profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true,
+        profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true, sfxVol: 70,
         body: null, weights: [], food: {}, water: {}, customFoods: [], nClaim: {}, nqDone: 0
     };
 }
@@ -988,7 +990,7 @@ function nextSystem() {
         el.textContent = b.text;
         if (b.pri) el.className = 'pri';
         if (b.danger) el.className = 'danger';
-        el.onclick = () => { $('sys').classList.remove('on'); setTimeout(() => { if (b.fn) b.fn(); nextSystem(); }, 120); };
+        el.onclick = () => { sfx('close'); $('sys').classList.remove('on'); setTimeout(() => { if (b.fn) b.fn(); nextSystem(); }, 120); };
         box.appendChild(el);
     });
     const o = $('sys'); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on');
@@ -997,11 +999,17 @@ function nextSystem() {
 
 // ===================== เสียงประกอบ =====================
 let AC = null;
+let MASTER = null, lastSfx = 0;
+function sfxVolume() { return S && S.sfxVol != null ? S.sfxVol : 70; }
 function sfx(type) {
-    if (!S || !S.sound) return;
+    if (!S || !S.sound || sfxVolume() <= 0) return;
+    if (type === 'tap' && Date.now() - lastSfx < 90) return; // ไม่ซ้อนกับเสียงเฉพาะที่เพิ่งเล่น
+    if (type !== 'tap') lastSfx = Date.now();
     try {
         AC = AC || new (window.AudioContext || window.webkitAudioContext)();
         if (AC.state === 'suspended') AC.resume();
+        if (!MASTER) { MASTER = AC.createGain(); MASTER.connect(AC.destination); }
+        MASTER.gain.value = Math.pow(sfxVolume() / 100, 1.5) * 2.2;
         const t = AC.currentTime;
         const tone = (f, st, dur, vol, wave, f2) => {
             const o = AC.createOscillator(), g = AC.createGain();
@@ -1009,10 +1017,15 @@ function sfx(type) {
             if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + st + dur);
             g.gain.setValueAtTime(0.0001, t + st); g.gain.exponentialRampToValueAtTime(vol, t + st + 0.01);
             g.gain.exponentialRampToValueAtTime(0.0001, t + st + dur);
-            o.connect(g); g.connect(AC.destination); o.start(t + st); o.stop(t + st + dur + 0.03);
+            o.connect(g); g.connect(MASTER); o.start(t + st); o.stop(t + st + dur + 0.03);
         };
         if (type === 'sys') { tone(880, 0, .12, .07); tone(1320, .08, .22, .06); }
-        else if (type === 'tap') tone(700, 0, .05, .035, 'triangle');
+        else if (type === 'tap') { tone(1100, 0, .045, .05, 'triangle'); lastSfx = Date.now(); }
+        else if (type === 'nav') { tone(660, 0, .06, .06, 'triangle'); tone(990, .05, .09, .06, 'triangle'); }
+        else if (type === 'open') { tone(420, 0, .18, .06, 'sine', 1260); tone(1680, .1, .12, .035, 'sine'); }
+        else if (type === 'close') tone(900, 0, .14, .05, 'sine', 330);
+        else if (type === 'toggle') { tone(1320, 0, .05, .05, 'square'); tone(1760, .04, .05, .03, 'square'); }
+        else if (type === 'preview') { tone(880, 0, .12, .07); tone(1320, .08, .22, .06); }
         else if (type === 'hit') tone(200, 0, .14, .1, 'square', 70);
         else if (type === 'crit') { tone(240, 0, .25, .12, 'sawtooth', 50); tone(1400, 0, .12, .04, 'square', 500); }
         else if (type === 'lvup') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .08, .3, .08, 'triangle'));
@@ -1850,6 +1863,8 @@ function renderSettings() {
     $('swatches').innerHTML = Object.keys(THEMES).map(k => `<button class="${draftTheme === k ? 'on' : ''}" onclick="draftTheme='${k}';applyTheme('${k}');renderSettings()"><i style="background:rgb(${THEMES[k][1]});box-shadow:0 0 12px rgb(${THEMES[k][1]})"></i>${THEMES[k][0]}</button>`).join('');
     $('keep-sw').classList.toggle('on', !!S.keepOn);
     $('sound-sw').classList.toggle('on', !!S.sound);
+    $('vol-row').style.opacity = S.sound ? 1 : .4;
+    $('vol').value = sfxVolume(); $('vol').style.setProperty('--p', sfxVolume() + '%'); $('vol-val').textContent = sfxVolume() + '%';
     $('vib-sw').classList.toggle('on', S.vib !== false);
 }
 function saveSettings() {
@@ -2545,14 +2560,15 @@ function showPage(p) {
     if (p === 'tasks') renderTasks();
     if (p === 'status') renderStatus();
     if (p === 'gate') { renderGate(); renderRaidStat(); }
+    sfx('nav');
     if (p === 'music') renderMusic();
     if (p === 'food') renderFood();
     updateMini();
     sfx('tap');
     window.scrollTo(0, 0);
 }
-function openOverlay(id) { const o = $(id); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on'); }
-function closeOverlay(id) { $(id).classList.remove('on'); }
+function openOverlay(id) { const o = $(id); o.classList.remove('on'); void o.offsetWidth; o.classList.add('on'); sfx('open'); }
+function closeOverlay(id) { const o = $(id); if (o.classList.contains('on')) sfx('close'); o.classList.remove('on'); }
 
 // ปุ่มย้อนกลับของโทรศัพท์: ปิดหน้าต่างที่เปิดอยู่ก่อน
 window.onAndroidBack = function () {
@@ -2587,6 +2603,12 @@ document.addEventListener('DOMContentLoaded', () => {
     spawnParticles();
     ensureGate();
     renderHud(); renderQuest(); renderTasks(); renderStatus();
+    // เสียงกดปุ่มทุกปุ่ม (ปุ่มที่มีเสียงเฉพาะอยู่แล้วจะไม่ซ้อน)
+    document.addEventListener('click', e => {
+        const b = e.target.closest('button, .sw, .song .tt, .pick-row, .t-body');
+        if (!b || b.closest('.nav')) return;
+        setTimeout(() => sfx(b.classList.contains('sw') ? 'toggle' : 'tap'), 0);
+    }, true);
     loadMusic(); renderMusic();
     $('b-play').onclick = togglePlay; $('mini-play').onclick = togglePlay;
     $('b-next').onclick = () => { if (hasAndroid && MS.active) { Android.musicNext(); setTimeout(pullState, 300); } };
@@ -2606,6 +2628,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(() => { if (MS.active && (MS.playing || $('page-music').classList.contains('on'))) pullState(); }, 700);
     pullState();
     $('sound-sw').onclick = () => { S.sound = !S.sound; save(); renderSettings(); sfx('tap'); };
+    $('vol').addEventListener('input', e => { S.sfxVol = +e.target.value; $('vol-val').textContent = S.sfxVol + '%'; e.target.style.setProperty('--p', S.sfxVol + '%'); });
+    $('vol').addEventListener('change', () => { if (!S.sound && S.sfxVol > 0) S.sound = true; save(); renderSettings(); sfx('preview'); });
     $('vib-sw').onclick = () => { S.vib = S.vib === false; save(); renderSettings(); vibrate(40); };
     $('keep-sw').onclick = () => { S.keepOn = !S.keepOn; save(); keepScreen(S.keepOn); renderSettings(); toast(S.keepOn ? 'จอจะไม่ดับระหว่างเปิดแอป' : 'จอดับตามปกติ'); };
     $('gear-btn').onclick = openSettings;
