@@ -19,14 +19,18 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    static final int REQ_SONGS = 11, REQ_FOLDER = 12;
+    static final int REQ_SONGS = 11, REQ_FOLDER = 12, REQ_FILE = 13;
     private WebView web;
+    private ValueCallback<Uri[]> fileCb;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +45,19 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(i, "เลือกรูปโปรไฟล์"), REQ_FILE); }
+                catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(this), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
@@ -59,6 +76,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_FILE) {
+            if (fileCb != null) {
+                Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
+                fileCb.onReceiveValue(u == null ? null : new Uri[]{u});
+                fileCb = null;
+            }
+            return;
+        }
         if (res != RESULT_OK || data == null) return;
         if (req == REQ_SONGS) {
             List<Uri> uris = new ArrayList<>();
@@ -255,6 +280,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void releaseSong(String uri) {
             try { act.getContentResolver().releasePersistableUriPermission(Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            act.runOnUiThread(() -> {
+                if (on) act.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else act.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
         }
 
         @JavascriptInterface

@@ -9,9 +9,10 @@
     --bg: #05070f;
     --panel: rgba(8, 20, 42, .82);
     --panel2: rgba(14, 32, 64, .7);
-    --line: #2b7fff;
-    --glow: #3ea6ff;
-    --cyan: #7dd3fc;
+    --g1: 62, 166, 255; --g2: 43, 127, 255; --g3: 125, 211, 252; --g4: 186, 230, 253; --g5: 29, 78, 216;
+    --line: rgb(var(--g2));
+    --glow: rgb(var(--g1));
+    --cyan: rgb(var(--g3));
     --text: #e6f1ff;
     --dim: #8aa4c8;
     --gold: #fbbf24;
@@ -30,28 +31,28 @@ button:active { transform: scale(.95); }
 /* พื้นหลังแบบตารางเรืองแสง */
 .bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-        radial-gradient(ellipse at 50% -10%, rgba(43, 127, 255, .28), transparent 60%),
+        radial-gradient(ellipse at 50% -10%, rgba(var(--g2), .28), transparent 60%),
         radial-gradient(ellipse at 100% 100%, rgba(124, 58, 237, .14), transparent 55%),
-        linear-gradient(rgba(62, 166, 255, .05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(62, 166, 255, .05) 1px, transparent 1px);
+        linear-gradient(rgba(var(--g1), .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--g1), .05) 1px, transparent 1px);
     background-size: auto, auto, 28px 28px, 28px 28px; }
 .particle { position: fixed; width: 3px; height: 3px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--glow);
     opacity: 0; pointer-events: none; z-index: -1; animation: floatUp linear infinite; }
 @keyframes floatUp { 0% { opacity: 0; transform: translateY(0) } 15% { opacity: .8 } 100% { opacity: 0; transform: translateY(-70vh) } }
 
 /* หน้าต่างระบบ */
-.panel { position: relative; background: var(--panel); border: 1px solid rgba(62, 166, 255, .55); border-radius: 6px;
-    box-shadow: 0 0 0 1px rgba(62, 166, 255, .08) inset, 0 0 18px rgba(43, 127, 255, .25), 0 0 2px rgba(125, 211, 252, .6) inset;
+.panel { position: relative; background: var(--panel); border: 1px solid rgba(var(--g1), .55); border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(var(--g1), .08) inset, 0 0 18px rgba(var(--g2), .25), 0 0 2px rgba(var(--g3), .6) inset;
     padding: 16px; backdrop-filter: blur(6px); }
 .panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--cyan); pointer-events: none; }
 .panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
 .panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
 .sys-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 12px; padding: 6px 10px;
-    border: 1px solid rgba(125, 211, 252, .6); border-radius: 4px; background: rgba(43, 127, 255, .12);
+    border: 1px solid rgba(var(--g3), .6); border-radius: 4px; background: rgba(var(--g2), .12);
     font-weight: 800; letter-spacing: 1px; color: #fff; text-shadow: 0 0 8px var(--glow); font-size: 16px; }
 .sys-title .ic { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; display: inline-flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 900; letter-spacing: 0; box-shadow: 0 0 8px var(--glow); }
-.glow-text { color: #fff; text-shadow: 0 0 10px var(--glow), 0 0 22px rgba(62, 166, 255, .5); }
+.glow-text { color: #fff; text-shadow: 0 0 10px var(--glow), 0 0 22px rgba(var(--g1), .5); }
 .dim { color: var(--dim); }
 .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 0; }
 .stack > * + * { margin-top: 12px; }
@@ -61,30 +62,30 @@ button:active { transform: scale(.95); }
 }
 .hud-inner { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
 .lv-badge { width: 64px; height: 64px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    border: 1.5px solid var(--glow); border-radius: 6px; background: rgba(43, 127, 255, .14); box-shadow: 0 0 14px rgba(62, 166, 255, .45); }
+    border: 1.5px solid var(--glow); border-radius: 6px; background: rgba(var(--g2), .14); box-shadow: 0 0 14px rgba(var(--g1), .45); }
 .lv-badge small { font-size: 10px; letter-spacing: 2px; color: var(--cyan); font-weight: 700; }
 .lv-badge b { font-size: 26px; line-height: 1; }
 .hud-mid { flex: 1; min-width: 0; }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rank { font-weight: 900; font-size: 13px; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; letter-spacing: 1px; }
 .title-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar { height: 8px; border-radius: 99px; background: rgba(125, 211, 252, .12); overflow: hidden; border: 1px solid rgba(62, 166, 255, .3); margin-top: 6px; }
-.bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #1d4ed8, var(--glow), #bae6fd);
+.bar { height: 8px; border-radius: 99px; background: rgba(var(--g3), .12); overflow: hidden; border: 1px solid rgba(var(--g1), .3); margin-top: 6px; }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--g5)), var(--glow), rgb(var(--g4)));
     box-shadow: 0 0 10px var(--glow); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
 .xp-text { font-size: 11px; margin-top: 3px; }
 .streak { font-weight: 800; font-size: 13px; color: var(--gold); text-shadow: 0 0 8px rgba(251, 191, 36, .6); white-space: nowrap; }
 
 /* เควสประจำวัน */
 .q-goal { text-align: center; font-size: 13px; margin-bottom: 12px; color: var(--cyan); }
-.q-item { padding: 10px 0; border-top: 1px dashed rgba(62, 166, 255, .25); }
+.q-item { padding: 10px 0; border-top: 1px dashed rgba(var(--g1), .25); }
 .q-item:first-of-type { border-top: none; }
 .q-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .q-name { font-weight: 700; font-size: 17px; }
 .q-count { font-weight: 800; font-size: 18px; }
 .q-count.done { color: var(--green); text-shadow: 0 0 8px rgba(52, 211, 153, .6); }
 .q-btns { display: flex; gap: 6px; margin-top: 8px; }
-.q-btns button { flex: 1; padding: 10px 0; border-radius: 4px; font-weight: 800; font-size: 15px; border: 1px solid rgba(62, 166, 255, .5);
-    background: rgba(43, 127, 255, .12); color: #fff; }
+.q-btns button { flex: 1; padding: 10px 0; border-radius: 4px; font-weight: 800; font-size: 15px; border: 1px solid rgba(var(--g1), .5);
+    background: rgba(var(--g2), .12); color: #fff; }
 .q-btns button.minus { flex: .6; color: var(--dim); }
 .q-btns button.full { flex: .9; background: rgba(52, 211, 153, .14); border-color: rgba(52, 211, 153, .55); color: var(--green); }
 .q-check { width: 22px; height: 22px; border-radius: 3px; border: 1.5px solid var(--dim); display: inline-flex; align-items: center; justify-content: center;
@@ -100,11 +101,11 @@ button:active { transform: scale(.95); }
 
 /* ภารกิจ */
 .btn-main { width: 100%; padding: 14px; border-radius: 6px; font-weight: 800; font-size: 16px; letter-spacing: 1px; color: #fff;
-    background: linear-gradient(180deg, rgba(62, 166, 255, .35), rgba(29, 78, 216, .35)); border: 1px solid var(--glow);
-    box-shadow: 0 0 16px rgba(62, 166, 255, .35); text-shadow: 0 0 8px var(--glow); }
-.btn-ghost { padding: 9px 12px; border-radius: 4px; font-weight: 700; font-size: 13px; color: var(--cyan); border: 1px solid rgba(62, 166, 255, .45); background: rgba(43, 127, 255, .08); }
+    background: linear-gradient(180deg, rgba(var(--g1), .35), rgba(var(--g5), .35)); border: 1px solid var(--glow);
+    box-shadow: 0 0 16px rgba(var(--g1), .35); text-shadow: 0 0 8px var(--glow); }
+.btn-ghost { padding: 9px 12px; border-radius: 4px; font-weight: 700; font-size: 13px; color: var(--cyan); border: 1px solid rgba(var(--g1), .45); background: rgba(var(--g2), .08); }
 .sec-label { font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--cyan); margin: 18px 2px 8px; }
-.task { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; border: 1px solid rgba(62, 166, 255, .3);
+.task { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; border: 1px solid rgba(var(--g1), .3);
     background: var(--panel2); margin-bottom: 8px; }
 .task.overdue { border-color: rgba(255, 77, 109, .6); box-shadow: 0 0 10px rgba(255, 77, 109, .2); }
 .task.done { opacity: .55; }
@@ -121,7 +122,7 @@ button:active { transform: scale(.95); }
 
 /* สถานะ */
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
-.stat { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid rgba(62, 166, 255, .25); border-radius: 4px; background: rgba(43, 127, 255, .06); }
+.stat { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid rgba(var(--g1), .25); border-radius: 4px; background: rgba(var(--g2), .06); }
 .stat .lbl { display: flex; flex-direction: column; line-height: 1.25; }
 .stat .lbl em { font-style: normal; font-weight: 800; font-size: 14px; color: var(--cyan); letter-spacing: 1px; }
 .stat .lbl span { font-size: 12px; color: var(--dim); }
@@ -130,17 +131,17 @@ button:active { transform: scale(.95); }
 .has-points .stat .plus { display: inline-flex; align-items: center; justify-content: center; }
 .points { text-align: center; margin-bottom: 10px; font-size: 14px; }
 .points b { color: var(--gold); font-size: 18px; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }
-.info-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed rgba(62, 166, 255, .2); font-size: 14px; }
+.info-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed rgba(var(--g1), .2); font-size: 14px; }
 .info-row:last-child { border-bottom: none; }
 .week { display: flex; justify-content: space-between; gap: 4px; margin-top: 6px; }
 .week div { flex: 1; text-align: center; font-size: 11px; color: var(--dim); }
-.week i { display: block; height: 30px; margin-top: 4px; border-radius: 3px; border: 1px solid rgba(62, 166, 255, .3); font-style: normal; line-height: 28px; font-size: 14px; }
+.week i { display: block; height: 30px; margin-top: 4px; border-radius: 3px; border: 1px solid rgba(var(--g1), .3); font-style: normal; line-height: 28px; font-size: 14px; }
 .week i.ok { background: rgba(52, 211, 153, .2); border-color: var(--green); color: var(--green); }
 .week i.fail { background: rgba(255, 77, 109, .12); border-color: rgba(255, 77, 109, .5); color: var(--red); }
-.week i.today { border-color: var(--glow); box-shadow: 0 0 8px rgba(62, 166, 255, .5); }
+.week i.today { border-color: var(--glow); box-shadow: 0 0 8px rgba(var(--g1), .5); }
 
 /* เมนูด้านล่าง */
-.nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(5, 9, 20, .96); border-top: 1px solid rgba(62, 166, 255, .35);
+.nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(5, 9, 20, .96); border-top: 1px solid rgba(var(--g1), .35);
     box-shadow: 0 -6px 20px rgba(0, 0, 0, .5); padding-bottom: env(safe-area-inset-bottom); }
 .nav-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
 .nav button { padding: 10px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--dim); font-size: 12px; font-weight: 700; }
@@ -152,7 +153,7 @@ button:active { transform: scale(.95); }
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
 
 /* หน้าต่างเด้ง (ระบบ) */
-.overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 4, 14, .72); }
+.overlay { position: fixed; inset: 0; z-index: 58; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 4, 14, .72); }
 .overlay.on { display: flex; animation: fadeIn .2s ease-out; }
 .overlay.sheet { align-items: flex-end; padding: 0; }
 .overlay .panel { width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; }
@@ -165,27 +166,27 @@ button:active { transform: scale(.95); }
 .sys-msg { text-align: center; font-size: 16px; line-height: 1.6; }
 .sys-msg .em { color: var(--cyan); font-weight: 800; }
 .sys-btns { display: flex; gap: 10px; margin-top: 18px; }
-.sys-btns button { flex: 1; padding: 12px; border-radius: 4px; font-weight: 800; border: 1px solid rgba(62, 166, 255, .5); background: rgba(43, 127, 255, .1); }
-.sys-btns button.pri { background: rgba(62, 166, 255, .3); border-color: var(--glow); color: #fff; box-shadow: 0 0 12px rgba(62, 166, 255, .35); }
+.sys-btns button { flex: 1; padding: 12px; border-radius: 4px; font-weight: 800; border: 1px solid rgba(var(--g1), .5); background: rgba(var(--g2), .1); }
+.sys-btns button.pri { background: rgba(var(--g1), .3); border-color: var(--glow); color: #fff; box-shadow: 0 0 12px rgba(var(--g1), .35); }
 .sys-btns button.danger { background: rgba(255, 77, 109, .2); border-color: var(--red); color: #ffd1da; }
 
 /* ฟอร์ม */
 .field { margin-top: 12px; }
 .field label { display: block; font-size: 13px; color: var(--cyan); font-weight: 700; margin-bottom: 5px; letter-spacing: .5px; }
-.inp { width: 100%; padding: 12px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .45); background: rgba(2, 8, 20, .8); color: #fff;
+.inp { width: 100%; padding: 12px; border-radius: 4px; border: 1px solid rgba(var(--g1), .45); background: rgba(2, 8, 20, .8); color: #fff;
     font: inherit; font-size: 16px; outline: none; color-scheme: dark; }
-.inp:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(62, 166, 255, .4); }
+.inp:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(var(--g1), .4); }
 .row2 { display: flex; gap: 10px; }
 .row2 > * { flex: 1; min-width: 0; }
 .seg { display: flex; gap: 6px; }
-.seg button { flex: 1; padding: 10px 4px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .35); color: var(--dim); font-weight: 700; font-size: 14px; }
-.seg button.on { border-color: var(--glow); background: rgba(62, 166, 255, .22); color: #fff; box-shadow: 0 0 10px rgba(62, 166, 255, .35); }
+.seg button { flex: 1; padding: 10px 4px; border-radius: 4px; border: 1px solid rgba(var(--g1), .35); color: var(--dim); font-weight: 700; font-size: 14px; }
+.seg button.on { border-color: var(--glow); background: rgba(var(--g1), .22); color: #fff; box-shadow: 0 0 10px rgba(var(--g1), .35); }
 .quick-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.quick-times button { padding: 7px 10px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .35); font-size: 13px; color: var(--cyan); font-weight: 700; }
+.quick-times button { padding: 7px 10px; border-radius: 4px; border: 1px solid rgba(var(--g1), .35); font-size: 13px; color: var(--cyan); font-weight: 700; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
 .sw { width: 48px; height: 28px; border-radius: 99px; background: rgba(138, 164, 200, .25); position: relative; flex-shrink: 0; transition: background .2s; }
 .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #cbd5e1; transition: transform .2s; }
-.sw.on { background: var(--glow); box-shadow: 0 0 10px rgba(62, 166, 255, .6); }
+.sw.on { background: var(--glow); box-shadow: 0 0 10px rgba(var(--g1), .6); }
 .sw.on::after { transform: translateX(20px); background: #fff; }
 .edit-item { display: grid; grid-template-columns: 1fr 74px 64px 30px; gap: 6px; margin-top: 6px; align-items: center; }
 .edit-item .inp { padding: 9px 8px; font-size: 14px; }
@@ -202,18 +203,18 @@ button:active { transform: scale(.95); }
 .pop { animation: pop .35s cubic-bezier(.2, .9, .3, 1.5); }
 @keyframes pop { 0% { transform: scale(.7) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
 .flash { animation: flash .5s ease-out; }
-@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(125, 211, 252, .8) } 100% { box-shadow: 0 0 0 16px rgba(125, 211, 252, 0) } }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(var(--g3), .8) } 100% { box-shadow: 0 0 0 16px rgba(var(--g3), 0) } }
 .toast { position: fixed; left: 50%; bottom: 104px; transform: translate(-50%, 20px); z-index: 70; opacity: 0; pointer-events: none;
-    padding: 10px 16px; border-radius: 4px; background: rgba(8, 20, 42, .96); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(62, 166, 255, .45);
+    padding: 10px 16px; border-radius: 4px; background: rgba(8, 20, 42, .96); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(var(--g1), .45);
     font-weight: 700; font-size: 14px; white-space: nowrap; transition: opacity .25s, transform .25s cubic-bezier(.2, .9, .3, 1.2); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 /* ===== ของใหม่: เอฟเฟกต์ ===== */
 .sys-title { overflow: hidden; position: relative; }
 .sys-title::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
-    background: linear-gradient(90deg, transparent, rgba(186, 230, 253, .35), transparent); animation: shine 4s ease-in-out infinite; }
+    background: linear-gradient(90deg, transparent, rgba(var(--g4), .35), transparent); animation: shine 4s ease-in-out infinite; }
 @keyframes shine { 0%, 60% { left: -60% } 100% { left: 130% } }
 .lv-badge { animation: aura 2.6s ease-in-out infinite; }
-@keyframes aura { 0%, 100% { box-shadow: 0 0 10px rgba(62, 166, 255, .35) } 50% { box-shadow: 0 0 22px rgba(62, 166, 255, .8), 0 0 40px rgba(62, 166, 255, .25) } }
+@keyframes aura { 0%, 100% { box-shadow: 0 0 10px rgba(var(--g1), .35) } 50% { box-shadow: 0 0 22px rgba(var(--g1), .8), 0 0 40px rgba(var(--g1), .25) } }
 .bar > i { position: relative; overflow: hidden; }
 .bar > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
     transform: translateX(-100%); animation: barShine 2.4s ease-in-out infinite; }
@@ -229,7 +230,7 @@ button:active { transform: scale(.95); }
 .intro { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .intro.out { animation: introOut .5s ease-in forwards; }
 @keyframes introOut { to { opacity: 0; visibility: hidden } }
-.intro .emb { width: 96px; height: 96px; border: 2px solid var(--glow); transform: rotate(45deg); box-shadow: 0 0 30px var(--glow), inset 0 0 24px rgba(62, 166, 255, .5);
+.intro .emb { width: 96px; height: 96px; border: 2px solid var(--glow); transform: rotate(45deg); box-shadow: 0 0 30px var(--glow), inset 0 0 24px rgba(var(--g1), .5);
     animation: embIn 1s cubic-bezier(.2, .9, .3, 1.3); display: flex; align-items: center; justify-content: center; }
 .intro .emb b { transform: rotate(-45deg); font-size: 40px; color: #fff; text-shadow: 0 0 16px var(--glow); }
 @keyframes embIn { from { transform: rotate(225deg) scale(.2); opacity: 0 } to { transform: rotate(45deg) scale(1); opacity: 1 } }
@@ -242,7 +243,7 @@ button:active { transform: scale(.95); }
 /* ดันเจี้ยน */
 .gate-art { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
 .gate-art .portal { position: absolute; width: 190px; height: 190px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(124, 58, 237, .35), rgba(43, 127, 255, .15) 55%, transparent 70%); animation: portal 6s linear infinite; }
+    background: radial-gradient(circle, rgba(124, 58, 237, .35), rgba(var(--g2), .15) 55%, transparent 70%); animation: portal 6s linear infinite; }
 .gate-art .portal::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 2px dashed rgba(167, 139, 250, .55); }
 @keyframes portal { to { transform: rotate(360deg) } }
 .gate-art svg { position: relative; width: 170px; height: 170px; filter: drop-shadow(0 0 14px var(--boss, #a78bfa)); animation: bob 3s ease-in-out infinite; }
@@ -256,7 +257,7 @@ button:active { transform: scale(.95); }
 .hp > i { display: block; height: 100%; background: linear-gradient(90deg, #9f1239, #ff4d6d, #fda4af); box-shadow: 0 0 12px rgba(255, 77, 109, .8); transition: width .5s ease-out; }
 .hp span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-shadow: 0 1px 2px #000; }
 .dmg-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; font-size: 13px; }
-.dmg-guide div { padding: 8px; border: 1px solid rgba(62, 166, 255, .25); border-radius: 4px; background: rgba(43, 127, 255, .06); }
+.dmg-guide div { padding: 8px; border: 1px solid rgba(var(--g1), .25); border-radius: 4px; background: rgba(var(--g2), .06); }
 .dmg-guide b { color: #ff8fa3; }
 .trophies { display: flex; flex-wrap: wrap; gap: 6px; }
 .trophies span { padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(167, 139, 250, .5); background: rgba(124, 58, 237, .12); font-size: 13px; font-weight: 700; }
@@ -271,7 +272,7 @@ button:active { transform: scale(.95); }
 
 /* ฉายา */
 .ach { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ach div { padding: 10px; border-radius: 4px; border: 1px solid rgba(62, 166, 255, .2); background: rgba(43, 127, 255, .04); opacity: .45; }
+.ach div { padding: 10px; border-radius: 4px; border: 1px solid rgba(var(--g1), .2); background: rgba(var(--g2), .04); opacity: .45; }
 .ach div.on { opacity: 1; border-color: rgba(251, 191, 36, .6); background: rgba(251, 191, 36, .07); }
 .ach div.sel { box-shadow: 0 0 12px rgba(251, 191, 36, .5); border-color: var(--gold); }
 .ach b { display: block; font-size: 14px; }
@@ -285,9 +286,9 @@ button:active { transform: scale(.95); }
 
 /* ===== คู่มือท่าฝึก ===== */
 .how-btn { margin-left: 8px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--cyan);
-    border: 1px solid rgba(125, 211, 252, .5); background: rgba(43, 127, 255, .1); vertical-align: 2px; }
-.guide-fig { position: relative; border: 1px solid rgba(62, 166, 255, .35); border-radius: 6px; margin-bottom: 12px; overflow: hidden;
-    background: radial-gradient(ellipse at 50% 60%, rgba(43, 127, 255, .22), rgba(2, 8, 20, .9) 70%); }
+    border: 1px solid rgba(var(--g3), .5); background: rgba(var(--g2), .1); vertical-align: 2px; }
+.guide-fig { position: relative; border: 1px solid rgba(var(--g1), .35); border-radius: 6px; margin-bottom: 12px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, rgba(var(--g2), .22), rgba(2, 8, 20, .9) 70%); }
 .guide-fig svg { display: block; width: 100%; height: 190px; }
 .guide-fig .tag { position: absolute; top: 8px; left: 10px; font-size: 11px; letter-spacing: 2px; color: var(--cyan); font-weight: 800; }
 .guide-emoji { font-size: 84px; text-align: center; padding: 34px 0; filter: drop-shadow(0 0 14px var(--glow)); }
@@ -295,13 +296,13 @@ button:active { transform: scale(.95); }
 .g-muscle span { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #fde68a; border: 1px solid rgba(251, 191, 36, .5); background: rgba(251, 191, 36, .08); }
 .g-h { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: var(--cyan); margin: 14px 0 6px; }
 .g-steps { counter-reset: st; list-style: none; }
-.g-steps li { counter-increment: st; position: relative; padding: 8px 0 8px 38px; font-size: 15px; line-height: 1.5; border-bottom: 1px dashed rgba(62, 166, 255, .18); }
+.g-steps li { counter-increment: st; position: relative; padding: 8px 0 8px 38px; font-size: 15px; line-height: 1.5; border-bottom: 1px dashed rgba(var(--g1), .18); }
 .g-steps li::before { content: counter(st); position: absolute; left: 0; top: 8px; width: 26px; height: 26px; border-radius: 4px; border: 1px solid var(--glow);
-    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #fff; box-shadow: 0 0 8px rgba(62, 166, 255, .5); }
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #fff; box-shadow: 0 0 8px rgba(var(--g1), .5); }
 .g-warn li { list-style: none; padding: 5px 0 5px 22px; position: relative; font-size: 14px; color: #ffc2cd; line-height: 1.5; }
 .g-warn li::before { content: "✕"; position: absolute; left: 2px; color: var(--red); font-weight: 900; }
 .g-var { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.g-var div { padding: 10px; border-radius: 4px; font-size: 13px; line-height: 1.45; border: 1px solid rgba(62, 166, 255, .3); background: rgba(43, 127, 255, .06); }
+.g-var div { padding: 10px; border-radius: 4px; font-size: 13px; line-height: 1.45; border: 1px solid rgba(var(--g1), .3); background: rgba(var(--g2), .06); }
 .g-var b { display: block; font-size: 12px; margin-bottom: 3px; }
 .g-safe { margin-top: 14px; font-size: 12px; color: var(--dim); text-align: center; line-height: 1.5; }
 
@@ -317,7 +318,7 @@ button:active { transform: scale(.95); }
 .eq.on i:nth-child(6) { animation-delay: -.7s; animation-duration: .75s } .eq.on i:nth-child(7) { animation-delay: -.2s; animation-duration: .95s }
 @keyframes eqb { 0%, 100% { height: 6px } 50% { height: 32px } }
 .seek { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 99px; outline: none; margin-top: 10px;
-    background: linear-gradient(90deg, var(--glow) var(--p, 0%), rgba(125, 211, 252, .15) var(--p, 0%)); }
+    background: linear-gradient(90deg, var(--glow) var(--p, 0%), rgba(var(--g3), .15) var(--p, 0%)); }
 .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px var(--glow); }
 .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 4px; }
 .ctrls { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
@@ -325,18 +326,18 @@ button:active { transform: scale(.95); }
 .ctrls button svg { width: 24px; height: 24px; }
 .ctrls button.mode.on { color: var(--cyan); text-shadow: 0 0 8px var(--glow); filter: drop-shadow(0 0 6px var(--glow)); }
 .ctrls button.skip { color: #fff; }
-.ctrls button.big { width: 70px; height: 70px; color: #fff; border: 2px solid var(--glow); background: rgba(62, 166, 255, .2); box-shadow: 0 0 20px rgba(62, 166, 255, .5); }
+.ctrls button.big { width: 70px; height: 70px; color: #fff; border: 2px solid var(--glow); background: rgba(var(--g1), .2); box-shadow: 0 0 20px rgba(var(--g1), .5); }
 .ctrls button.big svg { width: 32px; height: 32px; }
 .rep1 { position: relative; } .rep1::after { content: "1"; position: absolute; font-size: 10px; font-weight: 900; right: 9px; top: 8px; }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chips button { flex-shrink: 0; padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 700; border: 1px solid rgba(62, 166, 255, .35); color: var(--dim); white-space: nowrap; }
-.chips button.on { color: #fff; border-color: var(--glow); background: rgba(62, 166, 255, .22); box-shadow: 0 0 10px rgba(62, 166, 255, .35); }
+.chips button { flex-shrink: 0; padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 700; border: 1px solid rgba(var(--g1), .35); color: var(--dim); white-space: nowrap; }
+.chips button.on { color: #fff; border-color: var(--glow); background: rgba(var(--g1), .22); box-shadow: 0 0 10px rgba(var(--g1), .35); }
 .chips button.add { color: var(--gold); border-color: rgba(251, 191, 36, .5); }
 .tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .tools button { flex: 1; min-width: 30%; }
-.song { display: flex; align-items: center; gap: 10px; padding: 11px 6px 11px 10px; border-radius: 6px; border: 1px solid rgba(62, 166, 255, .2); background: var(--panel2); margin-bottom: 6px; }
-.song.cur { border-color: var(--glow); box-shadow: 0 0 12px rgba(62, 166, 255, .35); }
+.song { display: flex; align-items: center; gap: 10px; padding: 11px 6px 11px 10px; border-radius: 6px; border: 1px solid rgba(var(--g1), .2); background: var(--panel2); margin-bottom: 6px; }
+.song.cur { border-color: var(--glow); box-shadow: 0 0 12px rgba(var(--g1), .35); }
 .song .no { width: 24px; text-align: center; color: var(--dim); font-size: 13px; flex-shrink: 0; }
 .song.cur .no { color: var(--cyan); }
 .song .tt { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -344,7 +345,7 @@ button:active { transform: scale(.95); }
 .song .mv { width: 30px; height: 30px; color: var(--dim); font-size: 14px; flex-shrink: 0; }
 .song .more { width: 34px; height: 34px; color: var(--dim); font-size: 20px; flex-shrink: 0; }
 .mini { position: fixed; left: 8px; right: 8px; bottom: 70px; z-index: 29; display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 12px;
-    border-radius: 8px; background: rgba(8, 20, 42, .97); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(62, 166, 255, .35); max-width: 544px; margin: 0 auto; }
+    border-radius: 8px; background: rgba(8, 20, 42, .97); border: 1px solid var(--glow); box-shadow: 0 0 16px rgba(var(--g1), .35); max-width: 544px; margin: 0 auto; }
 .mini.on { display: flex; animation: pageIn .3s ease-out; }
 .mini .tt { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini button { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
@@ -353,11 +354,72 @@ button:active { transform: scale(.95); }
 @keyframes eqs { 0%, 100% { height: 4px } 50% { height: 18px } }
 body.has-mini { padding-bottom: 150px; }
 body.has-mini .toast { bottom: 158px; }
-.act-list button { display: block; width: 100%; text-align: left; padding: 14px 12px; border-bottom: 1px solid rgba(62, 166, 255, .15); font-size: 16px; font-weight: 600; }
+.act-list button { display: block; width: 100%; text-align: left; padding: 14px 12px; border-bottom: 1px solid rgba(var(--g1), .15); font-size: 16px; font-weight: 600; }
 .act-list button.danger { color: #ff8fa3; }
-.pick-row { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid rgba(62, 166, 255, .15); font-size: 15px; }
+.pick-row { display: flex; align-items: center; gap: 10px; padding: 11px 4px; border-bottom: 1px solid rgba(var(--g1), .15); font-size: 15px; }
 .pick-row .q-check { flex-shrink: 0; margin: 0; }
 .pick-row span:last-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== โหมดลงดันเจี้ยน ===== */
+.raid-start { width: 100%; padding: 16px; border-radius: 6px; font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #fff;
+    border: 1.5px solid #ff4d6d; background: linear-gradient(180deg, rgba(255, 77, 109, .35), rgba(159, 18, 57, .35));
+    box-shadow: 0 0 20px rgba(255, 77, 109, .4); text-shadow: 0 0 10px #ff4d6d; animation: raidPulse 2.4s ease-in-out infinite; }
+@keyframes raidPulse { 0%, 100% { box-shadow: 0 0 14px rgba(255, 77, 109, .3) } 50% { box-shadow: 0 0 28px rgba(255, 77, 109, .65) } }
+.chipset { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipset button { padding: 10px 14px; border-radius: 4px; border: 1px solid rgba(var(--g1), .35); color: var(--dim); font-weight: 700; font-size: 14px; }
+.chipset button.on { border-color: var(--glow); background: rgba(var(--g1), .22); color: #fff; box-shadow: 0 0 10px rgba(var(--g1), .35); }
+.raid { position: fixed; inset: 0; z-index: 55; background: var(--bg); display: none; flex-direction: column; padding: 12px 16px 18px; overflow: hidden; }
+.raid.on { display: flex; animation: fadeIn .3s; }
+.raid .bg-fx { position: absolute; }
+.r-top { display: flex; align-items: center; gap: 10px; }
+.r-top svg { width: 64px; height: 64px; flex-shrink: 0; }
+.r-top.hit svg { animation: hit .35s; }
+.r-boss { flex: 1; min-width: 0; }
+.r-boss b { font-size: 16px; }
+.segs { display: flex; gap: 3px; margin-top: 6px; }
+.segs i { flex: 1; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #9f1239, #ff4d6d); box-shadow: 0 0 6px rgba(255, 77, 109, .6); transition: opacity .4s, transform .4s; }
+.segs i.gone { opacity: .12; box-shadow: none; transform: scaleY(.5); }
+.r-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
+.r-phase { font-size: 14px; font-weight: 900; letter-spacing: 3px; padding: 4px 14px; border-radius: 4px; border: 1px solid currentColor; }
+.r-phase.work { color: #ff6b81; text-shadow: 0 0 10px #ff4d6d; }
+.r-phase.rest { color: var(--green); }
+.r-phase.prep { color: var(--gold); }
+.r-move { font-size: 26px; font-weight: 900; margin-top: 8px; }
+.r-fig { width: 100%; max-width: 330px; }
+.r-fig svg { width: 100%; height: 150px; display: block; }
+.ring { position: relative; width: 150px; height: 150px; margin-top: 4px; }
+.ring svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 10; }
+.ring .bg { stroke: rgba(var(--g1), .15); }
+.ring .fg { stroke: var(--glow); stroke-linecap: round; filter: drop-shadow(0 0 6px var(--glow)); transition: stroke-dashoffset .25s linear; }
+.ring.work .fg { stroke: #ff4d6d; filter: drop-shadow(0 0 6px #ff4d6d); }
+.ring.rest .fg { stroke: var(--green); filter: drop-shadow(0 0 6px var(--green)); }
+.ring .sec { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 50px; font-weight: 900; }
+.ring .sec.tick { animation: pop .35s; }
+.r-next { font-size: 14px; color: var(--dim); margin-top: 8px; min-height: 20px; }
+.r-next b { color: var(--cyan); }
+.r-prog { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.r-ctrl { display: flex; gap: 10px; }
+.r-ctrl button { flex: 1; padding: 14px 0; border-radius: 6px; font-weight: 800; font-size: 15px; border: 1px solid rgba(var(--g1), .45); background: rgba(var(--g2), .1); }
+.r-ctrl button.main { flex: 1.4; background: rgba(var(--g1), .28); border-color: var(--glow); color: #fff; box-shadow: 0 0 12px rgba(var(--g1), .35); }
+.r-ctrl button.quit { color: #ff8fa3; border-color: rgba(255, 77, 109, .5); }
+
+/* ===== ตั้งค่า / โปรไฟล์ ===== */
+.gear { width: 40px; height: 40px; border-radius: 6px; border: 1px solid rgba(var(--g1), .4); display: flex; align-items: center; justify-content: center; color: var(--cyan); flex-shrink: 0; }
+.gear svg { width: 22px; height: 22px; }
+.lv-badge.has-av { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 2px; border-radius: 50%; overflow: hidden; }
+.lv-badge.has-av small { display: none; }
+.lv-badge.has-av b { font-size: 14px; width: 100%; text-align: center; background: rgba(0, 0, 0, .65); padding: 2px 0 3px; }
+.prof { display: flex; align-items: center; gap: 14px; }
+.av { width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0; border: 2px solid var(--glow); box-shadow: 0 0 18px rgba(var(--g1), .5);
+    background: rgba(var(--g2), .15) center/cover; display: flex; align-items: center; justify-content: center; font-size: 34px; color: var(--cyan); position: relative; }
+.av .cam { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 1px solid var(--glow); font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.prof-name { font-size: 22px; font-weight: 900; }
+.prof-goal { font-size: 13px; color: var(--dim); margin-top: 3px; }
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.swatches button { padding: 12px 6px; border-radius: 6px; border: 2px solid transparent; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 6px; background: rgba(255, 255, 255, .03); }
+.swatches button i { width: 30px; height: 30px; border-radius: 50%; display: block; }
+.swatches button.on { border-color: #fff; background: rgba(255, 255, 255, .08); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -381,6 +443,7 @@ body.has-mini .toast { bottom: 158px; }
             <div class="bar"><i id="xp-bar"></i></div>
             <div class="xp-text dim num" id="xp-text">EXP 0 / 100</div>
         </div>
+        <button class="gear" id="gear-btn" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
     </div>
 </div>
 
@@ -406,6 +469,8 @@ body.has-mini .toast { bottom: 158px; }
 <!-- หน้าดันเจี้ยน -->
 <div class="page" id="page-gate">
     <div class="wrap stack">
+        <button class="raid-start" id="raid-btn">⚔ ลงดันเจี้ยน · โหมดออกกำลังกาย</button>
+        <div class="dim" style="font-size:12px;text-align:center;margin-top:6px" id="raid-stat"></div>
         <div class="panel">
             <div class="sys-title"><span class="ic">⚔</span>ดันเจี้ยนประจำสัปดาห์</div>
             <div id="gate-body"></div>
@@ -465,6 +530,10 @@ body.has-mini .toast { bottom: 158px; }
 <!-- หน้าสถานะ -->
 <div class="page" id="page-status">
     <div class="wrap stack">
+        <div class="panel" onclick="openSettings()">
+            <div class="prof"><div class="av" id="st-av"></div><div style="min-width:0">
+                <div class="prof-name" id="st-name"></div><div class="prof-goal" id="st-goal"></div></div></div>
+        </div>
         <div class="panel" id="stat-panel">
             <div class="sys-title">สถานะ</div>
             <div class="points" id="points"></div>
@@ -487,10 +556,7 @@ body.has-mini .toast { bottom: 158px; }
             <div class="sys-title">การแจ้งเตือน</div>
             <div id="notif-status"></div>
         </div>
-        <div class="panel">
-            <div class="sys-title">ตั้งค่า</div>
-            <div class="toggle"><b>เสียงประกอบ</b><div class="sw" id="sound-sw"></div></div>
-        </div>
+
     </div>
 </div>
 
@@ -547,7 +613,7 @@ body.has-mini .toast { bottom: 158px; }
     <div class="panel">
         <div class="sys-title">ตั้งค่าเควสประจำวัน</div>
         <div class="field">
-            <div class="toggle"><div><b>สุ่มท่าใหม่ทุกวัน</b><div class="dim" style="font-size:12px">สุ่มจากคลัง 22 ท่า: ส่วนบน · หน้าท้อง · ขา · คาร์ดิโอ อย่างละ 1 ท่า</div></div><div class="sw" id="rand-sw"></div></div>
+            <div class="toggle"><div><b>สุ่มท่าใหม่ทุกวัน</b><div class="dim" style="font-size:12px">สุ่มจากคลัง 34 ท่า: ส่วนบน · หน้าท้อง · ขา · คาร์ดิโอ อย่างละ 1 ท่า</div></div><div class="sw" id="rand-sw"></div></div>
         </div>
         <div class="field"><label>ระดับความยาก (จำนวนครั้ง / เวลา)</label>
             <div class="seg" id="q-diff"><button data-v="easy">มือใหม่</button><button data-v="normal">ฮันเตอร์</button><button data-v="hard">ระดับ S</button></div>
@@ -608,6 +674,64 @@ body.has-mini .toast { bottom: 158px; }
     </div>
 </div>
 
+<!-- ตั้งค่าการลงดันเจี้ยน -->
+<div class="overlay sheet" id="raid-sheet">
+    <div class="panel">
+        <div class="sys-title"><span class="ic">⚔</span>เตรียมลงดันเจี้ยน</div>
+        <div class="field"><label>เวลาฝึกทั้งหมด</label><div class="chipset" id="rs-time"></div></div>
+        <div class="field"><label>เน้นส่วนไหน (เลือกได้หลายอย่าง)</label><div class="chipset" id="rs-focus"></div></div>
+        <div class="field"><label>ความหนัก (ทำ / พัก ต่อท่า)</label><div class="seg" id="rs-int"></div></div>
+        <div class="reward" id="rs-info"></div>
+        <div class="sys-btns"><button id="rs-cancel">ยกเลิก</button><button class="pri" id="rs-go">⚔ เข้าดันเจี้ยน</button></div>
+    </div>
+</div>
+
+<!-- หน้าจอระหว่างลงดันเจี้ยน -->
+<div class="raid" id="raid">
+    <div class="bg-fx"></div>
+    <div class="r-top" id="r-top"><div id="r-boss-svg"></div>
+        <div class="r-boss"><div style="display:flex;justify-content:space-between;gap:6px"><b id="r-boss-name"></b><span class="num" style="font-size:13px;color:#ff8fa3" id="r-hp"></span></div>
+        <div class="segs" id="r-segs"></div></div></div>
+    <div class="r-mid">
+        <span class="r-phase" id="r-phase">เตรียมตัว</span>
+        <div class="r-move" id="r-move"></div>
+        <div class="r-fig" id="r-fig"></div>
+        <div class="ring" id="r-ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="64"/><circle class="fg" id="r-arc" cx="75" cy="75" r="64" stroke-dasharray="402.1" stroke-dashoffset="0"/></svg><div class="sec num" id="r-sec">5</div></div>
+        <div class="r-next" id="r-next"></div>
+        <div class="r-prog" id="r-prog"></div>
+    </div>
+    <div class="r-ctrl">
+        <button class="quit" id="r-quit">✕ ออก</button>
+        <button class="main" id="r-pause">⏸ หยุด</button>
+        <button id="r-skip">⏭ ข้าม</button>
+        <button id="r-how">ℹ วิธีทำ</button>
+    </div>
+</div>
+
+<!-- ตั้งค่าแอป -->
+<div class="overlay sheet" id="settings-sheet">
+    <div class="panel">
+        <div class="sys-title">ตั้งค่า</div>
+        <div class="g-h">▸ โปรไฟล์</div>
+        <div class="prof"><div class="av" id="set-av" onclick="$('av-file').click()"><span class="cam">📷</span></div>
+            <div style="flex:1;min-width:0">
+                <input class="inp" id="set-name" maxlength="24" placeholder="ชื่อฮันเตอร์ของคุณ">
+                <input class="inp" id="set-goal" maxlength="60" placeholder="เป้าหมาย เช่น ลด 5 กก. ใน 3 เดือน" style="margin-top:8px;font-size:14px">
+            </div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-ghost" style="flex:1" onclick="$('av-file').click()">📷 เปลี่ยนรูปโปรไฟล์</button><button class="btn-ghost" id="av-remove">ลบรูป</button></div>
+        <input type="file" id="av-file" accept="image/*" style="display:none">
+        <div class="g-h">▸ สีธีม</div>
+        <div class="swatches" id="swatches"></div>
+        <div class="g-h">▸ หน้าจอและเสียง</div>
+        <div class="toggle"><div><b>จอไม่ดับระหว่างเปิดแอป</b><div class="dim" style="font-size:12px">ตอนลงดันเจี้ยนจอจะไม่ดับเสมอ</div></div><div class="sw" id="keep-sw"></div></div>
+        <div class="toggle"><b>เสียงประกอบ</b><div class="sw" id="sound-sw"></div></div>
+        <div class="toggle"><b>สั่นเมื่อกด</b><div class="sw" id="vib-sw"></div></div>
+        <div class="g-h">▸ อื่นๆ</div>
+        <button class="btn-ghost" style="width:100%" onclick="closeOverlay('settings-sheet');setTimeout(openQuestSheet,200)">⚙ ตั้งค่าเควสประจำวันและเวลาแจ้งเตือน</button>
+        <div class="sys-btns"><button class="pri" id="set-save">บันทึก</button></div>
+    </div>
+</div>
+
 <div class="lvup" id="lvup"><div class="ring"></div><div class="txt">LEVEL UP!<small id="lvup-sub">LV 2</small></div></div>
 <div class="toast" id="toast"></div>
 
@@ -625,11 +749,15 @@ const RANKS = [[70, 'S', '#fbbf24', 'ผู้ปกครองแห่งเ�
 const XP_QUEST = 100, XP_TASK = 20;
 // คลังท่าสำหรับสุ่ม: [ชื่อ, [มือใหม่, ฮันเตอร์, ระดับS], หน่วย]
 const POOL = {
-    upper: [['วิดพื้น', [10, 25, 50], 'ครั้ง'], ['วิดพื้นมือแคบ', [6, 15, 30], 'ครั้ง'], ['ดิปส์เก้าอี้', [10, 20, 40], 'ครั้ง'], ['แพลงก์แตะไหล่', [16, 30, 60], 'ครั้ง']],
-    core: [['ซิทอัพ', [15, 30, 60], 'ครั้ง'], ['แพลงก์', [30, 60, 120], 'วินาที'], ['ปั่นจักรยานอากาศ', [20, 40, 80], 'ครั้ง'], ['ยกขา', [10, 20, 40], 'ครั้ง'], ['ซูเปอร์แมน', [10, 20, 40], 'ครั้ง']],
-    legs: [['สควอท', [20, 40, 80], 'ครั้ง'], ['ลันจ์', [16, 30, 60], 'ครั้ง'], ['วอลล์ซิท', [30, 60, 120], 'วินาที'], ['สะพานก้น', [15, 30, 60], 'ครั้ง'], ['ยกส้นเท้า', [20, 40, 80], 'ครั้ง'], ['จัมพ์สควอท', [10, 20, 40], 'ครั้ง']],
+    upper: [['วิดพื้น', [10, 25, 50], 'ครั้ง'], ['วิดพื้นมือแคบ', [6, 15, 30], 'ครั้ง'], ['ดิปส์เก้าอี้', [10, 20, 40], 'ครั้ง'], ['แพลงก์แตะไหล่', [16, 30, 60], 'ครั้ง'],
+        ['ไพค์พุชอัพ', [5, 12, 25], 'ครั้ง'], ['อินช์เวิร์ม', [5, 10, 20], 'ครั้ง']],
+    core: [['ซิทอัพ', [15, 30, 60], 'ครั้ง'], ['แพลงก์', [30, 60, 120], 'วินาที'], ['ปั่นจักรยานอากาศ', [20, 40, 80], 'ครั้ง'], ['ยกขา', [10, 20, 40], 'ครั้ง'], ['ซูเปอร์แมน', [10, 20, 40], 'ครั้ง'],
+        ['แพลงก์ข้าง', [20, 40, 60], 'วินาที'], ['ฟลัตเตอร์คิก', [20, 40, 80], 'ครั้ง'], ['รัสเซียนทวิสต์', [20, 40, 80], 'ครั้ง'], ['ท่าแมลงตาย', [12, 24, 40], 'ครั้ง']],
+    legs: [['สควอท', [20, 40, 80], 'ครั้ง'], ['ลันจ์', [16, 30, 60], 'ครั้ง'], ['วอลล์ซิท', [30, 60, 120], 'วินาที'], ['สะพานก้น', [15, 30, 60], 'ครั้ง'], ['ยกส้นเท้า', [20, 40, 80], 'ครั้ง'], ['จัมพ์สควอท', [10, 20, 40], 'ครั้ง'],
+        ['ซูโม่สควอท', [15, 30, 60], 'ครั้ง'], ['ลันจ์ถอยหลัง', [16, 30, 60], 'ครั้ง'], ['ก้าวขึ้นเก้าอี้', [16, 30, 60], 'ครั้ง'], ['ดังกี้คิก', [20, 40, 60], 'ครั้ง']],
     cardio: [['วิ่ง', [1.5, 3, 6], 'กม.'], ['กระโดดตบ', [30, 60, 120], 'ครั้ง'], ['เบอร์พี', [8, 15, 30], 'ครั้ง'], ['ยกเข่าสูง', [40, 80, 160], 'ครั้ง'],
-        ['เมาน์เทนไคลเบอร์', [30, 60, 120], 'ครั้ง'], ['เดินเร็ว', [15, 25, 40], 'นาที'], ['ชกลม', [3, 5, 10], 'นาที']]
+        ['เมาน์เทนไคลเบอร์', [30, 60, 120], 'ครั้ง'], ['เดินเร็ว', [15, 25, 40], 'นาที'], ['ชกลม', [3, 5, 10], 'นาที'],
+        ['สเก็ตเตอร์', [20, 40, 80], 'ครั้ง'], ['กระโดดเชือก', [60, 150, 300], 'ครั้ง']]
 };
 const CAT_NAMES = { upper: 'ส่วนบน', core: 'หน้าท้อง', legs: 'ขา', cardio: 'คาร์ดิโอ' };
 function hash32(str) { // cyrb53 แบบย่อ กระจายค่าดีแม้สตริงคล้ายกัน
@@ -692,7 +820,9 @@ function defaultState() {
         reminder: { on: true, time: '07:00' }, warning: { on: true, time: '21:00' },
         tasks: [], nextTaskId: 1000, askedPermission: false,
         gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
-        emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true
+        emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true,
+        raidCfg: { min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidsDone: 0, raidMinutes: 0,
+        profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true
     };
 }
 
@@ -712,7 +842,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function fmtNum(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 function needXp(lv) { return 100 + (lv - 1) * 40; }
 function rankOf(lv) { return RANKS.find(r => lv >= r[0]); }
-function vibrate(ms) { if (hasAndroid) try { Android.vibrate(ms); } catch (e) {} else if (navigator.vibrate) navigator.vibrate(ms); }
+function vibrate(ms) { if (S && S.vib === false) return; if (hasAndroid) try { Android.vibrate(ms); } catch (e) {} else if (navigator.vibrate) navigator.vibrate(ms); }
 function atMillis(dateS, timeS) { const [y, m, d] = dateS.split('-').map(Number); const [h, mi] = timeS.split(':').map(Number); return new Date(y, m - 1, d, h, mi, 0, 0).getTime(); }
 function thaiDate(ds) {
     const t = todayStr();
@@ -920,7 +1050,10 @@ const ACH = [
     ['t100', 'เครื่องจักรแห่งวินัย', 'ภารกิจสำเร็จ 100 ครั้ง', s => s.totalTasks >= 100],
     ['g1', 'ผู้พิชิตดันเจี้ยน', 'ปราบบอสตัวแรก', s => s.gatesDefeated >= 1],
     ['g5', 'นักล่าบอส', 'ปราบบอส 5 ตัว', s => s.gatesDefeated >= 5],
-    ['e5', 'ผู้รับมือเหตุฉุกเฉิน', 'เควสฉุกเฉิน 5 ครั้ง', s => s.emgDone >= 5]
+    ['e5', 'ผู้รับมือเหตุฉุกเฉิน', 'เควสฉุกเฉิน 5 ครั้ง', s => s.emgDone >= 5],
+    ['r1', 'ผู้บุกดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จครั้งแรก', s => s.raidsDone >= 1],
+    ['r10', 'ราชาแห่งดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จ 10 ครั้ง', s => s.raidsDone >= 10],
+    ['m60', 'นักสู้ไม่หยุดพัก', 'ฝึกในดันเจี้ยนรวม 60 นาที', s => s.raidMinutes >= 60]
 ];
 function checkAch() {
     ACH.forEach(([id, name, desc, cond]) => {
@@ -1014,7 +1147,7 @@ const G = {
         steps: ['นอนคว่ำ เหยียดแขนไปข้างหน้า ขาเหยียดตรง', 'เกร็งก้นและหลัง ยกแขน หน้าอก และขาขึ้นจากพื้นพร้อมกัน', 'ค้างไว้ 1-2 วินาที มองพื้น', 'ค่อยๆ ลดลงสู่ท่าเริ่มต้น'],
         warn: ['เงยหน้าขึ้นสูง ทำให้ปวดคอ', 'เหวี่ยงตัวขึ้นเร็วๆ'],
         easy: 'ยกแค่แขนหรือแค่ขาทีละอย่าง', hard: 'ค้างไว้นานขึ้น 3-5 วินาที' },
-    wallsit: { name: 'วอลล์ซิท (Wall Sit)', dur: 2.4, extra: '<path d="M58 14 V119" stroke="rgba(125,211,252,.45)" stroke-width="4"/>', poses: [
+    wallsit: { name: 'วอลล์ซิท (Wall Sit)', dur: 2.4, extra: '<path d="M58 14 V119" style="stroke:rgba(var(--g3),.45)" stroke-width="4"/>', poses: [
         pose({ h: [68, 46], n: [68, 58], hp: [70, 90], k1: [100, 90], f1: [100, 118], e1: [80, 74], a1: [92, 86] }),
         pose({ h: [68, 47], n: [68, 59], hp: [70, 91], k1: [100, 91], f1: [100, 118], e1: [80, 75], a1: [92, 87] })],
         muscle: ['ต้นขาหน้า', 'ก้น', 'ความอึด'],
@@ -1039,7 +1172,7 @@ const G = {
             'ยืดต้นขาหน้า: จับข้อเท้าดึงส้นเท้าเข้าหาก้น ข้างละ 20 วินาที', 'ยืดต้นขาหลัง: ยืนก้มแตะปลายเท้า (งอเข่าได้) ค้าง 20 วินาที', 'หมุนไหล่และคอช้าๆ ทั้งสองทิศ'],
         warn: ['เด้งตัวแรงๆ ตอนยืด ให้ค้างนิ่งๆ แทน', 'ยืดจนรู้สึกเจ็บ ให้รู้สึกตึงพอดีๆ ก็พอ'],
         easy: 'ทำแต่ละท่า 10 วินาที', hard: 'เพิ่มท่าเปิดสะโพกและท่างูเห่า' },
-    stairs: { name: 'ขึ้นลงบันได', dur: 1.6, extra: '<path d="M10 119 H80 V108 H118 V97 H190" fill="none" stroke="rgba(125,211,252,.5)" stroke-width="3"/>', poses: [
+    stairs: { name: 'ขึ้นลงบันได', dur: 1.6, extra: '<path d="M10 119 H80 V108 H118 V97 H190" fill="none" style="stroke:rgba(var(--g3),.5)" stroke-width="3"/>', poses: [
         pose({ h: [107, 20], n: [106, 32], hp: [104, 64], k1: [121, 74], f1: [126, 96], k2: [103, 86], f2: [100, 107], e1: [96, 46], a1: [100, 58], e2: [114, 46], a2: [122, 40] }),
         pose({ h: [121, 10], n: [120, 22], hp: [118, 54], k1: [125, 75], f1: [126, 96], k2: [110, 74], f2: [106, 92], e1: [128, 36], a1: [136, 30], e2: [112, 36], a2: [114, 48] })],
         muscle: ['ต้นขา', 'ก้น', 'น่อง', 'หัวใจและปอด'],
@@ -1061,7 +1194,7 @@ const G = {
             'ลดตัวลงช้าๆ ให้ศอกหุบแนบลำตัว ไม่กางออก', 'ดันกลับขึ้นจนแขนเหยียดตรง'],
         warn: ['กางศอกออกข้าง', 'สะโพกตกหรือก้นโด่ง'],
         easy: 'วางเข่าลงกับพื้น', hard: 'ลงช้า 3 วินาที ค้างล่าง 1 วินาที' },
-    dips: { name: 'ดิปส์เก้าอี้ (Chair Dips)', dur: 1.8, extra: '<path d="M30 88 H82 M36 88 V119 M76 88 V119 M36 88 V56" fill="none" stroke="rgba(125,211,252,.5)" stroke-width="4" stroke-linecap="round"/>', poses: [
+    dips: { name: 'ดิปส์เก้าอี้ (Chair Dips)', dur: 1.8, extra: '<path d="M30 88 H82 M36 88 V119 M76 88 V119 M36 88 V56" fill="none" style="stroke:rgba(var(--g3),.5)" stroke-width="4" stroke-linecap="round"/>', poses: [
         pose({ h: [88, 46], n: [86, 58], hp: [90, 90], k1: [112, 92], f1: [118, 118], e1: [84, 74], a1: [80, 88] }),
         pose({ h: [90, 62], n: [88, 74], hp: [90, 106], k1: [112, 98], f1: [118, 118], e1: [70, 80], a1: [80, 88] })],
         muscle: ['หลังแขน', 'หัวไหล่', 'อก'],
@@ -1130,6 +1263,94 @@ const G = {
         steps: ['ยืนตรง เท้าห่างกันเล็กน้อย', 'วิ่งอยู่กับที่ ยกเข่าขึ้นให้สูงถึงระดับสะโพก', 'แกว่งแขนตามจังหวะ ลงด้วยปลายเท้าเบาๆ', 'นับทั้งสองขา (ซ้าย 1 ขวา 1 = 2 ครั้ง)'],
         warn: ['เอนตัวไปด้านหลัง', 'ลงส้นเท้าแรงๆ'],
         easy: 'เดินยกเข่าสูงสลับข้าง ไม่ต้องกระโดด', hard: 'ทำให้เร็วที่สุดในเวลาที่กำหนด' },
+    sideplank: { name: 'แพลงก์ข้าง (Side Plank)', dur: 2.6, poses: [
+        pose({ h: [150, 72], n: [140, 80], hp: [95, 99], k1: [68, 109], f1: [40, 118], e1: [140, 118], a1: [160, 118], e2: [146, 58], a2: [150, 36] }),
+        pose({ h: [150, 74], n: [140, 82], hp: [95, 103], k1: [68, 111], f1: [40, 118], e1: [140, 118], a1: [160, 118], e2: [146, 60], a2: [150, 38] })],
+        muscle: ['ท้องด้านข้าง', 'หัวไหล่', 'สะโพก'],
+        steps: ['นอนตะแคง วางศอกล่างใต้หัวไหล่พอดี ขาเหยียดซ้อนกัน', 'ยกสะโพกขึ้นจนลำตัวเป็นเส้นตรงจากหัวถึงเท้า', 'ยกแขนบนชี้ขึ้นฟ้าหรือเท้าเอว', 'ค้างไว้ตามเวลา แล้วสลับอีกข้าง'],
+        warn: ['สะโพกตกลงหาพื้น', 'ศอกไม่อยู่ใต้หัวไหล่ ทำให้เจ็บไหล่'],
+        easy: 'งอเข่าล่างวางกับพื้น', hard: 'ยกขาบนขึ้นค้างไว้' },
+    pike: { name: 'ไพค์พุชอัพ (Pike Push-up)', dur: 2, poses: [
+        pose({ h: [134, 98], n: [126, 90], hp: [100, 62], k1: [80, 90], f1: [62, 118], e1: [133, 104], a1: [140, 118] }),
+        pose({ h: [140, 110], n: [130, 102], hp: [102, 66], k1: [81, 92], f1: [62, 118], e1: [120, 108], a1: [140, 118] })],
+        muscle: ['หัวไหล่', 'หลังแขน', 'อกส่วนบน'],
+        steps: ['เริ่มท่าวิดพื้น แล้วเดินเท้าเข้ามาให้สะโพกยกสูงเป็นรูปตัว V คว่ำ', 'มือกว้างกว่าไหล่เล็กน้อย ขาตรงที่สุดเท่าที่ไหว',
+            'งอศอก ลดศีรษะลงไปหาพื้นตรงหน้ามือ', 'ดันกลับขึ้นจนแขนเหยียด'],
+        warn: ['กางศอกออกข้างมากเกินไป', 'ศีรษะกระแทกพื้น ให้ลงช้าๆ'],
+        easy: 'ลดลงแค่ครึ่งทาง หรืองอเข่า', hard: 'วางเท้าบนเก้าอี้ให้สะโพกสูงขึ้น' },
+    flutter: { name: 'ฟลัตเตอร์คิก (Flutter Kick)', dur: .7, poses: [
+        pose({ h: [38, 108], n: [50, 112], hp: [90, 116], k1: [113, 106], f1: [137, 98], k2: [114, 113], f2: [138, 112], e1: [70, 117], a1: [88, 118] }),
+        pose({ h: [38, 108], n: [50, 112], hp: [90, 116], k1: [114, 113], f1: [138, 112], k2: [113, 106], f2: [137, 98], e1: [70, 117], a1: [88, 118] })],
+        muscle: ['หน้าท้องส่วนล่าง', 'สะโพกด้านหน้า'],
+        steps: ['นอนหงาย มือสอดใต้ก้นหรือวางข้างลำตัว', 'ยกขาทั้งสองข้างขึ้นจากพื้นเล็กน้อย ขาตรง', 'เตะขาขึ้นลงสลับกันเร็วๆ เหมือนตีขาว่ายน้ำ', 'กดหลังล่างแนบพื้นตลอด (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['หลังล่างแอ่นลอยจากพื้น', 'กลั้นหายใจ'],
+        easy: 'ยกขาสูงขึ้น (ยิ่งสูงยิ่งง่าย)', hard: 'ยกหัวไหล่ขึ้นจากพื้นด้วย' },
+    twist: { name: 'รัสเซียนทวิสต์ (Russian Twist)', dur: 1.2, poses: [
+        pose({ h: [64, 76], n: [70, 88], hp: [90, 112], k1: [110, 92], f1: [130, 100], e1: [86, 100], a1: [102, 106] }),
+        pose({ h: [64, 76], n: [70, 88], hp: [90, 112], k1: [110, 92], f1: [130, 100], e1: [70, 104], a1: [56, 110] })],
+        muscle: ['ท้องด้านข้าง', 'หน้าท้อง'],
+        steps: ['นั่งงอเข่า เอนลำตัวไปด้านหลังประมาณ 45° หลังตรง', 'ประสานมือไว้หน้าอก (ยกเท้าขึ้นได้ถ้าไหว)', 'บิดลำตัวไปทางขวา แตะมือข้างสะโพก', 'บิดกลับไปทางซ้าย สลับไปมา (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['หลังงอค่อม', 'แกว่งแค่แขน ให้บิดทั้งลำตัว'],
+        easy: 'วางเท้าบนพื้น', hard: 'ยกเท้าลอย หรือถือขวดน้ำ' },
+    deadbug: { name: 'ท่าแมลงตาย (Dead Bug)', dur: 2, poses: [
+        pose({ h: [40, 108], n: [52, 112], hp: [90, 114], k1: [92, 90], f1: [112, 90], k2: [112, 106], f2: [136, 104], e1: [54, 96], a1: [56, 80], e2: [42, 104], a2: [28, 110] }),
+        pose({ h: [40, 108], n: [52, 112], hp: [90, 114], k1: [112, 106], f1: [136, 104], k2: [92, 90], f2: [112, 90], e1: [42, 104], a1: [28, 110], e2: [54, 96], a2: [56, 80] })],
+        muscle: ['หน้าท้องส่วนลึก', 'การทรงตัว'],
+        steps: ['นอนหงาย ยกแขนชี้เพดาน ยกขางอเข่า 90° (หน้าแข้งขนานพื้น)', 'กดหลังล่างแนบพื้น',
+            'เหยียดแขนขวาไปเหนือหัว พร้อมเหยียดขาซ้ายออกไป ช้าๆ', 'ดึงกลับ แล้วสลับเป็นแขนซ้ายกับขาขวา (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['หลังแอ่นลอยตอนเหยียด', 'ทำเร็วเกินไป'],
+        easy: 'ขยับแค่ขาอย่างเดียว', hard: 'ค้างตอนเหยียดสุด 2 วินาที' },
+    sumo: { name: 'ซูโม่สควอท (Sumo Squat)', dur: 2, poses: [
+        pose({ h: [100, 30], n: [100, 42], hp: [100, 74], k1: [88, 96], f1: [80, 118], k2: [112, 96], f2: [120, 118], e1: [92, 56], a1: [100, 62], e2: [108, 56], a2: [100, 62] }),
+        pose({ h: [100, 48], n: [100, 60], hp: [100, 92], k1: [80, 98], f1: [78, 118], k2: [120, 98], f2: [122, 118], e1: [92, 74], a1: [100, 80], e2: [108, 74], a2: [100, 80] })],
+        muscle: ['ต้นขาด้านใน', 'ก้น', 'ต้นขาหน้า'],
+        steps: ['ยืนกางเท้ากว้างกว่าหัวไหล่มาก ปลายเท้าชี้ออกประมาณ 45°', 'ประสานมือไว้หน้าอก หลังตรง',
+            'ย่อตัวลงตรงๆ ให้เข่าเปิดออกตามทิศปลายเท้า จนต้นขาขนานพื้น', 'ดันส้นเท้ายืนกลับขึ้น บีบก้น'],
+        warn: ['เข่าหุบเข้าด้านใน', 'โน้มตัวไปข้างหน้ามาก'],
+        easy: 'ย่อลงแค่ครึ่งทาง', hard: 'ค้างล่าง 2 วินาที หรือเขย่งส้นเท้าตอนขึ้น' },
+    rlunge: { name: 'ลันจ์ถอยหลัง (Reverse Lunge)', dur: 2.2, poses: [
+        pose({ h: [100, 28], n: [100, 40], hp: [100, 72], k1: [102, 95], f1: [100, 118], k2: [98, 95], f2: [100, 118], e1: [90, 56], a1: [96, 70] }),
+        pose({ h: [104, 50], n: [104, 62], hp: [104, 94], k1: [112, 98], f1: [104, 118], k2: [90, 114], f2: [72, 116], e1: [94, 78], a1: [100, 92] })],
+        muscle: ['ต้นขาหน้า', 'ก้น', 'การทรงตัว'],
+        steps: ['ยืนตรง มือเท้าเอว', 'ก้าวขาข้างหนึ่งถอยไปข้างหลังก้าวยาวๆ', 'ย่อตัวลงจนเข่าหลังเกือบแตะพื้น เข่าหน้างอ 90°', 'ดันเท้าหน้ากลับมายืน แล้วสลับข้าง (ข้างละ 1 = 2 ครั้ง)'],
+        warn: ['ลำตัวโน้มไปข้างหน้า', 'เข่าหน้าบิดเข้าด้านใน'],
+        easy: 'ย่อลงครึ่งทาง จับเก้าอี้ช่วยทรงตัว', hard: 'ถือขวดน้ำสองมือ' },
+    stepup: { name: 'ก้าวขึ้นเก้าอี้ (Step-up)', dur: 2, extra: '<path d="M108 100 H168 V119 M108 100 V119" fill="none" style="stroke:rgba(var(--g3),.5)" stroke-width="4"/>', poses: [
+        pose({ h: [92, 30], n: [92, 42], hp: [92, 74], k1: [112, 82], f1: [118, 99], k2: [92, 96], f2: [92, 118], e1: [90, 58], a1: [94, 72] }),
+        pose({ h: [122, 14], n: [122, 26], hp: [122, 58], k1: [123, 79], f1: [122, 99], k2: [128, 79], f2: [130, 99], e1: [120, 42], a1: [124, 56] })],
+        muscle: ['ต้นขา', 'ก้น', 'หัวใจและปอด'],
+        steps: ['ใช้เก้าอี้หรือขั้นบันไดที่มั่นคง ไม่มีล้อ', 'วางเท้าข้างหนึ่งเต็มฝ่าเท้าบนเก้าอี้', 'ดันส้นเท้าขึ้นไปยืนบนเก้าอี้ แล้วยกอีกขาตามขึ้นไป', 'ก้าวลงทีละข้างอย่างช้าๆ สลับขานำ'],
+        warn: ['ใช้เก้าอี้ที่โยกหรือมีล้อ', 'ดันตัวด้วยขาล่างแทนขาบน'],
+        easy: 'ใช้ขั้นบันไดเตี้ยๆ', hard: 'ใช้ที่สูงขึ้น หรือยกเข่าขึ้นตอนอยู่ด้านบน' },
+    skater: { name: 'สเก็ตเตอร์ (Skater Jump)', dur: 1.2, poses: [
+        pose({ h: [78, 36], n: [80, 48], hp: [84, 80], k1: [80, 100], f1: [78, 118], k2: [92, 102], f2: [70, 112], e1: [96, 60], a1: [108, 70], e2: [72, 58], a2: [64, 48] }),
+        pose({ h: [122, 36], n: [120, 48], hp: [116, 80], k1: [120, 100], f1: [122, 118], k2: [108, 102], f2: [130, 112], e1: [104, 60], a1: [92, 70], e2: [128, 58], a2: [136, 48] })],
+        muscle: ['ขา', 'ก้น', 'หัวใจและปอด', 'การทรงตัว'],
+        steps: ['ยืนบนขาขวา ย่อเข่าเล็กน้อย', 'กระโดดไปทางซ้าย ลงด้วยขาซ้ายขาเดียว', 'ขาขวาไขว้ไปด้านหลัง แกว่งแขนตามจังหวะ', 'กระโดดกลับไปทางขวา สลับไปมา'],
+        warn: ['ลงพื้นด้วยขาตึง', 'เข่าบิดเข้าด้านในตอนลง'],
+        easy: 'ก้าวข้างแทนการกระโดด', hard: 'กระโดดไกลขึ้นและเร็วขึ้น' },
+    rope: { name: 'กระโดดเชือก (จำลอง)', dur: .5, poses: [
+        pose({ h: [100, 32], n: [100, 44], hp: [100, 76], k1: [98, 98], f1: [97, 118], k2: [102, 98], f2: [103, 118], e1: [88, 62], a1: [84, 76], e2: [112, 62], a2: [116, 76] }),
+        pose({ h: [100, 25], n: [100, 37], hp: [100, 69], k1: [98, 91], f1: [97, 111], k2: [102, 91], f2: [103, 111], e1: [88, 56], a1: [86, 70], e2: [112, 56], a2: [114, 70] })],
+        muscle: ['น่อง', 'หัวใจและปอด', 'หัวไหล่'],
+        steps: ['ยืนเท้าชิด ทำมือเหมือนจับด้ามเชือกไว้ข้างสะโพก', 'หมุนข้อมือเป็นวงเล็กๆ เหมือนกำลังหมุนเชือก', 'กระโดดเบาๆ ด้วยปลายเท้า สูงจากพื้นนิดเดียว', 'กระโดดต่อเนื่องตามจังหวะ (มีเชือกจริงก็ใช้ได้)'],
+        warn: ['กระโดดสูงเกินไป', 'ลงส้นเท้า'],
+        easy: 'ย่ำเท้าสลับซ้ายขวาเบาๆ', hard: 'กระโดดขาเดียวสลับข้าง หรือยกเข่าสูง' },
+    donkey: { name: 'ดังกี้คิก (Donkey Kick)', dur: 1.6, poses: [
+        pose({ h: [148, 76], n: [136, 82], hp: [96, 84], k1: [96, 118], f1: [70, 118], e1: [137, 100], a1: [138, 118] }),
+        pose({ h: [148, 76], n: [136, 82], hp: [96, 84], k1: [72, 80], f1: [70, 56], k2: [96, 118], f2: [70, 118], e1: [137, 100], a1: [138, 118] })],
+        muscle: ['ก้น', 'หลังล่าง', 'แกนกลางลำตัว'],
+        steps: ['คุกเข่าตั้งท่าคลาน มือใต้หัวไหล่ เข่าใต้สะโพก', 'เกร็งท้อง หลังตรง', 'ยกขาข้างหนึ่งขึ้นด้านหลัง เข่างอ 90° ฝ่าเท้าชี้เพดาน บีบก้น', 'ลดลงช้าๆ ทำครบแล้วสลับข้าง'],
+        warn: ['หลังแอ่นตอนยกขา', 'เหวี่ยงขาเร็วๆ'],
+        easy: 'ยกขาต่ำลง', hard: 'ค้างด้านบน 2 วินาที' },
+    inchworm: { name: 'อินช์เวิร์ม (Inchworm)', dur: 4, poses: [PO.stand,
+        pose({ h: [112, 108], n: [108, 98], hp: [96, 68], k1: [98, 93], f1: [97, 118], e1: [110, 108], a1: [112, 118] }),
+        pose({ h: [160, 80], n: [150, 86], hp: [122, 100], k1: [109, 110], f1: [97, 118], e1: [150, 102], a1: [150, 118] }),
+        pose({ h: [112, 108], n: [108, 98], hp: [96, 68], k1: [98, 93], f1: [97, 118], e1: [110, 108], a1: [112, 118] })],
+        muscle: ['ทั้งตัว', 'หัวไหล่', 'หน้าท้อง', 'ต้นขาหลัง'],
+        steps: ['ยืนตรง ก้มตัววางมือบนพื้นหน้าเท้า (งอเข่าได้)', 'เดินมือไปข้างหน้าทีละนิดจนเป็นท่าแพลงก์', 'ค้างแพลงก์ 1 วินาที', 'เดินมือกลับมาหาเท้า แล้วยืนขึ้น'],
+        warn: ['สะโพกตกตอนอยู่ท่าแพลงก์', 'รีบเกินไป'],
+        easy: 'เดินมือออกไปแค่ครึ่งทาง', hard: 'เพิ่มวิดพื้น 1 ครั้งตอนอยู่ท่าแพลงก์' },
     water: { name: 'ดื่มน้ำ', emoji: '💧', muscle: ['สุขภาพ'],
         steps: ['ดื่มน้ำ 1 แก้วหลังตื่นนอน', 'ดื่มก่อนมื้ออาหารแต่ละมื้อ', 'พกขวดน้ำไว้ใกล้ตัว จิบเรื่อยๆ ทั้งวัน', 'ดื่มเพิ่มหลังออกกำลังกาย'],
         warn: ['รอให้กระหายมากๆ ก่อนค่อยดื่ม'], easy: 'เริ่มจาก 5-6 แก้ว', hard: 'จดว่าดื่มไปกี่แก้วแล้ว' },
@@ -1137,7 +1358,9 @@ const G = {
         steps: ['ดื่มน้ำเปล่า ชาไม่หวาน หรือกาแฟดำแทน', 'สั่งเครื่องดื่มหวานน้อยหรือไม่ใส่น้ำตาล', 'ถ้าอยากของหวาน ให้กินผลไม้แทน'],
         warn: ['น้ำผลไม้กล่อง ก็มีน้ำตาลเยอะ'], easy: 'ลดเหลือหวานน้อย', hard: 'งดต่อเนื่องทั้งสัปดาห์' }
 };
-const GUIDE_KEYS = [['มือแคบ', 'diamond'], ['ดิปส์', 'dips'], ['แตะไหล่', 'tap'], ['จักรยาน', 'bicycle'], ['ยกขา', 'legraise'],
+const GUIDE_KEYS = [['แพลงก์ข้าง', 'sideplank'], ['ไพค์', 'pike'], ['ฟลัตเตอร์', 'flutter'], ['รัสเซียน', 'twist'], ['แมลงตาย', 'deadbug'],
+    ['ซูโม่', 'sumo'], ['ลันจ์ถอยหลัง', 'rlunge'], ['ก้าวขึ้น', 'stepup'], ['สเก็ตเตอร์', 'skater'], ['กระโดดเชือก', 'rope'], ['ดังกี้', 'donkey'], ['อินช์เวิร์ม', 'inchworm'],
+    ['มือแคบ', 'diamond'], ['ดิปส์', 'dips'], ['แตะไหล่', 'tap'], ['จักรยาน', 'bicycle'], ['ยกขา', 'legraise'],
     ['เมาน์เทน', 'mountain'], ['สะพานก้น', 'bridge'], ['ยกส้น', 'calf'], ['จัมพ์สควอท', 'jumpsquat'], ['ยกเข่า', 'knees'], ['วิดพื้น', 'push'], ['push', 'push'], ['ซิทอัพ', 'sit'], ['sit', 'sit'], ['ครันช์', 'sit'], ['สควอท', 'squat'], ['squat', 'squat'],
     ['วิ่ง', 'run'], ['run', 'run'], ['แพลงก์', 'plank'], ['plank', 'plank'], ['กระโดดตบ', 'jack'], ['เบอร์พี', 'burpee'], ['ลันจ์', 'lunge'],
     ['ซูเปอร์แมน', 'superman'], ['วอลล์ซิท', 'wallsit'], ['ชกลม', 'box'], ['ชกมวย', 'box'], ['ยืดเหยียด', 'stretch'], ['บันได', 'stairs'],
@@ -1155,12 +1378,12 @@ function figSvg(g) {
     const stroke = 'stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"';
     return `<svg viewBox="0 0 200 130">
         <defs><filter id="gl"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <path d="M10 119.5 H190" stroke="rgba(62,166,255,.35)" stroke-width="1.5"/>
+        <path d="M10 119.5 H190" style="stroke:rgba(var(--g1),.35)" stroke-width="1.5"/>
         ${g.extra || ''}
         <g filter="url(#gl)">
-            <path d="${far(g.poses[0])}" stroke="#3b82f6" ${stroke} opacity=".55">${anim('d', ps.map(far))}</path>
-            <path d="${near(g.poses[0])}" stroke="#bae6fd" ${stroke}>${anim('d', ps.map(near))}</path>
-            <circle r="9" fill="#bae6fd" cx="${g.poses[0].h[0]}" cy="${g.poses[0].h[1]}">${anim('cx', ps.map(p => p.h[0]))}${anim('cy', ps.map(p => p.h[1]))}</circle>
+            <path d="${far(g.poses[0])}" style="stroke:rgb(var(--g2))" ${stroke} opacity=".6">${anim('d', ps.map(far))}</path>
+            <path d="${near(g.poses[0])}" style="stroke:rgb(var(--g4))" ${stroke}>${anim('d', ps.map(near))}</path>
+            <circle r="9" style="fill:rgb(var(--g4))" cx="${g.poses[0].h[0]}" cy="${g.poses[0].h[1]}">${anim('cx', ps.map(p => p.h[0]))}${anim('cy', ps.map(p => p.h[1]))}</circle>
         </g></svg>`;
 }
 
@@ -1356,6 +1579,193 @@ function addSongToPlaylist(s) {
     actions('เพิ่มเข้าเพลย์ลิสต์', items);
 }
 
+// ===================== โหมดลงดันเจี้ยน =====================
+const INTENSITY = { easy: [30, 30, 'เบา 30/30 วิ'], normal: [40, 20, 'ปกติ 40/20 วิ'], hard: [45, 15, 'หนัก 45/15 วิ'] };
+const RAID_TIMES = [5, 10, 15, 20, 30, 45];
+const RAID_EXCLUDE = ['วิ่ง', 'เดินเร็ว'];
+let R = null, rTimer = null;
+
+function raidRounds(cfg) { const [w, r] = INTENSITY[cfg.int]; return Math.max(3, Math.floor((cfg.min * 60 + r) / (w + r))); }
+function openRaidSheet() {
+    const c = S.raidCfg;
+    $('rs-time').innerHTML = RAID_TIMES.map(t => `<button class="${c.min === t ? 'on' : ''}" onclick="S.raidCfg.min=${t};openRaidSheet()">${t} นาที</button>`).join('');
+    const all = c.focus.length === 4;
+    $('rs-focus').innerHTML = `<button class="${all ? 'on' : ''}" onclick="S.raidCfg.focus=['upper','core','legs','cardio'];openRaidSheet()">🔥 ทั้งตัว</button>`
+        + Object.keys(CAT_NAMES).map(k => `<button class="${!all && c.focus.includes(k) ? 'on' : ''}" onclick="toggleFocus('${k}')">${CAT_NAMES[k]}</button>`).join('');
+    $('rs-int').innerHTML = Object.keys(INTENSITY).map(k => `<button class="${c.int === k ? 'on' : ''}" onclick="S.raidCfg.int='${k}';openRaidSheet()">${INTENSITY[k][2]}</button>`).join('');
+    const n = raidRounds(c);
+    $('rs-info').innerHTML = `ประมาณ <b>${n} ท่า</b> สุ่มจาก ${raidPool(c.focus).length} ท่า · บอสมีเลือด ${n} ช่อง<br>รางวัล: <b>+${n * 10 + 50} EXP</b> · ดาเมจบอสประจำสัปดาห์ <b>${n * 15}</b>`;
+    save();
+    if (!$('raid-sheet').classList.contains('on')) openOverlay('raid-sheet');
+}
+function toggleFocus(k) {
+    let f = S.raidCfg.focus.length === 4 ? [] : S.raidCfg.focus.slice();
+    if (f.includes(k)) f = f.filter(x => x !== k); else f.push(k);
+    if (!f.length) f = ['upper', 'core', 'legs', 'cardio'];
+    S.raidCfg.focus = f; openRaidSheet();
+}
+function raidPool(focus) {
+    const out = [];
+    focus.forEach(cat => POOL[cat].forEach(m => { if (!RAID_EXCLUDE.includes(m[0])) out.push({ name: m[0], cat }); }));
+    return out;
+}
+function buildRaid(cfg) {
+    const n = raidRounds(cfg), cats = cfg.focus.slice(), moves = [];
+    let prev = null, last = {};
+    for (let i = 0; i < n; i++) {
+        const cat = cats[i % cats.length];
+        const opts = POOL[cat].filter(m => !RAID_EXCLUDE.includes(m[0]) && m[0] !== prev && m[0] !== last[cat]);
+        const m = opts.length ? opts[Math.floor(Math.random() * opts.length)] : POOL[cat][0];
+        moves.push({ name: m[0], cat }); prev = m[0]; last[cat] = m[0];
+        if ((i + 1) % cats.length === 0) cats.sort(() => Math.random() - .5);
+    }
+    return moves;
+}
+function keepScreen(on) { if (hasAndroid) try { Android.keepScreenOn(!!on); } catch (e) {} }
+
+function startRaid() {
+    closeOverlay('raid-sheet');
+    const cfg = S.raidCfg, [work, rest] = INTENSITY[cfg.int];
+    const boss = BOSSES[Math.floor(Math.random() * BOSSES.length)];
+    R = { moves: buildRaid(cfg), i: 0, phase: 'prep', work, rest, boss, done: 0, paused: false, end: Date.now() + 6000, len: 6000, started: Date.now(), lastSec: null };
+    $('r-boss-svg').innerHTML = bossSvg(boss);
+    $('r-boss-name').textContent = boss.name; $('r-boss-name').style.color = boss.color;
+    $('r-segs').innerHTML = R.moves.map(() => '<i></i>').join('');
+    $('raid').classList.add('on');
+    keepScreen(true);
+    sfx('boss');
+    raidPhaseUI();
+    clearInterval(rTimer); rTimer = setInterval(raidTick, 200);
+}
+function raidPhaseUI() {
+    const m = R.moves[R.i], ph = $('r-phase'), next = R.moves[R.i + 1];
+    ph.className = 'r-phase ' + R.phase;
+    ph.textContent = R.phase === 'work' ? '⚔ โจมตี!' : R.phase === 'rest' ? 'พัก · ท่าถัดไป' : 'เตรียมตัว';
+    $('r-ring').className = 'ring ' + R.phase;
+    $('r-move').textContent = m.name;
+    const g = guideFor(m.name);
+    $('r-fig').innerHTML = g && !g.emoji ? figSvg(g) : '';
+    $('r-next').innerHTML = R.phase === 'work' ? (next ? `ถัดไป: <b>${next.name}</b>` : '<b style="color:var(--gold)">ท่าสุดท้าย! ปิดฉากบอส</b>') : (R.phase === 'rest' ? 'หายใจลึกๆ เตรียมพร้อม' : 'จัดท่าให้พร้อม');
+    $('r-prog').textContent = `ท่าที่ ${R.i + 1} / ${R.moves.length} · ${CAT_NAMES[m.cat]}`;
+    $('r-hp').textContent = `HP ${R.moves.length - R.done} / ${R.moves.length}`;
+    $('r-pause').textContent = R.paused ? '▶ ต่อ' : '⏸ หยุด';
+}
+function raidTick() {
+    if (!R || R.paused) return;
+    const left = Math.max(0, R.end - Date.now()), sec = Math.ceil(left / 1000);
+    $('r-arc').style.strokeDashoffset = (402.1 * (1 - left / R.len)).toFixed(1);
+    if (sec !== R.lastSec) {
+        R.lastSec = sec;
+        const el = $('r-sec'); el.textContent = sec; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+        if (sec <= 3 && sec > 0) { sfx('tap'); vibrate(30); }
+    }
+    if (left <= 0) raidAdvance(false);
+}
+function setPhase(ph, secs) { R.phase = ph; R.len = secs * 1000; R.end = Date.now() + R.len; R.lastSec = null; raidPhaseUI(); }
+function raidAdvance(skipped) {
+    if (R.phase === 'prep' || R.phase === 'rest') { setPhase('work', R.work); sfx('crit'); vibrate(120); return; }
+    // จบท่า → โจมตีบอส
+    if (!skipped) {
+        R.done++;
+        const segs = $('r-segs').children; if (segs[R.i]) segs[R.i].classList.add('gone');
+        const t = $('r-top'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
+        floatText('-1 HP', { clientX: window.innerWidth * .3, clientY: 60 }, true);
+        sfx('hit'); vibrate(80);
+    }
+    if (R.i + 1 >= R.moves.length) { finishRaid(true); return; }
+    R.i++;
+    setPhase('rest', R.rest);
+}
+function pauseRaid() {
+    if (!R) return;
+    if (R.paused) { R.end = Date.now() + R.remain; R.paused = false; }
+    else { R.remain = R.end - Date.now(); R.paused = true; }
+    raidPhaseUI();
+}
+function quitRaid() {
+    if (!R) return;
+    if (!R.paused) pauseRaid();
+    system('ออกจากดันเจี้ยน', `ออกตอนนี้จะได้รางวัลเฉพาะท่าที่ทำไปแล้ว (${R.done} ท่า)<br>บอสจะยังไม่ถูกปราบ`,
+        [{ text: 'สู้ต่อ', pri: true, fn: () => { if (R && R.paused) pauseRaid(); } }, { text: 'ออก', danger: true, fn: () => finishRaid(false) }], '⚔');
+}
+function finishRaid(win) {
+    clearInterval(rTimer);
+    const r = R; R = null;
+    $('raid').classList.remove('on');
+    keepScreen(S.keepOn);
+    const mins = Math.round((Date.now() - r.started) / 60000);
+    const xp = r.done * 10 + (win ? 50 : 0);
+    if (win) S.raidsDone++;
+    S.raidMinutes += mins;
+    save();
+    if (r.done) dealDamage(r.done * 15, null, win);
+    renderStatus();
+    if (win) { sfx('boss'); vibrate(300); }
+    system(win ? 'พิชิตดันเจี้ยนสำเร็จ!' : 'ออกจากดันเจี้ยน',
+        `${win ? `<span class="em" style="color:${r.boss.color}">${r.boss.name}</span> ถูกปราบแล้ว<br><br>` : ''}ทำไป <span class="em">${r.done} / ${r.moves.length} ท่า</span> · ${mins} นาที<br>รางวัล <span class="em">+${xp} EXP</span><br>ดาเมจบอสประจำสัปดาห์ <span class="em">${r.done * 15}</span>`,
+        [{ text: 'รับรางวัล', pri: true, fn: () => { if (xp) gainXp(xp, 'ดันเจี้ยน'); renderRaidStat(); } }], win ? '⚔' : '!');
+}
+function renderRaidStat() {
+    if ($('raid-stat')) $('raid-stat').textContent = `ลงดันเจี้ยนสำเร็จ ${S.raidsDone} ครั้ง · ฝึกรวม ${S.raidMinutes} นาที`;
+}
+
+// ===================== ตั้งค่า · ธีม · โปรไฟล์ =====================
+const THEMES = {
+    blue: ['ฟ้าระบบ', '62, 166, 255', '43, 127, 255', '125, 211, 252', '186, 230, 253', '29, 78, 216'],
+    purple: ['ม่วงเงา', '167, 139, 250', '124, 58, 237', '196, 181, 253', '237, 233, 254', '91, 33, 182'],
+    red: ['แดงเลือด', '248, 113, 113', '220, 38, 38', '252, 165, 165', '254, 226, 226', '153, 27, 27'],
+    green: ['เขียวมรกต', '52, 211, 153', '5, 150, 105', '110, 231, 183', '209, 250, 229', '4, 120, 87'],
+    gold: ['ทองราชา', '251, 191, 36', '217, 119, 6', '253, 224, 71', '254, 243, 199', '180, 83, 9'],
+    pink: ['ชมพูซากุระ', '244, 114, 182', '219, 39, 119', '249, 168, 212', '252, 231, 243', '157, 23, 77']
+};
+function applyTheme(k) {
+    const t = THEMES[k] || THEMES.blue, st = document.documentElement.style;
+    ['--g1', '--g2', '--g3', '--g4', '--g5'].forEach((v, i) => st.setProperty(v, t[i + 1]));
+}
+let draftTheme = 'blue', draftAv = '';
+function openSettings() {
+    draftTheme = S.theme; draftAv = S.profile.avatar || '';
+    $('set-name').value = S.profile.name || ''; $('set-goal').value = S.profile.goal || '';
+    renderSettings();
+    openOverlay('settings-sheet');
+}
+function renderSettings() {
+    $('set-av').style.backgroundImage = draftAv ? `url(${draftAv})` : '';
+    $('set-av').firstChild && ($('set-av').childNodes[0].nodeType === 3) && ($('set-av').childNodes[0].textContent = '');
+    if (!draftAv && !$('set-av').querySelector('.ph')) $('set-av').insertAdjacentHTML('afterbegin', '<span class="ph">👤</span>');
+    if (draftAv && $('set-av').querySelector('.ph')) $('set-av').querySelector('.ph').remove();
+    $('swatches').innerHTML = Object.keys(THEMES).map(k => `<button class="${draftTheme === k ? 'on' : ''}" onclick="draftTheme='${k}';applyTheme('${k}');renderSettings()"><i style="background:rgb(${THEMES[k][1]});box-shadow:0 0 12px rgb(${THEMES[k][1]})"></i>${THEMES[k][0]}</button>`).join('');
+    $('keep-sw').classList.toggle('on', !!S.keepOn);
+    $('sound-sw').classList.toggle('on', !!S.sound);
+    $('vib-sw').classList.toggle('on', S.vib !== false);
+}
+function saveSettings() {
+    S.profile = { name: $('set-name').value.trim(), goal: $('set-goal').value.trim(), avatar: draftAv };
+    S.theme = draftTheme;
+    try { save(); } catch (e) {}
+    if (!localStorage.getItem(KEY) || JSON.parse(localStorage.getItem(KEY)).profile.avatar !== draftAv) {
+        S.profile.avatar = ''; save(); toast('รูปใหญ่เกินไป บันทึกไม่ได้');
+    } else toast('บันทึกการตั้งค่าแล้ว');
+    closeOverlay('settings-sheet');
+    renderHud(); renderStatus();
+}
+function loadAvatar(file) {
+    if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement('canvas'), z = 240; c.width = c.height = z;
+            const k = Math.min(img.width, img.height), sx = (img.width - k) / 2, sy = (img.height - k) / 2;
+            c.getContext('2d').drawImage(img, sx, sy, k, k, 0, 0, z, z);
+            draftAv = c.toDataURL('image/jpeg', .82); renderSettings();
+        };
+        img.onerror = () => toast('เปิดรูปนี้ไม่ได้');
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+}
+
 // ===================== EXP / เลเวล =====================
 function gainXp(n, reason) {
     S.xp += n;
@@ -1380,7 +1790,11 @@ function renderHud() {
     $('lv').textContent = S.level;
     $('rank').textContent = r[1] + '-RANK'; $('rank').style.color = r[2];
     const sel = S.titleSel && S.ach[S.titleSel] && ACH.find(a => a[0] === S.titleSel);
-    $('title-name').textContent = sel ? '「' + sel[1] + '」' : r[3];
+    const ttl = sel ? '「' + sel[1] + '」' : r[3];
+    $('title-name').textContent = S.profile && S.profile.name ? S.profile.name + ' · ' + ttl : ttl;
+    const badge = $('lv-badge'), av = S.profile && S.profile.avatar;
+    badge.classList.toggle('has-av', !!av);
+    badge.style.backgroundImage = av ? `url(${av})` : '';
     const need = needXp(S.level);
     $('xp-bar').style.width = Math.min(100, S.xp / need * 100) + '%';
     $('xp-text').textContent = `EXP ${S.xp} / ${need}`;
@@ -1703,7 +2117,10 @@ function renderStatus() {
         ['เควสประจำวันที่สำเร็จ', `${S.totalQuests} ครั้ง`], ['ภารกิจที่สำเร็จ', `${S.totalTasks} ครั้ง`]
     ].map(([a, b]) => `<div class="info-row"><span class="dim">${a}</span><b>${b}</b></div>`).join('');
     renderNotifStatus(); renderAch();
-    $('sound-sw').classList.toggle('on', !!S.sound);
+    const av = S.profile.avatar;
+    $('st-av').style.backgroundImage = av ? `url(${av})` : ''; $('st-av').textContent = av ? '' : '👤';
+    $('st-name').textContent = S.profile.name || 'ฮันเตอร์ไร้นาม';
+    $('st-goal').textContent = S.profile.goal ? '🎯 ' + S.profile.goal : 'แตะเพื่อตั้งชื่อ รูป และเป้าหมาย';
 }
 function addStat(k) {
     if (S.points <= 0) return;
@@ -1732,7 +2149,7 @@ function showPage(p) {
     document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
     if (p === 'tasks') renderTasks();
     if (p === 'status') renderStatus();
-    if (p === 'gate') renderGate();
+    if (p === 'gate') { renderGate(); renderRaidStat(); }
     if (p === 'music') renderMusic();
     updateMini();
     sfx('tap');
@@ -1743,12 +2160,13 @@ function closeOverlay(id) { $(id).classList.remove('on'); }
 
 // ปุ่มย้อนกลับของโทรศัพท์: ปิดหน้าต่างที่เปิดอยู่ก่อน
 window.onAndroidBack = function () {
-    for (const id of ['sys', 'act-sheet', 'input-sheet', 'pick-sheet', 'guide-sheet', 'task-sheet', 'quest-sheet']) {
+    for (const id of ['sys', 'raid-sheet', 'settings-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'guide-sheet', 'task-sheet', 'quest-sheet']) {
         if ($(id).classList.contains('on')) {
             if (id === 'sys') { $('sys').classList.remove('on'); setTimeout(nextSystem, 120); } else closeOverlay(id);
             return true;
         }
     }
+    if (R) { quitRaid(); return true; }
     if (!$('page-quest').classList.contains('on')) { showPage('quest'); return true; }
     return false;
 };
@@ -1791,7 +2209,21 @@ document.addEventListener('DOMContentLoaded', () => {
     $('pick-ok').onclick = () => { closeOverlay('pick-sheet'); if (pickCb && pickSel.size) pickCb([...pickSel]); };
     setInterval(() => { if (MS.active && (MS.playing || $('page-music').classList.contains('on'))) pullState(); }, 700);
     pullState();
-    $('sound-sw').onclick = () => { S.sound = !S.sound; save(); renderStatus(); sfx('tap'); };
+    $('sound-sw').onclick = () => { S.sound = !S.sound; save(); renderSettings(); sfx('tap'); };
+    $('vib-sw').onclick = () => { S.vib = S.vib === false; save(); renderSettings(); vibrate(40); };
+    $('keep-sw').onclick = () => { S.keepOn = !S.keepOn; save(); keepScreen(S.keepOn); renderSettings(); toast(S.keepOn ? 'จอจะไม่ดับระหว่างเปิดแอป' : 'จอดับตามปกติ'); };
+    $('gear-btn').onclick = openSettings;
+    $('set-save').onclick = saveSettings;
+    $('av-file').onchange = e => { loadAvatar(e.target.files[0]); e.target.value = ''; };
+    $('av-remove').onclick = () => { draftAv = ''; renderSettings(); };
+    $('raid-btn').onclick = openRaidSheet;
+    $('rs-cancel').onclick = () => closeOverlay('raid-sheet');
+    $('rs-go').onclick = startRaid;
+    $('r-pause').onclick = pauseRaid;
+    $('r-skip').onclick = () => { if (R) raidAdvance(R.phase === 'work'); };
+    $('r-quit').onclick = quitRaid;
+    $('r-how').onclick = () => { if (!R) return; if (!R.paused) pauseRaid(); openGuide(R.moves[R.i].name); };
+    applyTheme(S.theme); keepScreen(S.keepOn); renderRaidStat();
     const intro = $('intro');
     setTimeout(() => { $('intro-l2').textContent = firstRun ? 'ตรวจพบผู้เล่นใหม่' : 'ยินดีต้อนรับกลับ ผู้เล่น'; }, 650);
     const endIntro = () => { if (!introActive) return; introActive = false; intro.classList.add('out'); setTimeout(() => intro.remove(), 520); if (!sysOpen && sysQueue.length) nextSystem(); };
@@ -1821,7 +2253,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('rem-time').onchange = e => draftRem.time = e.target.value;
     $('warn-time').onchange = e => draftWarn.time = e.target.value;
     $('g-close').onclick = () => closeOverlay('guide-sheet');
-    ['task-sheet', 'quest-sheet', 'guide-sheet', 'act-sheet', 'input-sheet', 'pick-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
+    const _close = closeOverlay; closeOverlay = id => { if (id === 'settings-sheet') applyTheme(S.theme); _close(id); };
+    ['task-sheet', 'quest-sheet', 'guide-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'raid-sheet', 'settings-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
 
     if (firstRun) {
         save();
