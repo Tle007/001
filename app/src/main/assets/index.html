@@ -67,7 +67,7 @@ button:active { transform: scale(.95); }
 .lv-badge b { font-size: 26px; line-height: 1; }
 .hud-mid { flex: 1; min-width: 0; }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rank { font-weight: 900; font-size: 13px; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; letter-spacing: 1px; }
+.rank { white-space: nowrap; font-weight: 900; font-size: 13px; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; letter-spacing: 1px; }
 .title-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar { height: 8px; border-radius: 99px; background: rgba(var(--g3), .12); overflow: hidden; border: 1px solid rgba(var(--g1), .3); margin-top: 6px; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--g5)), var(--glow), rgb(var(--g4)));
@@ -421,6 +421,54 @@ body.has-mini .toast { bottom: 158px; }
 .swatches button i { width: 30px; height: 30px; border-radius: 50%; display: block; }
 .swatches button.on { border-color: #fff; background: rgba(255, 255, 255, .08); }
 
+/* ===== อาหาร ===== */
+.nav-in { grid-template-columns: repeat(6, 1fr) !important; }
+.nav button { font-size: 10.5px !important; }
+.nav button svg { width: 22px !important; height: 22px !important; }
+.body-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.body-row div { padding: 8px 4px; border: 1px solid rgba(var(--g1), .25); border-radius: 4px; background: rgba(var(--g2), .06); }
+.body-row small { display: block; font-size: 11px; color: var(--dim); }
+.body-row b { font-size: 19px; }
+.bmi-chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; margin-top: 2px; }
+.kcal-big { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.kcal-big b { font-size: 38px; font-weight: 900; }
+.kcal-bar { height: 22px; border-radius: 4px; background: rgba(var(--g3), .1); border: 1px solid rgba(var(--g1), .35); overflow: hidden; position: relative; margin-top: 8px; }
+.kcal-bar > i { display: block; height: 100%; transition: width .6s cubic-bezier(.2, .9, .3, 1), background .3s; }
+.kcal-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.kcal-left { text-align: center; font-size: 14px; margin-top: 6px; }
+.macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.macros small { font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; }
+.macros .mb { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 4px; }
+.macros .mb i { display: block; height: 100%; border-radius: 99px; transition: width .5s; }
+.water { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.water button { width: 34px; height: 40px; border-radius: 4px 4px 8px 8px; border: 1.5px solid rgba(96, 165, 250, .5); position: relative; overflow: hidden; }
+.water button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 75%; background: linear-gradient(#60a5fa, #2563eb); box-shadow: 0 0 8px #3b82f6; animation: fillUp .35s ease-out; }
+@keyframes fillUp { from { height: 0 } }
+.nq { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px dashed rgba(var(--g1), .25); }
+.nq:first-child { border-top: none; }
+.nq .nq-t { flex: 1; min-width: 0; }
+.nq .nq-t b { font-size: 15px; }
+.nq .nq-t small { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.nq .bar { margin-top: 5px; height: 6px; }
+.nq-btn { padding: 8px 12px; border-radius: 4px; font-weight: 800; font-size: 13px; border: 1px solid rgba(var(--g1), .35); color: var(--dim); white-space: nowrap; }
+.nq-btn.ready { border-color: var(--gold); color: #fff; background: rgba(251, 191, 36, .2); box-shadow: 0 0 10px rgba(251, 191, 36, .4); animation: raidPulse 2s infinite; }
+.nq-btn.done { border-color: var(--green); color: var(--green); }
+.meal { margin-top: 10px; }
+.meal-h { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; padding: 4px 2px; }
+.meal-h span { font-size: 13px; color: var(--cyan); }
+.food { display: flex; align-items: center; gap: 8px; padding: 9px 4px 9px 10px; border-radius: 4px; background: var(--panel2); border: 1px solid rgba(var(--g1), .18); margin-top: 5px; font-size: 14px; }
+.food .fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.food .fk { font-weight: 800; color: var(--gold); white-space: nowrap; }
+.food button { width: 30px; height: 30px; color: var(--dim); flex-shrink: 0; }
+.meal-add { width: 100%; margin-top: 5px; padding: 8px; border-radius: 4px; border: 1px dashed rgba(var(--g1), .4); color: var(--cyan); font-weight: 700; font-size: 13px; }
+.fres { max-height: 42vh; overflow-y: auto; margin-top: 8px; }
+.fres button { display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; padding: 11px 6px; border-bottom: 1px solid rgba(var(--g1), .15); }
+.fres .fn { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.fres .fn small { display: block; font-size: 12px; color: var(--dim); font-weight: 400; }
+.fres .fk { font-weight: 800; color: var(--gold); font-size: 14px; white-space: nowrap; }
+.wchart svg { width: 100%; height: 110px; display: block; }
+.note { font-size: 11px; color: var(--dim); text-align: center; margin-top: 10px; line-height: 1.5; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -501,6 +549,11 @@ body.has-mini .toast { bottom: 158px; }
     </div>
 </div>
 
+<!-- หน้าอาหาร -->
+<div class="page" id="page-food">
+    <div class="wrap stack" id="food-wrap"></div>
+</div>
+
 <!-- หน้าเพลง -->
 <div class="page" id="page-music">
     <div class="wrap stack">
@@ -564,13 +617,16 @@ body.has-mini .toast { bottom: 158px; }
 <nav class="nav"><div class="nav-in">
     <button data-page="quest" class="on">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6.5 6.5v11M17.5 6.5v11"/></svg>
-        เควสประจำวัน</button>
+        เควส</button>
     <button data-page="gate">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
         ดันเจี้ยน</button>
     <button data-page="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
         ภารกิจ</button>
+    <button data-page="food">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+        อาหาร</button>
     <button data-page="music">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         เพลง</button>
@@ -732,6 +788,60 @@ body.has-mini .toast { bottom: 158px; }
     </div>
 </div>
 
+<!-- ข้อมูลร่างกาย -->
+<div class="overlay sheet" id="body-sheet">
+    <div class="panel">
+        <div class="sys-title">ข้อมูลร่างกาย</div>
+        <div class="field"><label>เพศ</label><div class="seg" id="b-sex"><button data-v="m">ชาย</button><button data-v="f">หญิง</button></div></div>
+        <div class="field row2">
+            <div><label>อายุ (ปี)</label><input class="inp num" id="b-age" type="number" inputmode="numeric" min="10" max="100"></div>
+            <div><label>ส่วนสูง (ซม.)</label><input class="inp num" id="b-h" type="number" inputmode="decimal" min="100" max="230"></div>
+        </div>
+        <div class="field row2">
+            <div><label>น้ำหนัก (กก.)</label><input class="inp num" id="b-w" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div>
+            <div><label>น้ำหนักเป้าหมาย</label><input class="inp num" id="b-t" type="number" inputmode="decimal" min="25" max="300" step="0.1" placeholder="ไม่ใส่ก็ได้"></div>
+        </div>
+        <div class="field"><label>ปกติออกกำลังกายบ่อยแค่ไหน</label>
+            <div class="seg" id="b-act" style="flex-wrap:wrap"><button data-v="1.2">แทบไม่เลย</button><button data-v="1.375">1-3 วัน/สัปดาห์</button><button data-v="1.55">3-5 วัน</button><button data-v="1.725">6-7 วัน</button></div></div>
+        <div class="field"><label>เป้าหมาย</label>
+            <div class="seg" id="b-goal"><button data-v="lose">ลดน้ำหนัก</button><button data-v="keep">รักษาน้ำหนัก</button><button data-v="gain">เพิ่มน้ำหนัก</button></div></div>
+        <div class="sys-btns"><button id="b-cancel">ยกเลิก</button><button class="pri" id="b-save">บันทึก</button></div>
+    </div>
+</div>
+
+<!-- เพิ่มอาหาร -->
+<div class="overlay sheet" id="food-sheet">
+    <div class="panel">
+        <div class="sys-title">เพิ่มอาหาร</div>
+        <div class="seg" id="f-meal"></div>
+        <div class="seg" id="f-mode" style="margin-top:8px"><button data-v="search" class="on">🔍 ค้นหาอาหาร</button><button data-v="manual">✎ ใส่แคลอรี่เอง</button></div>
+        <div id="f-search-box">
+            <input class="inp" id="f-q" placeholder="พิมพ์ชื่ออาหาร เช่น กะเพรา, ชาเย็น, กล้วย" style="margin-top:10px">
+            <div class="fres" id="f-res"></div>
+        </div>
+        <div id="f-manual-box" style="display:none">
+            <div class="field"><label>ชื่ออาหาร</label><input class="inp" id="m-name" maxlength="40" placeholder="เช่น ข้าวกล่องร้านป้า"></div>
+            <div class="field row2"><div><label>แคลอรี่ (kcal)</label><input class="inp num" id="m-kcal" type="number" inputmode="numeric"></div>
+                <div><label>โปรตีน (g) ไม่ใส่ก็ได้</label><input class="inp num" id="m-p" type="number" inputmode="decimal"></div></div>
+            <div class="field row2"><div><label>คาร์บ (g)</label><input class="inp num" id="m-c" type="number" inputmode="decimal"></div>
+                <div><label>ไขมัน (g)</label><input class="inp num" id="m-f" type="number" inputmode="decimal"></div></div>
+            <div class="toggle"><b style="font-size:14px">บันทึกไว้ใช้ครั้งหน้า</b><div class="sw on" id="m-keep"></div></div>
+            <div class="sys-btns"><button class="pri" id="m-add">เพิ่มอาหาร</button></div>
+        </div>
+        <div class="sys-btns"><button id="f-close">ปิด</button></div>
+    </div>
+</div>
+
+<!-- เลือกปริมาณ -->
+<div class="overlay" id="qty-sheet">
+    <div class="panel">
+        <div class="sys-title" id="qty-title">ปริมาณ</div>
+        <div class="sys-msg" id="qty-info"></div>
+        <div class="chipset" id="qty-chips" style="justify-content:center;margin-top:12px"></div>
+        <div class="sys-btns"><button id="qty-cancel">ยกเลิก</button><button class="pri" id="qty-ok">เพิ่ม</button></div>
+    </div>
+</div>
+
 <div class="lvup" id="lvup"><div class="ring"></div><div class="txt">LEVEL UP!<small id="lvup-sub">LV 2</small></div></div>
 <div class="toast" id="toast"></div>
 
@@ -822,7 +932,8 @@ function defaultState() {
         gate: null, gatesDefeated: 0, gateLog: [], ach: {}, titleSel: null,
         emergency: { date: '', done: false }, emgDone: 0, sound: true, randomize: true,
         raidCfg: { min: 10, focus: ['upper', 'core', 'legs', 'cardio'], int: 'normal' }, raidsDone: 0, raidMinutes: 0,
-        profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true
+        profile: { name: '', goal: '', avatar: '' }, theme: 'blue', keepOn: false, vib: true,
+        body: null, weights: [], food: {}, water: {}, customFoods: [], nClaim: {}, nqDone: 0
     };
 }
 
@@ -1053,7 +1164,9 @@ const ACH = [
     ['e5', 'ผู้รับมือเหตุฉุกเฉิน', 'เควสฉุกเฉิน 5 ครั้ง', s => s.emgDone >= 5],
     ['r1', 'ผู้บุกดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จครั้งแรก', s => s.raidsDone >= 1],
     ['r10', 'ราชาแห่งดันเจี้ยน', 'ลงดันเจี้ยนสำเร็จ 10 ครั้ง', s => s.raidsDone >= 10],
-    ['m60', 'นักสู้ไม่หยุดพัก', 'ฝึกในดันเจี้ยนรวม 60 นาที', s => s.raidMinutes >= 60]
+    ['m60', 'นักสู้ไม่หยุดพัก', 'ฝึกในดันเจี้ยนรวม 60 นาที', s => s.raidMinutes >= 60],
+    ['n10', 'ผู้ควบคุมพลังงาน', 'เควสโภชนาการสำเร็จ 10 ครั้ง', s => s.nqDone >= 10],
+    ['n50', 'ร่างกายคือดันเจี้ยน', 'เควสโภชนาการสำเร็จ 50 ครั้ง', s => s.nqDone >= 50]
 ];
 function checkAch() {
     ACH.forEach(([id, name, desc, cond]) => {
@@ -1766,6 +1879,288 @@ function loadAvatar(file) {
     rd.readAsDataURL(file);
 }
 
+// ===================== อาหารและแคลอรี่ =====================
+// [ชื่อ, หน่วยบริโภค, kcal, โปรตีน, คาร์บ, ไขมัน] — ค่าประมาณ
+const FOOD_DB = [
+    ['ข้าวสวย', '1 ทัพพี', 130, 2.7, 28, 0.3], ['ข้าวกล้อง', '1 ทัพพี', 110, 2.5, 23, 0.9], ['ข้าวเหนียว', '1 ห่อเล็ก (80 ก.)', 140, 3, 31, 0.3],
+    ['ข้าวผัดหมู', '1 จาน', 560, 18, 70, 20], ['ข้าวกะเพราหมูสับ', '1 จาน', 580, 22, 70, 22], ['ข้าวกะเพราไก่', '1 จาน', 550, 26, 70, 18],
+    ['ข้าวมันไก่', '1 จาน', 600, 25, 70, 24], ['ข้าวมันไก่ทอด', '1 จาน', 690, 26, 75, 30], ['ข้าวขาหมู', '1 จาน', 690, 26, 75, 30],
+    ['ข้าวหมูแดง', '1 จาน', 540, 22, 80, 13], ['ข้าวหมูกรอบ', '1 จาน', 680, 20, 75, 32], ['ข้าวไข่เจียว', '1 จาน', 450, 13, 50, 22],
+    ['ข้าวคลุกกะปิ', '1 จาน', 600, 20, 80, 20], ['ข้าวผัดกุ้ง', '1 จาน', 520, 20, 70, 17], ['ข้าวราดแกงเขียวหวาน', '1 จาน', 520, 18, 65, 20],
+    ['ข้าวหน้าไก่', '1 จาน', 520, 20, 70, 15], ['ข้าวต้มหมู', '1 ชาม', 230, 13, 30, 6], ['โจ๊กหมู', '1 ชาม', 250, 12, 35, 7],
+    ['ผัดไทยกุ้งสด', '1 จาน', 600, 20, 80, 22], ['ผัดซีอิ๊วหมู', '1 จาน', 680, 20, 90, 26], ['ราดหน้าหมู', '1 จาน', 400, 15, 55, 12],
+    ['ก๋วยเตี๋ยวน้ำใสหมู', '1 ชาม', 350, 18, 45, 9], ['ก๋วยเตี๋ยวต้มยำ', '1 ชาม', 380, 18, 48, 12], ['ก๋วยเตี๋ยวเรือ', '1 ชามเล็ก', 200, 9, 25, 6],
+    ['บะหมี่เกี๊ยวหมูแดง', '1 ชาม', 420, 20, 55, 12], ['เย็นตาโฟ', '1 ชาม', 380, 16, 52, 10], ['ขนมจีนน้ำยา', '1 จาน', 400, 15, 60, 10],
+    ['ข้าวซอยไก่', '1 ชาม', 650, 25, 55, 35], ['บะหมี่กึ่งสำเร็จรูป', '1 ซอง', 300, 6, 40, 13], ['สุกี้น้ำ', '1 ชาม', 350, 22, 35, 12],
+    ['แกงเขียวหวานไก่', '1 ถ้วย', 240, 14, 8, 18], ['ต้มยำกุ้งน้ำใส', '1 ถ้วย', 90, 12, 5, 2], ['ต้มยำกุ้งน้ำข้น', '1 ถ้วย', 220, 12, 8, 16],
+    ['ต้มข่าไก่', '1 ถ้วย', 260, 13, 7, 20], ['แกงจืดเต้าหู้หมูสับ', '1 ถ้วย', 110, 10, 4, 6], ['แกงส้ม', '1 ถ้วย', 120, 10, 10, 4],
+    ['พะแนงหมู', '1 ถ้วย', 300, 16, 8, 23], ['ผัดกะเพราหมูสับ (กับข้าว)', '1 จาน', 300, 20, 6, 22], ['ผัดผักบุ้งไฟแดง', '1 จาน', 150, 3, 8, 12],
+    ['ผัดผักรวม', '1 จาน', 130, 4, 10, 8], ['ไข่ดาว', '1 ฟอง', 110, 6.5, 0.5, 9], ['ไข่เจียว', '1 ฟอง', 180, 7, 1, 16], ['ไข่ต้ม', '1 ฟอง', 75, 6.5, 0.5, 5],
+    ['ไข่ขาวต้ม', '1 ฟอง', 17, 3.6, 0.2, 0], ['หมูทอดกระเทียม', '100 ก.', 330, 24, 5, 24], ['ไก่ทอด', '1 ชิ้น (น่อง)', 250, 18, 8, 16],
+    ['ไก่ย่าง', '1 ชิ้น (ขา)', 220, 24, 2, 13], ['หมูปิ้ง', '1 ไม้', 90, 6, 4, 5], ['ลูกชิ้นปิ้ง', '1 ไม้', 70, 4, 5, 4], ['ไส้กรอกทอด', '1 ไม้', 120, 4, 5, 10],
+    ['หมูกระทะ', '1 คน', 900, 45, 60, 55], ['ชาบู', '1 คน', 700, 45, 50, 30], ['ส้มตำไทย', '1 จาน', 120, 3, 22, 2], ['ส้มตำปูปลาร้า', '1 จาน', 100, 4, 15, 3],
+    ['ลาบหมู', '1 จาน', 220, 22, 6, 12], ['น้ำตกหมู', '1 จาน', 250, 24, 6, 14], ['ยำวุ้นเส้น', '1 จาน', 200, 12, 25, 5], ['ต้มเลือดหมู', '1 ชาม', 200, 18, 5, 12],
+    ['ปลานึ่งมะนาว', 'ครึ่งตัว', 200, 30, 5, 6], ['อกไก่ต้ม/ย่าง', '100 ก.', 165, 31, 0, 3.6], ['ปลาทูทอด', '1 ตัว', 180, 20, 0, 11],
+    ['แซลมอน', '100 ก.', 208, 20, 0, 13], ['เต้าหู้ขาว', '100 ก.', 76, 8, 2, 4.8], ['สลัดผัก (น้ำใส)', '1 จาน', 120, 4, 12, 6], ['สลัดผัก (น้ำข้น)', '1 จาน', 250, 4, 12, 20],
+    ['ขนมปังขาว', '1 แผ่น', 75, 2.5, 14, 1], ['ขนมปังโฮลวีท', '1 แผ่น', 70, 3.5, 12, 1], ['แซนด์วิชแฮมชีส', '1 ชิ้น', 300, 13, 30, 14],
+    ['ปาท่องโก๋', '1 คู่', 140, 2, 14, 8], ['โดนัท', '1 ชิ้น', 250, 3, 30, 13], ['ครัวซองต์', '1 ชิ้น', 230, 5, 26, 12], ['พิซซ่า', '1 ชิ้น', 280, 12, 33, 11],
+    ['แฮมเบอร์เกอร์', '1 ชิ้น', 300, 15, 30, 13], ['เฟรนช์ฟรายส์', '1 ที่ (กลาง)', 340, 4, 44, 16], ['ซาลาเปาหมูแดง', '1 ลูก', 220, 7, 35, 6],
+    ['ขนมจีบ', '1 ลูก', 50, 2.5, 3, 3], ['เกี๊ยวซ่า', '5 ชิ้น', 250, 10, 25, 12], ['ข้าวโพดต้ม', '1 ฝัก', 120, 4, 26, 1.5], ['มันเทศต้ม', '1 หัวกลาง', 115, 2, 27, 0.1],
+    ['กล้วยหอม', '1 ผล', 105, 1.3, 27, 0.4], ['กล้วยน้ำว้า', '1 ผล', 70, 0.8, 17, 0.2], ['แอปเปิล', '1 ผล', 95, 0.5, 25, 0.3], ['ส้ม', '1 ผล', 60, 1.2, 15, 0.2],
+    ['มะม่วงสุก', '1 ผล', 200, 2.8, 50, 1], ['ข้าวเหนียวมะม่วง', '1 จาน', 480, 6, 85, 14], ['แตงโม', '1 ชิ้น (200 ก.)', 60, 1.2, 15, 0.3],
+    ['สับปะรด', '100 ก.', 50, 0.5, 13, 0.1], ['มะละกอ', '1 จาน (150 ก.)', 65, 0.7, 16, 0.4], ['ฝรั่ง', '1 ผลกลาง', 110, 4, 23, 1.5], ['ทุเรียน', '1 พู', 150, 1.5, 27, 5],
+    ['องุ่น', '10 ลูก', 35, 0.4, 9, 0.1], ['น้ำเปล่า', '1 แก้ว', 0, 0, 0, 0], ['ชาเย็น', '1 แก้ว', 280, 3, 45, 9], ['กาแฟเย็น', '1 แก้ว', 250, 3, 38, 9],
+    ['กาแฟดำ / อเมริกาโน่', '1 แก้ว', 10, 0.3, 0, 0], ['ลาเต้เย็น', '1 แก้ว', 200, 8, 20, 9], ['ชานมไข่มุก', '1 แก้ว', 400, 3, 70, 12],
+    ['โกโก้เย็น', '1 แก้ว', 300, 6, 45, 10], ['นมจืด', '1 กล่อง (200 มล.)', 130, 6.5, 10, 7], ['นมพร่องมันเนย', '1 กล่อง (200 มล.)', 90, 7, 10, 2.5],
+    ['น้ำเต้าหู้', '1 แก้ว', 130, 7, 15, 4], ['น้ำอัดลม', '1 กระป๋อง', 140, 0, 39, 0], ['น้ำอัดลมไม่มีน้ำตาล', '1 กระป๋อง', 0, 0, 0, 0],
+    ['น้ำส้มคั้น', '1 แก้ว', 110, 1.7, 26, 0.5], ['เบียร์', '1 กระป๋อง', 150, 1.6, 13, 0], ['เวย์โปรตีน', '1 สกู๊ป', 120, 24, 3, 1.5],
+    ['มันฝรั่งทอด', '1 ซองเล็ก (25 ก.)', 135, 1.6, 13, 9], ['ช็อกโกแลต', '1 แท่งเล็ก', 230, 3, 25, 13], ['ไอศกรีม', '1 ถ้วย', 200, 3.5, 24, 11],
+    ['ถั่วลิสง', '1 กำมือ (30 ก.)', 170, 7, 5, 14], ['อัลมอนด์', '1 กำมือ (30 ก.)', 170, 6, 6, 15], ['โยเกิร์ตรสธรรมชาติ', '1 ถ้วย', 100, 6, 8, 5],
+    ['เค้ก', '1 ชิ้น', 350, 4, 45, 17], ['บัวลอย', '1 ถ้วย', 250, 3, 40, 9]
+];
+const MEALS = [['b', 'มื้อเช้า'], ['l', 'มื้อกลางวัน'], ['d', 'มื้อเย็น'], ['s', 'ของว่าง']];
+const ACT_NAMES = { '1.2': 'แทบไม่ได้ออกกำลังกาย', '1.375': 'ออกกำลังกาย 1-3 วัน/สัปดาห์', '1.55': 'ออกกำลังกาย 3-5 วัน/สัปดาห์', '1.725': 'ออกกำลังกาย 6-7 วัน/สัปดาห์' };
+const GOAL_NAMES = { lose: 'ลดน้ำหนัก', keep: 'รักษาน้ำหนัก', gain: 'เพิ่มน้ำหนัก' };
+
+function bmiInfo(w, h) {
+    const b = w / Math.pow(h / 100, 2);
+    const c = b < 18.5 ? ['น้ำหนักน้อย', '#7dd3fc'] : b < 23 ? ['ปกติ', '#34d399'] : b < 25 ? ['น้ำหนักเกิน', '#fbbf24'] : b < 30 ? ['อ้วน', '#fb923c'] : ['อ้วนมาก', '#ff4d6d'];
+    return { v: b, name: c[0], color: c[1] };
+}
+/** คำนวณเป้าหมายรายวันจากข้อมูลร่างกาย */
+function plan() {
+    const B = S.body; if (!B) return null;
+    const bmr = 10 * B.w + 6.25 * B.h - 5 * B.age + (B.sex === 'm' ? 5 : -161);
+    const tdee = bmr * B.act;
+    const bmi = bmiInfo(B.w, B.h);
+    let goal = B.goal, warn = '';
+    if (goal === 'lose' && bmi.v < 18.5) { goal = 'keep'; warn = 'ค่า BMI ต่ำกว่าเกณฑ์อยู่แล้ว ระบบจึงคำนวณแบบรักษาน้ำหนักแทนการลด'; }
+    const floor = B.sex === 'm' ? 1500 : 1200;
+    let kcal = goal === 'lose' ? tdee - 500 : goal === 'gain' ? tdee + 300 : tdee;
+    if (goal === 'lose' && kcal < floor) { kcal = Math.min(tdee, floor); warn = warn || `ไม่ควรกินต่ำกว่า ${floor} kcal ต่อวัน ระบบจึงตั้งเป้าไว้ที่ขั้นต่ำนี้`; }
+    kcal = Math.round(kcal / 10) * 10;
+    const p = Math.round(B.w * (goal === 'keep' ? 1.4 : 1.8));
+    const f = Math.round(kcal * .25 / 9);
+    const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
+    const waterMl = Math.round(B.w * 33 / 250) * 250;
+    return { bmr: Math.round(bmr), tdee: Math.round(tdee), kcal, p, c, f, waterMl, glasses: Math.max(6, Math.round(waterMl / 250)), bmi, goal, warn };
+}
+function todayFood() { const t = todayStr(); return S.food[t] || (S.food[t] = []); }
+function sumFood(list) { return list.reduce((a, x) => ({ k: a.k + x.k * x.q, p: a.p + x.p * x.q, c: a.c + x.c * x.q, f: a.f + x.f * x.q }), { k: 0, p: 0, c: 0, f: 0 }); }
+function waterToday() { return S.water[todayStr()] || 0; }
+function pruneFood() {
+    const keys = Object.keys(S.food).sort(); while (keys.length > 45) delete S.food[keys.shift()];
+    const wk = Object.keys(S.water).sort(); while (wk.length > 45) delete S.water[wk.shift()];
+}
+
+// เควสโภชนาการตามเป้าหมาย
+function nutriQuests() {
+    const P = plan(); if (!P) return [];
+    const list = todayFood(), sum = sumFood(list), meals = new Set(list.map(x => x.m));
+    const main3 = ['b', 'l', 'd'].filter(m => meals.has(m)).length;
+    const w = waterToday() * 250;
+    const q = [];
+    if (P.goal === 'lose') q.push({ id: 'kcal', t: `กินไม่เกิน ${P.kcal} kcal`, d: 'บันทึกอย่างน้อย 2 มื้อ และกินอย่างน้อย 70% ของเป้า (ไม่อดอาหาร)', v: sum.k, max: P.kcal,
+        ok: meals.size >= 2 && sum.k >= P.kcal * .7 && sum.k <= P.kcal, over: sum.k > P.kcal });
+    else if (P.goal === 'gain') q.push({ id: 'kcal', t: `กินให้ถึง ${P.kcal} kcal`, d: 'พลังงานส่วนเกินช่วยสร้างกล้ามเนื้อ', v: sum.k, max: P.kcal, ok: sum.k >= P.kcal * .95 });
+    else q.push({ id: 'kcal', t: `กินใกล้เป้า ${P.kcal} kcal (±10%)`, d: 'บันทึกอย่างน้อย 2 มื้อ', v: sum.k, max: P.kcal, ok: meals.size >= 2 && Math.abs(sum.k - P.kcal) <= P.kcal * .1, over: sum.k > P.kcal * 1.1 });
+    q.push({ id: 'pro', t: `โปรตีนอย่างน้อย ${P.p} g`, d: 'ช่วยรักษาและสร้างกล้ามเนื้อ', v: sum.p, max: P.p, ok: sum.p >= P.p });
+    if (P.goal === 'gain') q.push({ id: 'meal', t: 'กินให้ครบ 4 มื้อ (รวมของว่าง)', d: 'แบ่งกินหลายมื้อช่วยให้กินได้ถึงเป้า', v: meals.size, max: 4, ok: meals.size >= 4 });
+    else q.push({ id: 'meal', t: 'บันทึกอาหารครบ 3 มื้อหลัก', d: 'เช้า กลางวัน เย็น', v: main3, max: 3, ok: main3 >= 3 });
+    q.push({ id: 'water', t: `ดื่มน้ำ ${(P.waterMl / 1000).toFixed(P.waterMl % 1000 ? 2 : 0).replace(/0$/, '')} ลิตร`, d: `ประมาณ ${P.glasses} แก้ว (แก้วละ 250 มล.)`, v: w, max: P.glasses * 250, ok: waterToday() >= P.glasses });
+    return q;
+}
+function claimNutri(id, ev) {
+    const t = todayStr(); S.nClaim[t] = S.nClaim[t] || {};
+    const q = nutriQuests().find(x => x.id === id);
+    if (!q || !q.ok || S.nClaim[t][id]) return;
+    S.nClaim[t][id] = true; S.nqDone++;
+    save(); dealDamage(10, ev); gainXp(30, 'เควสโภชนาการ'); renderFood();
+}
+
+function renderFood() {
+    const W = $('food-wrap'), P = plan();
+    if (!P) {
+        W.innerHTML = `<div class="panel"><div class="sys-title"><span class="ic">!</span>ระบบโภชนาการ</div>
+            <div class="sys-msg">ใส่ <span class="em">น้ำหนัก ส่วนสูง อายุ</span> และ <span class="em">เป้าหมาย</span><br>ระบบจะคำนวณแคลอรี่ที่ควรกินต่อวัน<br>และสร้างเควสโภชนาการให้คุณ</div>
+            <div class="sys-btns"><button class="pri" onclick="openBodySheet()">เริ่มตั้งค่าร่างกาย</button></div></div>`;
+        return;
+    }
+    const B = S.body, list = todayFood(), sum = sumFood(list), pct = sum.k / P.kcal;
+    const barColor = P.goal === 'gain' ? 'linear-gradient(90deg,#0ea5e9,#34d399)' : pct > 1.1 ? 'linear-gradient(90deg,#f97316,#ff4d6d)' : pct > 1 ? 'linear-gradient(90deg,#f59e0b,#fb923c)' : 'linear-gradient(90deg,rgb(var(--g5)),var(--glow))';
+    const left = P.kcal - Math.round(sum.k);
+    const first = S.weights.length ? S.weights[0].w : B.w, diff = Math.round((B.w - first) * 10) / 10;
+    const tq = nutriQuests(), claimed = S.nClaim[todayStr()] || {};
+    const mb = (v, max, col) => `<div class="mb"><i style="width:${Math.min(100, v / max * 100)}%;background:${col}"></i></div>`;
+    W.innerHTML = `
+    <div class="panel">
+        <div class="sys-title">สถานะร่างกาย</div>
+        <div class="body-row">
+            <div><small>น้ำหนัก</small><b class="num">${B.w}</b> <small style="display:inline">กก.</small></div>
+            <div><small>ส่วนสูง</small><b class="num">${B.h}</b> <small style="display:inline">ซม.</small></div>
+            <div><small>BMI</small><b class="num">${P.bmi.v.toFixed(1)}</b><br><span class="bmi-chip" style="color:${P.bmi.color};border:1px solid ${P.bmi.color}">${P.bmi.name}</span></div>
+        </div>
+        <div style="text-align:center;font-size:13px;margin-top:10px">🎯 เป้าหมาย: <b style="color:var(--cyan)">${GOAL_NAMES[B.goal]}</b>${B.t ? ` → ${B.t} กก. (อีก ${Math.abs(Math.round((B.t - B.w) * 10) / 10)} กก.)` : ''}
+            ${S.weights.length > 1 ? `<br><span class="dim">เปลี่ยนไป ${diff > 0 ? '+' : ''}${diff} กก. ตั้งแต่เริ่มบันทึก</span>` : ''}</div>
+        ${P.warn ? `<div class="warn" style="margin-top:10px">${P.warn}</div>` : ''}
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="updateWeight()">⚖ อัปเดตน้ำหนักวันนี้</button><button class="btn-ghost" style="flex:1" onclick="openBodySheet()">✎ แก้ข้อมูลร่างกาย</button></div>
+        ${S.weights.length > 1 ? `<div class="wchart" style="margin-top:10px">${weightChart()}</div>` : ''}
+    </div>
+    <div class="panel">
+        <div class="sys-title">พลังงานวันนี้</div>
+        <div class="kcal-big"><b class="num glow-text">${Math.round(sum.k)}</b><span class="dim">/ ${P.kcal} kcal</span></div>
+        <div class="kcal-bar"><i style="width:${Math.min(100, pct * 100)}%;background:${barColor}"></i><span>${Math.round(pct * 100)}%</span></div>
+        <div class="kcal-left">${left >= 0 ? `เหลืออีก <b style="color:var(--green)">${left} kcal</b>` : `เกินเป้า <b style="color:${P.goal === 'gain' ? 'var(--green)' : 'var(--red)'}">${-left} kcal</b>`}</div>
+        <div class="macros">
+            <div><small><span>โปรตีน</span><span class="num">${Math.round(sum.p)}/${P.p}g</span></small>${mb(sum.p, P.p, '#f472b6')}</div>
+            <div><small><span>คาร์บ</span><span class="num">${Math.round(sum.c)}/${P.c}g</span></small>${mb(sum.c, P.c, '#fbbf24')}</div>
+            <div><small><span>ไขมัน</span><span class="num">${Math.round(sum.f)}/${P.f}g</span></small>${mb(sum.f, P.f, '#a78bfa')}</div>
+        </div>
+        <div style="margin-top:14px;font-size:13px;display:flex;justify-content:space-between"><b>💧 น้ำ ${waterToday()}/${P.glasses} แก้ว</b><span class="dim">แตะแก้วเพื่อเติม</span></div>
+        <div class="water">${Array.from({ length: Math.max(P.glasses, waterToday()) }, (_, i) => `<button class="${i < waterToday() ? 'on' : ''}" onclick="setWater(${i + 1})" aria-label="แก้วที่ ${i + 1}"></button>`).join('')}</div>
+        <div class="note">BMR ${P.bmr} · ใช้พลังงานต่อวันประมาณ ${P.tdee} kcal (${ACT_NAMES[String(B.act)] || ''})</div>
+    </div>
+    <div class="panel">
+        <div class="sys-title"><span class="ic">!</span>เควสโภชนาการ</div>
+        ${tq.map(q => { const c = claimed[q.id]; const vv = q.id === 'water' ? q.v / 1000 : q.v, mm = q.id === 'water' ? q.max / 1000 : q.max;
+            return `<div class="nq"><div class="nq-t"><b>${q.t}</b><small>${q.d}</small>
+                <div class="bar"><i style="width:${Math.min(100, q.v / q.max * 100)}%;${q.over ? 'background:linear-gradient(90deg,#f97316,#ff4d6d)' : ''}"></i></div>
+                <small class="num">${q.id === 'water' ? vv.toFixed(2) + ' / ' + mm.toFixed(2) + ' ลิตร' : Math.round(vv) + ' / ' + mm}${q.over ? ' · <span style="color:var(--red)">เกินแล้ว</span>' : ''}</small></div>
+                <button class="nq-btn ${c ? 'done' : q.ok ? 'ready' : ''}" onclick="claimNutri('${q.id}', event)">${c ? 'สำเร็จ ✓' : q.ok ? 'รับรางวัล' : '+30 EXP'}</button></div>`; }).join('')}
+    </div>
+    <div class="panel">
+        <div class="sys-title">อาหารวันนี้</div>
+        ${MEALS.map(([m, name]) => { const items = list.filter(x => x.m === m); const k = Math.round(sumFood(items).k);
+            return `<div class="meal"><div class="meal-h">${name}<span>${k ? k + ' kcal' : ''}</span></div>
+                ${items.map(x => `<div class="food"><span class="fn">${esc(x.n)}${x.q !== 1 ? ` ×${x.q}` : ''}</span><span class="fk num">${Math.round(x.k * x.q)}</span><button onclick="removeFood('${x.id}')" aria-label="ลบ">✕</button></div>`).join('')}
+                <button class="meal-add" onclick="openFoodSheet('${m}')">＋ เพิ่ม${name}</button></div>`; }).join('')}
+        <div class="note">แคลอรี่ในรายการเป็นค่าประมาณ อาจต่างไปตามร้านและปริมาณจริง<br>ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีโรคประจำตัวควรปรึกษาแพทย์หรือนักโภชนาการ</div>
+    </div>`;
+}
+function weightChart() {
+    const pts = S.weights.slice(-14), ws = pts.map(x => x.w);
+    let lo = Math.min(...ws), hi = Math.max(...ws); if (hi - lo < 1) { lo -= .5; hi += .5; }
+    const X = i => 20 + i * (300 / Math.max(1, pts.length - 1)), Y = w => 90 - (w - lo) / (hi - lo) * 70;
+    const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.w).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 340 110">
+        <path d="${path}" fill="none" style="stroke:var(--glow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.w)}" r="4" style="fill:rgb(var(--g4))"/>`).join('')}
+        <text x="${X(0)}" y="106" font-size="10" fill="#8aa4c8">${p2(pts[0].d)}</text>
+        <text x="${X(pts.length - 1)}" y="106" font-size="10" fill="#8aa4c8" text-anchor="end">${p2(pts[pts.length - 1].d)}</text>
+        <text x="${X(pts.length - 1)}" y="${Y(ws[ws.length - 1]) - 9}" font-size="12" font-weight="800" fill="#fff" text-anchor="end">${ws[ws.length - 1]} กก.</text>
+    </svg>`;
+}
+function p2(ds) { const [y, m, d] = ds.split('-').map(Number); return `${d}/${m}`; }
+function setWater(n) {
+    const t = todayStr(), cur = S.water[t] || 0;
+    S.water[t] = n === cur ? n - 1 : n;
+    save(); renderFood(); sfx('tap');
+}
+function removeFood(id) {
+    const t = todayStr(), item = (S.food[t] || []).find(x => x.id === id);
+    if (!item) return;
+    system('ลบอาหาร', `ลบ <span class="em">${esc(item.n)}</span> (${Math.round(item.k * item.q)} kcal) ?`, [{ text: 'ยกเลิก' }, { text: 'ลบ', danger: true, fn: () => {
+        S.food[t] = S.food[t].filter(x => x.id !== id); save(); renderFood(); toast('ลบแล้ว');
+    } }], '✕');
+}
+
+// ---------- ข้อมูลร่างกาย ----------
+let bDraft = null;
+function openBodySheet() {
+    bDraft = Object.assign({ sex: 'm', age: 25, h: 170, w: 65, t: '', act: 1.375, goal: 'keep' }, S.body || {});
+    $('b-age').value = bDraft.age; $('b-h').value = bDraft.h; $('b-w').value = bDraft.w; $('b-t').value = bDraft.t || '';
+    renderBodySegs(); openOverlay('body-sheet');
+}
+function renderBodySegs() {
+    document.querySelectorAll('#b-sex button').forEach(b => b.classList.toggle('on', b.dataset.v === bDraft.sex));
+    document.querySelectorAll('#b-act button').forEach(b => b.classList.toggle('on', +b.dataset.v === +bDraft.act));
+    document.querySelectorAll('#b-goal button').forEach(b => b.classList.toggle('on', b.dataset.v === bDraft.goal));
+}
+function saveBody() {
+    const age = parseInt($('b-age').value, 10), h = parseFloat($('b-h').value), w = parseFloat($('b-w').value), t = parseFloat($('b-t').value);
+    if (!(age >= 10 && age <= 100)) { toast('ใส่อายุ 10-100 ปี'); return; }
+    if (!(h >= 100 && h <= 230)) { toast('ใส่ส่วนสูง 100-230 ซม.'); return; }
+    if (!(w >= 25 && w <= 300)) { toast('ใส่น้ำหนัก 25-300 กก.'); return; }
+    const prevGoal = S.body && S.body.goal;
+    S.body = { sex: bDraft.sex, age, h, w: Math.round(w * 10) / 10, t: t >= 25 && t <= 300 ? Math.round(t * 10) / 10 : '', act: +bDraft.act, goal: bDraft.goal };
+    logWeight(S.body.w);
+    save(); closeOverlay('body-sheet'); renderFood();
+    const P = plan();
+    if (prevGoal !== S.body.goal) system('เควสโภชนาการใหม่', `เป้าหมาย: <span class="em">${GOAL_NAMES[S.body.goal]}</span><br>พลังงานต่อวัน <span class="em">${P.kcal} kcal</span><br>โปรตีน <span class="em">${P.p} g</span> · น้ำ <span class="em">${P.glasses} แก้ว</span><br><br><span class="dim" style="font-size:14px">ทำเควสโภชนาการสำเร็จ ได้ +30 EXP ต่อเควส</span>`, null, '!');
+    else toast('บันทึกข้อมูลร่างกายแล้ว');
+}
+function logWeight(w) {
+    const t = todayStr(), last = S.weights[S.weights.length - 1];
+    if (last && last.d === t) last.w = w; else S.weights.push({ d: t, w });
+    if (S.weights.length > 120) S.weights.shift();
+}
+function updateWeight() {
+    askText('น้ำหนักวันนี้ (กก.)', String(S.body.w), v => {
+        const w = parseFloat(v);
+        if (!(w >= 25 && w <= 300)) { toast('ใส่น้ำหนัก 25-300 กก.'); return; }
+        const old = S.body.w; S.body.w = Math.round(w * 10) / 10; logWeight(S.body.w); save(); renderFood();
+        const d = Math.round((S.body.w - old) * 10) / 10;
+        toast(d ? `${d > 0 ? '+' : ''}${d} กก. · ปรับเป้าแคลอรี่ให้แล้ว` : 'บันทึกน้ำหนักแล้ว');
+    });
+    $('in-text').type = 'number'; $('in-text').inputMode = 'decimal';
+}
+
+// ---------- เพิ่มอาหาร ----------
+let fMeal = 'b', fPick = null, fQty = 1;
+function defaultMeal() { const h = new Date().getHours(); return h < 10 ? 'b' : h < 15 ? 'l' : h < 21 ? 'd' : 's'; }
+function openFoodSheet(m) {
+    fMeal = m || defaultMeal();
+    $('f-meal').innerHTML = MEALS.map(([k, n]) => `<button data-v="${k}" class="${k === fMeal ? 'on' : ''}" onclick="fMeal='${k}';document.querySelectorAll('#f-meal button').forEach(b=>b.classList.toggle('on',b.dataset.v==='${k}'))">${n.replace('มื้อ', '')}</button>`).join('');
+    setFoodMode('search'); $('f-q').value = ''; searchFood();
+    ['m-name', 'm-kcal', 'm-p', 'm-c', 'm-f'].forEach(id => $(id).value = '');
+    openOverlay('food-sheet');
+}
+function setFoodMode(m) {
+    document.querySelectorAll('#f-mode button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+    $('f-search-box').style.display = m === 'search' ? '' : 'none';
+    $('f-manual-box').style.display = m === 'manual' ? '' : 'none';
+}
+function allFoods() { return S.customFoods.map(f => [f.n, f.u || '1 ที่', f.k, f.p, f.c, f.f, true]).concat(FOOD_DB); }
+function recentFoods() {
+    const seen = new Set(), out = [];
+    Object.keys(S.food).sort().reverse().forEach(d => S.food[d].slice().reverse().forEach(x => { if (!seen.has(x.n)) { seen.add(x.n); out.push([x.n, x.u || '1 ที่', x.k, x.p, x.c, x.f]); } }));
+    return out.slice(0, 10);
+}
+function searchFood() {
+    const q = $('f-q').value.trim().toLowerCase();
+    let res, head = '';
+    if (!q) { res = recentFoods(); head = res.length ? '<div class="dim" style="font-size:12px;margin-top:6px">กินบ่อยล่าสุด</div>' : ''; if (!res.length) res = FOOD_DB.slice(0, 15); }
+    else res = allFoods().filter(f => f[0].toLowerCase().includes(q)).slice(0, 40);
+    window._fres = res;
+    $('f-res').innerHTML = head + (res.length ? res.map((f, i) => `<button onclick="pickFood(${i})"><span class="fn">${esc(f[0])}${f[6] ? ' ⭐' : ''}<small>${esc(f[1])} · โปรตีน ${f[3] || 0}g</small></span><span class="fk num">${f[2]} kcal</span></button>`).join('')
+        : `<div class="empty" style="padding:14px 0">ไม่พบ "${esc(q)}"<br><button class="btn-ghost" style="margin-top:8px" onclick="manualFrom()">✎ ใส่แคลอรี่เอง</button></div>`);
+}
+function manualFrom() { const q = $('f-q').value.trim(); setFoodMode('manual'); $('m-name').value = q; $('m-kcal').focus(); }
+function pickFood(i) {
+    fPick = window._fres[i]; fQty = 1;
+    $('qty-title').textContent = fPick[0];
+    renderQty(); openOverlay('qty-sheet');
+}
+function renderQty() {
+    $('qty-chips').innerHTML = [0.5, 1, 1.5, 2, 3].map(q => `<button class="${q === fQty ? 'on' : ''}" onclick="fQty=${q};renderQty()">×${q}</button>`).join('');
+    $('qty-info').innerHTML = `${esc(fPick[1])} × ${fQty}<br><span class="em" style="font-size:26px">${Math.round(fPick[2] * fQty)} kcal</span><br><span class="dim" style="font-size:13px">โปรตีน ${Math.round((fPick[3] || 0) * fQty)}g · คาร์บ ${Math.round((fPick[4] || 0) * fQty)}g · ไขมัน ${Math.round((fPick[5] || 0) * fQty)}g</span>`;
+}
+function addFoodEntry(f, q) {
+    todayFood().push({ id: 'f' + Date.now() + Math.floor(Math.random() * 1000), m: fMeal, n: f[0], u: f[1], k: +f[2] || 0, p: +f[3] || 0, c: +f[4] || 0, f: +f[5] || 0, q });
+    pruneFood(); save(); renderFood(); sfx('tap');
+    toast(`+${Math.round((+f[2] || 0) * q)} kcal · ${f[0]}`);
+}
+function addManual() {
+    const n = $('m-name').value.trim(), k = parseFloat($('m-kcal').value);
+    if (!n) { toast('ใส่ชื่ออาหารก่อน'); return; }
+    if (!(k >= 0 && k <= 5000)) { toast('ใส่แคลอรี่ 0-5000'); return; }
+    const p = parseFloat($('m-p').value) || 0, c = parseFloat($('m-c').value) || 0, fa = parseFloat($('m-f').value) || 0;
+    if ($('m-keep').classList.contains('on') && !S.customFoods.some(x => x.n === n)) S.customFoods.unshift({ n, u: '1 ที่', k, p, c, f: fa });
+    if (S.customFoods.length > 100) S.customFoods.pop();
+    addFoodEntry([n, '1 ที่', k, p, c, fa], 1);
+    closeOverlay('food-sheet');
+}
+
 // ===================== EXP / เลเวล =====================
 function gainXp(n, reason) {
     S.xp += n;
@@ -2151,6 +2546,7 @@ function showPage(p) {
     if (p === 'status') renderStatus();
     if (p === 'gate') { renderGate(); renderRaidStat(); }
     if (p === 'music') renderMusic();
+    if (p === 'food') renderFood();
     updateMini();
     sfx('tap');
     window.scrollTo(0, 0);
@@ -2160,7 +2556,7 @@ function closeOverlay(id) { $(id).classList.remove('on'); }
 
 // ปุ่มย้อนกลับของโทรศัพท์: ปิดหน้าต่างที่เปิดอยู่ก่อน
 window.onAndroidBack = function () {
-    for (const id of ['sys', 'raid-sheet', 'settings-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'guide-sheet', 'task-sheet', 'quest-sheet']) {
+    for (const id of ['sys', 'qty-sheet', 'food-sheet', 'body-sheet', 'raid-sheet', 'settings-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'guide-sheet', 'task-sheet', 'quest-sheet']) {
         if ($(id).classList.contains('on')) {
             if (id === 'sys') { $('sys').classList.remove('on'); setTimeout(nextSystem, 120); } else closeOverlay(id);
             return true;
@@ -2217,6 +2613,20 @@ document.addEventListener('DOMContentLoaded', () => {
     $('av-file').onchange = e => { loadAvatar(e.target.files[0]); e.target.value = ''; };
     $('av-remove').onclick = () => { draftAv = ''; renderSettings(); };
     $('raid-btn').onclick = openRaidSheet;
+    document.querySelectorAll('#b-sex button').forEach(b => b.onclick = () => { bDraft.sex = b.dataset.v; renderBodySegs(); });
+    document.querySelectorAll('#b-act button').forEach(b => b.onclick = () => { bDraft.act = +b.dataset.v; renderBodySegs(); });
+    document.querySelectorAll('#b-goal button').forEach(b => b.onclick = () => { bDraft.goal = b.dataset.v; renderBodySegs(); });
+    $('b-cancel').onclick = () => closeOverlay('body-sheet');
+    $('b-save').onclick = saveBody;
+    document.querySelectorAll('#f-mode button').forEach(b => b.onclick = () => setFoodMode(b.dataset.v));
+    $('f-q').addEventListener('input', searchFood);
+    $('f-close').onclick = () => closeOverlay('food-sheet');
+    $('m-keep').onclick = () => $('m-keep').classList.toggle('on');
+    $('m-add').onclick = addManual;
+    $('qty-cancel').onclick = () => closeOverlay('qty-sheet');
+    $('qty-ok').onclick = () => { closeOverlay('qty-sheet'); addFoodEntry(fPick, fQty); };
+    $('in-cancel').addEventListener('click', () => { $('in-text').type = 'text'; });
+    $('in-ok').addEventListener('click', () => { $('in-text').type = 'text'; });
     $('rs-cancel').onclick = () => closeOverlay('raid-sheet');
     $('rs-go').onclick = startRaid;
     $('r-pause').onclick = pauseRaid;
@@ -2254,7 +2664,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('warn-time').onchange = e => draftWarn.time = e.target.value;
     $('g-close').onclick = () => closeOverlay('guide-sheet');
     const _close = closeOverlay; closeOverlay = id => { if (id === 'settings-sheet') applyTheme(S.theme); _close(id); };
-    ['task-sheet', 'quest-sheet', 'guide-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'raid-sheet', 'settings-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
+    ['task-sheet', 'quest-sheet', 'guide-sheet', 'act-sheet', 'input-sheet', 'pick-sheet', 'raid-sheet', 'settings-sheet', 'body-sheet', 'food-sheet', 'qty-sheet'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeOverlay(id); }));
 
     if (firstRun) {
         save();
